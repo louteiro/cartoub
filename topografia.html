@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.1 Topografia al segle XXI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: classe universitària clara i pausada que fa pensar; mateixa família visual que les sessions 2.x (geodèsia, UTM, SRC).
+   IDEA: la presentació es comporta com la pantalla d'una estació total / controlador GNSS: graella, lectures, punts mesurats.
+   PICTURE: perfil del terreny escombrat per un làser, amb estació, satèl·lits i núvol de punts; interactius de càlcul a cada bloc.
+   COLOUR: fons pissarra marina (#0c1a1d), cian per a la graella i les mesures, corall per als punts i les alertes. Tema clar (T) per a projector.
+   TYPE: Space Grotesk títols, Inter text, JetBrains Mono per a lectures i coordenades. LAYOUT: escenari 16:9 fix de 1280×720 escalat. */
+:root{--bg:#0c1a1d;--bg2:#112529;--panel:rgba(255,255,255,.045);--line:rgba(150,215,222,.18);--ink:#e9f3f3;--mute:#93abae;--sea:#4cc3d9;--sea2:rgba(76,195,217,.15);--coral:#ff6f59;--coral2:rgba(255,111,89,.16);--grid:rgba(76,195,217,.07);--earth:#c9a46a;color-scheme:dark}
+html.light{--bg:#f5f9f9;--bg2:#e8f1f2;--panel:#ffffff;--line:rgba(12,40,46,.14);--ink:#0c1a1d;--mute:#4b6266;--sea:#0a7d93;--sea2:rgba(10,125,147,.1);--coral:#dc4529;--coral2:rgba(220,69,41,.1);--grid:rgba(10,125,147,.07);--earth:#9a6f2e;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#deck{position:fixed;inset:0;background:var(--bg)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/80px 80px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/80px 80px,radial-gradient(900px 500px at 85% 0%,var(--sea2),transparent 70%),var(--bg);overflow:hidden}
+.sf{position:absolute;bottom:18px;left:72px;right:72px;display:flex;justify-content:space-between;font:500 13px Inter,system-ui,sans-serif;color:var(--mute);pointer-events:none}
+.slide{position:absolute;inset:0;padding:62px 72px 62px;display:flex;flex-direction:column;gap:20px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .4s,transform .4s,visibility 0s .4s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .4s}
+.slide .notes{display:none}
+.kick{font:600 15px Inter,system-ui,sans-serif;color:var(--sea);display:flex;gap:10px;align-items:center}
+.kick b{font:600 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--bg);background:var(--sea);padding:2px 8px;border-radius:5px}
+.kick b.p{background:var(--coral);color:#fff}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:66px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:42px;font-weight:600;letter-spacing:-.015em}
+h3{font-size:23px;font-weight:600}
+p{margin:0}
+.lead{font-size:22px;color:var(--mute);max-width:900px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;flex:1;min-height:0;align-items:start}
+.c64{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.c46{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+.card h3{margin-bottom:8px}
+ul.l{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:20px}
+ul.l li{padding-left:26px;position:relative}
+ul.l li::before{content:"";position:absolute;left:4px;top:.55em;width:9px;height:9px;border-radius:50%;border:2px solid var(--sea)}
+.q{display:flex;gap:14px;align-items:flex-start;background:var(--coral2);border-radius:12px;padding:14px 18px;font-size:19px}
+.q i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--coral);color:#fff;font:700 18px 'Space Grotesk',system-ui,sans-serif;display:grid;place-items:center;font-style:normal}
+.warn{color:var(--coral);font-weight:600}.hl{color:var(--sea);font-weight:600}
+table.t{width:100%;border-collapse:collapse;font-size:18px}
+.t th{font:600 14px Inter,system-ui,sans-serif;color:var(--mute);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+.t td{padding:9px 12px;border-bottom:1px solid var(--line)}
+.t td.n{font-family:'JetBrains Mono',ui-monospace,monospace;text-align:right;white-space:nowrap}
+.chip{display:inline-block;font:600 13px Inter,system-ui,sans-serif;padding:2px 9px;border-radius:99px;background:var(--sea2);color:var(--sea);white-space:nowrap}
+.chip.c{background:var(--coral2);color:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--sea)}button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+button.on{background:var(--sea);color:var(--bg);border-color:var(--sea)}
+input[type=range]{width:100%;accent-color:var(--coral);height:30px}
+input[type=number]{font:600 22px 'JetBrains Mono',ui-monospace,monospace;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+label{font:500 14px Inter,system-ui,sans-serif;color:var(--mute);display:block;margin-bottom:4px}
+.ro{font:600 24px 'JetBrains Mono',ui-monospace,monospace;padding:12px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.ro small{display:block;font:500 15px Inter,system-ui,sans-serif;color:var(--mute);margin-top:4px}
+.ro.big{font-size:34px}
+.steps{font:500 18px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);line-height:1.8}.steps b{color:var(--ink)}
+svg text{font-family:Inter,sans-serif}
+.rev{cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .2s}
+.rev:hover{border-color:var(--sea)}
+.rev .a{display:none;color:var(--sea);font-size:17px;border-top:1px dashed var(--line);padding-top:8px}
+.rev.shown .a{display:block}.rev .h{font:500 13px Inter,system-ui,sans-serif;color:var(--mute)}.rev.shown .h{display:none}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.job{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;font-size:19px}
+.job .n{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--sea);display:grid;place-items:center;font:700 17px 'Space Grotesk',system-ui,sans-serif;color:var(--sea)}
+.opt{display:flex;gap:14px;align-items:center;font-size:24px;padding:16px 20px;text-align:left;width:100%;min-height:64px}
+.opt b{font:700 22px 'Space Grotesk',system-ui,sans-serif;width:38px;height:38px;border-radius:50%;background:var(--sea2);color:var(--sea);display:grid;place-items:center;flex:none}
+.opt.ok{background:var(--sea);color:var(--bg);border-color:var(--sea)}.opt.ok b{background:var(--bg);color:var(--sea)}
+.opt.no{opacity:.45}
+.dv{flex-direction:row!important;align-items:center;gap:56px!important}
+.dvn{font:700 300px/0.8 'Space Grotesk',system-ui,sans-serif;color:transparent;-webkit-text-stroke:3px var(--sea);flex:none;width:260px;text-align:center}
+.dvt{display:flex;flex-direction:column;gap:22px}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative;margin:14px 0 6px}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:22px;height:3px;background:linear-gradient(90deg,var(--sea),var(--coral))}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;cursor:pointer;padding:0 6px 12px;border-radius:12px}
+.stop:hover{background:var(--panel)}
+.stop .dot{width:46px;height:46px;border-radius:50%;background:var(--bg);border:3px solid var(--sea);display:grid;place-items:center;font:700 20px 'Space Grotesk',system-ui,sans-serif;color:var(--sea);margin-bottom:6px}
+.stop h3{font-size:21px}.stop p{font-size:15px;color:var(--mute)}.stop .mn{font:600 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--coral)}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;position:relative;padding-top:30px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:12px;height:3px;background:linear-gradient(90deg,var(--line),var(--sea),var(--coral))}
+.ev{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px}
+.ev::before{content:"";position:absolute;top:-24px;left:16px;width:14px;height:14px;border-radius:50%;background:var(--sea)}
+.ev.old::before{background:var(--mute)}.ev.key::before{background:var(--coral)}
+.ev .yr{font:700 17px 'JetBrains Mono',ui-monospace,monospace;color:var(--sea)}.ev.key .yr{color:var(--coral)}.ev.old .yr{color:var(--mute)}
+.ev h3{font-size:19px}.ev p{font-size:14.5px;color:var(--mute);line-height:1.4}
+.ev .pr{font:600 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--ink)}
+.trk{position:absolute;top:20px;right:72px;display:flex;gap:6px;z-index:3}
+.trk button{min-height:26px;padding:3px 10px;font:600 12px Inter,system-ui,sans-serif;border-radius:99px;color:var(--mute);background:transparent}
+.trk button.on{background:var(--sea);color:var(--bg);border-color:var(--sea)}.trk button.dn{color:var(--sea);border-color:var(--sea2)}
+/* escala de precisió */
+.lad{display:flex;flex-direction:column;gap:10px}
+.lr{display:grid;grid-template-columns:250px minmax(0,1fr) 230px;gap:14px;align-items:center;font-size:17px;cursor:pointer;padding:4px 6px;border-radius:10px}
+.lr:hover{background:var(--panel)}
+.lr .tr{position:relative;height:30px;border-radius:6px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/20% 100%}
+.lr .bx{position:absolute;top:4px;bottom:4px;border-radius:6px;background:var(--sea)}
+.lr.c .bx{background:var(--coral)}
+.lr .u{color:var(--mute);font-size:15px}.lr .v{font:600 15px 'JetBrains Mono',ui-monospace,monospace;color:var(--ink)}
+.axis{display:grid;grid-template-columns:250px minmax(0,1fr) 230px;gap:14px;font:500 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute)}
+.axis div{display:flex;justify-content:space-between}
+/* graella DoD */
+.dod{display:grid;grid-template-columns:repeat(6,72px);gap:4px}
+.dod button{height:62px;min-height:0;padding:0;border-radius:6px;font:600 15px 'JetBrains Mono',ui-monospace,monospace;color:transparent;border:1px solid var(--line)}
+.dod.show button{color:var(--ink)}
+.legal{font-size:12.5px;color:var(--mute);line-height:1.45}
+.pulse{animation:pu 2.2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pu{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+.sweep{animation:sw 5s ease-in-out infinite alternate;transform-origin:640px 40px}
+@keyframes sw{0%{transform:rotate(-24deg)}100%{transform:rotate(24deg)}}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}.pulse,.sweep{animation:none}}
+/* HUD */
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--coral);transition:width .3s;z-index:5}
+#hud{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;align-items:center;z-index:6;opacity:0;transition:opacity .3s}
+#hud.show,#hud:hover{opacity:1}
+#hud span{font:600 14px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);padding:0 6px}
+#toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--sea);color:var(--bg);font:600 15px Inter,system-ui,sans-serif;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#help{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:8}
+#help.on{display:grid}
+#help .card{background:var(--bg2);max-width:580px;width:92vw}
+#help table{width:100%;font-size:16px;border-collapse:collapse}#help td{padding:6px 4px;border-bottom:1px solid var(--line)}
+#help td:first-child{font-family:'JetBrains Mono',ui-monospace,monospace;color:var(--sea);white-space:nowrap;width:150px}
+/* Presentador */
+#pv{display:none;position:fixed;inset:0;background:var(--bg);color:var(--ink);grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto minmax(0,1fr);gap:14px;padding:14px}
+body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display:none}
+#pvTop{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#pvTop .ct{font:700 26px 'JetBrains Mono',ui-monospace,monospace;color:var(--sea)}
+#pvTop .ti{font:600 20px 'Space Grotesk',system-ui,sans-serif;flex:1;min-width:200px}
+#pvTop .tm{font:700 30px 'JetBrains Mono',ui-monospace,monospace}#pvTop .ck{font:500 18px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute)}
+#pvTop .bk{font:600 14px Inter,system-ui,sans-serif;color:var(--coral)}
+#pvL{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.mini{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/40px 40px,var(--bg);flex:none}
+.mini .ms{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;pointer-events:none}
+.mini.nx{width:62%;opacity:.85}
+.lbl{font:600 13px Inter,system-ui,sans-serif;color:var(--mute)}
+#pvN{overflow:auto;padding-right:6px;font-size:var(--nf,21px);line-height:1.55}
+#pvN .x{background:var(--sea2);border-radius:12px;padding:12px 18px;margin-bottom:14px}
+#pvN .x ul{margin:6px 0 0;padding-left:1.1em}#pvN .x li{margin:3px 0}
+#pvN h4{margin:0;font:700 14px Inter,system-ui,sans-serif;color:var(--sea)}
+#pvN .g h4{margin-bottom:6px}#pvN .g p{margin:0 0 .8em}
+#pvN .g p.dir,#pvN .dir{color:var(--coral);font-style:italic}
+@media (max-width:900px){#pv{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);overflow:auto}#pvL{flex-direction:row}#pvL .mini{width:50%}#pvL .lbl{display:none}}
+</style>
+</head>
+<body>
+<div id="deck"><div id="stage">
+
+<!-- ================= BLOC 0 ================= -->
+<section class="slide" data-block="0">
+ <div class="cols c64" style="align-items:center;height:100%">
+  <div style="display:flex;flex-direction:column;gap:22px">
+   <div class="kick"><b>Tema 3.1</b> Fonaments de topografia</div>
+   <h1>Topografia al segle XXI: mesurar el territori</h1>
+   <p class="lead">Angles, distàncies i alçades: les mateixes tres mesures de sempre, ara amb satèl·lits, làser i drons. I sempre una pregunta al darrere: quina precisió necessito?</p>
+   <div class="row"><span class="chip">estació total</span><span class="chip">GNSS RTK</span><span class="chip">LiDAR</span><span class="chip">dron</span><span class="chip c">InSAR</span></div>
+  </div>
+  <svg id="hero" viewBox="0 0 520 520" style="width:100%;height:520px"></svg>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Situar: hem acabat geodèsia, projeccions, UTM i SRC. Ara baixem a escala gran: el terreny concret.</li>
+   <li>Idea força: la topografia sempre mesura <b>angles, distàncies i alçades</b>; el que ha canviat són els instruments.</li>
+   <li>Objectius: situar un punt per radiació · calcular una altitud · triar un mètode segons la precisió.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Bon dia. Fins ara hem treballat a escala de planeta: la forma de la Terra, l’el·lipsoide, el datum, les projeccions i el sistema UTM. Avui baixem a escala gran, a la parcel·la, al carrer, al talús. Això és la topografia.</p>
+   <p>Us vull deixar una idea des del principi: la topografia, des de fa segles, mesura només tres coses: angles, distàncies i alçades. Amb aquestes tres mesures i una mica de trigonometria es pot situar qualsevol punt. El que ha canviat al segle XXI no són les mesures, sinó els instruments: ara hi ha satèl·lits, làsers que fan centenars de milers de mesures per segon i drons.</p>
+   <p>Al final de la classe hauríeu de saber fer tres coses: calcular la posició d’un punt a partir d’un angle i una distància; calcular l’altitud d’un punt a partir d’un altre; i, sobretot, triar el mètode de mesura adequat per a una pregunta concreta, segons la precisió que necessita.</p>
+   <p class="dir">El dibuix: l’estació total mesura un punt, el làser escombra el terreny i els satèl·lits donen posició. És el resum visual de la sessió.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="0">
+ <div class="kick"><b>Mapa de la sessió</b> Cinc blocs, un fil conductor</div>
+ <h2>De la Terra plana al dron: com mesurem el terreny</h2>
+ <div class="route">
+  <div class="stop" data-go-block="1"><span class="dot">1</span><h3>Fonaments</h3><p>Escala, curvatura i distàncies</p><span class="mn">20 min</span></div>
+  <div class="stop" data-go-block="2"><span class="dot">2</span><h3>Situar un punt</h3><p>Coordenades i altituds</p><span class="mn">22 min</span></div>
+  <div class="stop" data-go-block="3"><span class="dot">3</span><h3>Instruments</h3><p>Del nivell a l’estació total</p><span class="mn">12 min</span></div>
+  <div class="stop" data-go-block="4"><span class="dot">4</span><h3>Segle XXI</h3><p>GNSS, LiDAR, dron, InSAR</p><span class="mn">18 min</span></div>
+  <div class="stop" data-go-block="5"><span class="dot">5</span><h3>Aplicada</h3><p>Quin mètode per a cada pregunta</p><span class="mn">11 min</span></div>
+ </div>
+ <div class="cols" style="flex:none;align-items:stretch">
+  <div class="card"><h3>L’ordre té lògica</h3><p style="font-size:18px">Primer decidim si podem tractar la Terra com un pla; després aprenem a situar un punt; després veiem amb què el mesurem; i al final triem el mètode per a cada problema real.</p></div>
+  <div class="q" style="align-self:center"><i>?</i><span>Les <b>sis feines</b> de la diapositiva següent tornaran al final: llavors haureu de dir quin mètode faríeu servir per a cadascuna.</span></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 1 min</h4><ul>
+   <li>Ensenyar el recorregut. Total ≈ 83 min + marge. El bloc 1 inclou les làmines d’escala d’anàlisi (territoris petits, grans extensions, distàncies): és la base de tot el tema.</li>
+   <li>Si va lent: <b>opcionals</b> les diapositives de graus centesimals (bloc 3), dron/escàner (bloc 4) i la de cadastre (bloc 5).</li>
+   <li>Fil conductor: les sis feines de l’inici es resolen al final.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Abans de començar, el mapa de la sessió. Són cinc blocs i els veureu a dalt a la dreta de cada diapositiva.</p>
+   <p>Primer, els fonaments: què és la topografia i fins a quina distància podem fer veure que la Terra és plana. Segon, el nucli del tema: com se situa un punt, en planta i en alçada. Tercer, els instruments clàssics, que encara es fan servir cada dia. Quart, la topografia del segle XXI: GNSS, LiDAR, drons i radar des de l’espai. I cinquè, la part aplicada: per a cada pregunta real, quin mètode triem.</p>
+   <p>Ara us ensenyaré sis feines reals. No cal que en sapigueu la resposta ara: al final de la classe hi tornarem i haureu de saber dir quin mètode faríeu servir per a cadascuna.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="0">
+ <div class="kick"><b class="p">Participa</b> Mà alçada · 3 minuts</div>
+ <h2>Qui fa topografia avui? Quines d’aquestes feines la necessiten?</h2>
+ <div class="g3" style="flex:1;align-content:start">
+  <div class="card job"><span class="n">1</span><span>Dissenyar un carril bici amb pendents accessibles</span></div>
+  <div class="card job"><span class="n">2</span><span>Mesurar el volum d’una esllavissada amb un dron</span></div>
+  <div class="card job"><span class="n">3</span><span>Delimitar una finca per al Cadastre</span></div>
+  <div class="card job"><span class="n">4</span><span>Controlar l’enfonsament del delta de l’Ebre</span></div>
+  <div class="card job"><span class="n">5</span><span>Calcular el desnivell d’una ruta de trail</span></div>
+  <div class="card job"><span class="n">6</span><span>Saber fins on arribarà l’aigua en una riuada</span></div>
+ </div>
+ <div class="q"><i>?</i><span>Aixeca la mà per cada feina que creguis que necessita topografia. I una pregunta més difícil: <b>totes necessiten la mateixa precisió?</b></span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Llegir les sis i fer alçar la mà. <b>Resposta: totes.</b></li>
+   <li>Pregunta clau: no totes necessiten la mateixa precisió. De centímetres (cadastre) a mil·límetres per any (delta) o metres (trail).</li>
+   <li>No resoldre ara: «al final de la classe ho decidirem».</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Mireu aquestes sis feines. Llegeixo i aixequeu la mà si creieu que necessiten topografia.</p>
+   <p class="dir">Llegir-les una per una i comptar mans. Si algú diu que la del trail no, preguntar com sap el rellotge el desnivell.</p>
+   <p>La resposta és que totes. Totes necessiten saber on és alguna cosa i a quina alçada és. Però fixeu-vos que són molt diferents. Per a la ruta de trail, un error d’uns metres no importa gaire. Per delimitar una finca, un error d’un metre pot ser un plet amb el veí. I per controlar l’enfonsament del delta de l’Ebre parlem de mil·límetres per any.</p>
+   <p>Per tant, la pregunta important no és només «com mesuro», sinó «amb quina precisió necessito mesurar». Aquesta és la idea que us vull deixar avui. Guardeu aquestes sis feines: hi tornarem al final.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 1 ================= -->
+<section class="slide dv" data-block="1">
+ <div class="dvn">1</div>
+ <div class="dvt">
+  <div class="kick"><b>Bloc 1</b> Fonaments</div>
+  <h1 style="font-size:58px">Topografia: el territori a escala gran</h1>
+  <div class="q" style="max-width:820px;font-size:21px"><i>?</i><span>Fins a quina distància podem fer veure que la Terra és plana?</span></div>
+ </div>
+ <aside class="notes"><div class="x"><h4>Xuleta · 30 s</h4><ul><li>Anunciar el bloc i la pregunta guia. No respondre-la.</li></ul></div>
+  <div class="g"><h4>Guió</h4><p>Primer bloc. Comencem per definir què és la topografia i en què es diferencia de la geodèsia que hem vist. I la pregunta que guiarà el bloc: fins a quina distància podem fer veure que la Terra és plana sense equivocar-nos?</p></div></aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Bloc 1</b> Definició</div>
+ <h2>Geodèsia i topografia: dues escales del mateix ofici</h2>
+ <div class="cols">
+  <div class="card" style="display:flex;gap:16px;align-items:center">
+   <svg viewBox="0 0 200 200" style="width:170px;height:170px;flex:none" aria-label="Globus amb latitud i longitud">
+    <circle cx="100" cy="100" r="86" fill="var(--sea2)" stroke="var(--sea)" stroke-width="2"/>
+    <ellipse cx="100" cy="100" rx="86" ry="22" fill="none" stroke="var(--sea)" stroke-width="1.5"/>
+    <ellipse cx="100" cy="62" rx="72" ry="16" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="100" cy="138" rx="72" ry="16" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="100" cy="100" rx="30" ry="86" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="100" cy="100" rx="62" ry="86" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <line x1="100" y1="14" x2="100" y2="186" stroke="var(--sea)" stroke-width="1.5"/>
+    <line x1="100" y1="100" x2="146" y2="66" stroke="var(--coral)" stroke-width="2"/>
+    <line x1="100" y1="100" x2="146" y2="110" stroke="var(--coral)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <path d="M128 106 A 30 30 0 0 0 124 82" fill="none" stroke="var(--coral)" stroke-width="1.5"/>
+    <text x="131" y="98" font-size="14" fill="var(--coral)">φ</text>
+    <circle cx="146" cy="66" r="6" fill="var(--coral)"/><text x="154" y="60" font-size="15" font-weight="700" fill="var(--ink)">P</text>
+    <text x="100" y="196" text-anchor="middle" font-size="11" fill="var(--mute)">el·lipsoide · φ, λ</text>
+   </svg>
+   <div style="display:flex;flex-direction:column;gap:10px">
+    <h3>Geodèsia</h3>
+    <ul class="l" style="font-size:18px"><li>Forma, mida i gravetat de la <b>Terra sencera</b>.</li><li>Té en compte la <b>curvatura</b>: el·lipsoide i geoide.</li><li>Crea els <b>punts de referència</b>: vèrtexs i estacions GNSS.</li></ul>
+    <span class="chip">escala petita · tot el planeta</span>
+   </div>
+  </div>
+  <div class="card" style="display:flex;gap:16px;align-items:center;border-color:var(--sea)">
+   <svg viewBox="0 0 200 200" style="width:170px;height:170px;flex:none" aria-label="Plànol topogràfic amb corbes i parcel·la">
+    <rect x="6" y="6" width="188" height="188" rx="8" fill="var(--panel)" stroke="var(--line)"/>
+    <g fill="none" stroke="var(--earth)" stroke-width="1.4">
+     <path d="M6 40 C 60 30, 110 60, 194 34"/><path d="M6 66 C 60 56, 120 86, 194 60"/><path d="M6 94 C 70 84, 120 112, 194 88"/><path d="M6 124 C 70 112, 130 140, 194 118"/></g>
+    <path d="M6 66 C 60 56, 120 86, 194 60" fill="none" stroke="var(--earth)" stroke-width="2.6"/>
+    <polygon points="70,128 160,118 172,176 82,186" fill="var(--coral2)" stroke="var(--coral)" stroke-width="2"/>
+    <rect x="104" y="140" width="34" height="22" fill="var(--coral)" opacity=".75"/>
+    <g fill="var(--sea)"><circle cx="70" cy="128" r="3.5"/><circle cx="160" cy="118" r="3.5"/><circle cx="172" cy="176" r="3.5"/><circle cx="82" cy="186" r="3.5"/></g>
+    <text x="186" y="56" text-anchor="end" font-size="10" fill="var(--earth)">250</text>
+    <text x="14" y="190" font-size="11" fill="var(--mute)">1:500</text>
+   </svg>
+   <div style="display:flex;flex-direction:column;gap:10px">
+    <h3>Topografia</h3>
+    <ul class="l" style="font-size:18px"><li>Descriu el <b>terreny concret</b>: forma, mides, objectes.</li><li>Treballa sobre un <b>pla</b>: ignora la curvatura (en planta).</li><li>Mesura <b>angles, distàncies i alçades</b> des dels punts geodèsics.</li></ul>
+    <span class="chip c">escala gran · parcel·la, carrer, talús</span>
+   </div>
+  </div>
+ </div>
+ <div class="q"><i>?</i><span>La geodèsia «clava els claus a la paret»; la topografia «hi penja els quadres». Què passaria si un clau estigués mal posat?</span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>La diferència és una qüestió d’<b>escala</b>, no de qualitat. No competeixen: es complementen.</li>
+   <li>Geodèsia = Terra sencera, curvatura, xarxa de referència (dibuix: P amb latitud φ sobre l’el·lipsoide).</li>
+   <li>Topografia = detall a escala gran sobre un pla (dibuix: parcel·la mesurada sobre corbes de nivell).</li>
+   <li>Metàfora: claus (geodèsia) i quadres (topografia). Clau mal posat → tots els quadres torts igual: <b>error sistemàtic</b>.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>La topografia és la disciplina que estudia i descriu el terreny amb detall: la seva forma, les seves dimensions i els objectes que hi ha, naturals o artificials, i ho representa en un pla, en mapes o plànols. Per fer-ho mesura angles, distàncies i alçades.</p>
+   <p>La geodèsia, que ja coneixeu, treballa amb la Terra sencera: la seva forma, la seva mida, la seva gravetat. Té en compte la curvatura i crea la xarxa de punts de referència de coordenades conegudes. Fixeu-vos en els dos dibuixos: a l’esquerra un punt P situat amb latitud i longitud sobre l’el·lipsoide; a la dreta una parcel·la amb quatre vèrtexs mesurats, sobre unes corbes de nivell, a escala 1:500.</p>
+   <p>La diferència, per tant, és d’escala. I no competeixen: la geodèsia proporciona els punts coneguts i la topografia densifica a partir d’aquests punts. Una metàfora: la geodèsia clava els claus a la paret i la topografia hi penja els quadres.</p>
+   <p>Pregunta: què passa si un clau està mal posat? <span class="dir">Esperar.</span> Que tots els quadres que hi pengem quedaran torts, i a més tots torts de la mateixa manera. És el que anomenem un error sistemàtic: per molt bé que mesureu, si el punt de partida està malament, tot el treball queda desplaçat.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Bloc 1</b> Principis bàsics · Escala d’anàlisi</div>
+ <h2>Escala d’anàlisi: territoris petits</h2>
+ <p class="lead">Els càlculs de topografia són especialment indicats per a <b style="color:var(--ink)">escales grans</b>.</p>
+ <div class="cols c46" style="align-items:center">
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+   <h3>Per a territoris relativament petits <span class="chip">gran escala</span></h3>
+   <ul class="l"><li>La superfície de la Terra es pot considerar <b>plana</b>.</li><li>Les mesures representen una <b>projecció horitzontal</b> del camp de mesura.</li></ul>
+  </div>
+  <svg class="globe" data-g="small" viewBox="0 0 520 400" style="width:100%;height:400px"></svg>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Topografia ↔ <b>escala gran</b> = territori petit. Error molt freqüent a primer.</li>
+   <li>Truc de la fracció: 1/500 &gt; 1/1.000.000 → 1:500 és gran.</li>
+   <li>Preguntar: «1:500, gran o petita?» → gran. «Catalunya en un A4?» → petita. Que ho justifiquin amb la fracció.</li>
+   <li>Idea clau: «plana» és una <b>aproximació conscient</b>; l’error és més petit que el de l’instrument.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Els càlculs topogràfics són indicats per a escales grans. En territoris relativament petits, la superfície de la Terra es pot considerar plana, i les mesures que fem representen una projecció horitzontal del camp de mesura: és el pla que veieu tocant la Terra al punt A.</p>
+   <p>Recordeu que escala gran vol dir territori petit. És un error molt freqüent a primer. Penseu-ho amb la fracció: un dividit per cinc-cents és un nombre més gran que un dividit per un milió; per això 1:500 és escala gran, encara que el territori representat sigui petit.</p>
+   <p>Pregunto: 1:500, és escala gran o petita? <span class="dir">Esperar.</span> Gran. I un mapa de Catalunya sencera en un full A4? <span class="dir">Esperar.</span> Petita. Justifiqueu-ho amb la fracció, no amb la intuïció de «sembla gran».</p>
+   <p>Una idea a remarcar: considerar la Terra plana és una aproximació, no una veritat. La fem conscientment perquè l’error que introduïm és més petit que l’error dels nostres instruments. Saber reconèixer quan una simplificació és acceptable és una habilitat central del pensament científic.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Bloc 1</b> Principis bàsics · Escala d’anàlisi</div>
+ <h2>Escala d’anàlisi: territoris petits</h2>
+ <p class="lead">Els càlculs de topografia són especialment indicats per a <b style="color:var(--ink)">escales grans</b>.</p>
+ <div class="cols" style="align-items:center">
+  <svg class="globe" data-g="small" viewBox="0 0 520 400" style="width:100%;height:340px"></svg>
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <svg viewBox="0 0 520 300" style="width:100%;height:300px" aria-label="Radis paral·lels entre A i B">
+    <defs><marker id="arD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="var(--ink)" stroke-width="1.6"/></marker></defs>
+    <line x1="110" y1="128" x2="470" y2="128" stroke="var(--coral)" stroke-width="2.5"/>
+    <text x="470" y="118" text-anchor="end" font-size="14" fill="var(--coral)">pla horitzontal d’A</text>
+    <line x1="110" y1="128" x2="380" y2="34" stroke="var(--sea)" stroke-width="3"/>
+    <text x="210" y="64" font-size="15" font-weight="600" fill="var(--sea)">d inclinada</text>
+    <text x="245" y="152" text-anchor="middle" font-size="15" font-weight="600" fill="var(--coral)">d horitzontal</text>
+    <line x1="110" y1="128" x2="110" y2="282" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#arD)"/>
+    <line x1="380" y1="34" x2="380" y2="282" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#arD)"/>
+    <text x="100" y="250" text-anchor="end" font-size="14" fill="var(--mute)">R + H<tspan font-size="10" dy="4">A</tspan></text>
+    <text x="392" y="250" font-size="14" fill="var(--mute)">R + H<tspan font-size="10" dy="4">B</tspan></text>
+    <circle cx="110" cy="128" r="7" fill="var(--coral)"/><circle cx="380" cy="34" r="7" fill="var(--coral)"/>
+    <text x="96" y="120" text-anchor="end" font-size="18" font-weight="700" fill="var(--ink)">A</text>
+    <text x="394" y="30" font-size="18" font-weight="700" fill="var(--ink)">B</text>
+   </svg>
+   <div class="q" style="font-size:19px"><i>∥</i><span>Els dos radis poden assumir-se com <b>paral·lels</b> si la distància entre A i B és petita.</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Vertical de cada punt = radi terrestre (cap al centre). A i B a prop → <b>pràcticament paral·leles</b> → un sol pla horitzontal per a tot l’àmbit.</li>
+   <li>Pissarra: arc gran i dues verticals juntes (semblen paral·leles); separar-les → convergeixen.</li>
+   <li>Pregunta: dues plomades a 1 km, quin angle formen? <b>d/R = 1/6.371 rad ≈ 32″</b>. Un teodolit bo mesura segons → ho podria detectar.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Mireu el dibuix de la dreta. Al camp mesurem la distància inclinada, de A a B; però el que ens interessa i el que dibuixem és la distància horitzontal, sobre el pla horitzontal d’A.</p>
+   <p>Les verticals de cada punt apunten cap al centre de la Terra: són els radis terrestres, R més l’altitud de cada punt. Si A i B estan a prop, aquests dos radis són pràcticament paral·lels, i per això podem fer servir un únic pla horitzontal de referència per a tot l’àmbit de treball.</p>
+   <p class="dir">Dibuixar a la pissarra un arc gran amb dues verticals molt juntes: semblen paral·leles. Després separar-les molt: convergeixen cap al centre.</p>
+   <p>Una pregunta: si pengem dues plomades a un quilòmetre de distància, quin angle formen? <span class="dir">Deixar que ho estimin.</span> La distància dividida pel radi: un entre 6.371 radiants, uns 32 segons d’arc. Un teodolit bo mesura segons, així que l’instrument sí que ho podria detectar. «Paral·lel» depèn de la precisió amb què mirem.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Bloc 1</b> Principis bàsics · Escala d’anàlisi</div>
+ <h2>Escala d’anàlisi: grans extensions</h2>
+ <p class="lead">Els càlculs de topografia són especialment indicats per a <b style="color:var(--ink)">escales grans</b>.</p>
+ <div class="cols c46" style="align-items:center">
+  <div class="card" style="display:flex;flex-direction:column;gap:14px">
+   <h3>Per a grans extensions territorials <span class="chip c">petita escala</span></h3>
+   <ul class="l"><li>La superfície de la Terra <b>no</b> es pot considerar plana.</li><li>S’ha de tenir en consideració la <b>curvatura</b> de la Terra.</li></ul>
+  </div>
+  <svg class="globe" data-g="big" viewBox="0 0 520 400" style="width:100%;height:400px"></svg>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Extensió gran (escala petita) → la Terra no és plana → cal la curvatura.</li>
+   <li>El cercle vermell: on el pla tangent comença a separar-se de la superfície real.</li>
+   <li>Preguntar: «aquesta separació creix proporcionalment a la distància o més ràpid?». Que apuntin la hipòtesi. <b>No donar la resposta.</b></li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Passem a l’altre extrem. Si l’extensió és gran, és a dir, escala petita, la Terra ja no es pot considerar plana i cal tenir en compte la curvatura.</p>
+   <p>Fixeu-vos en el cercle vermell: és on el pla tangent comença a separar-se de la superfície real. A prop del punt de tangència coincideixen; lluny, se separen cada cop més.</p>
+   <p>Abans de passar a la següent, una pregunta: aquesta separació creix de manera proporcional a la distància, o més ràpid? Feu una hipòtesi i apunteu-la. <span class="dir">No donar la resposta: la comprovarem a la predicció de la curvatura.</span> Treballar amb hipòtesis explícites fa que després el resultat sorprengui i es recordi.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Bloc 1</b> Principis bàsics · Escala d’anàlisi</div>
+ <h2>Escala d’anàlisi: grans extensions</h2>
+ <p class="lead">Els càlculs de topografia són especialment indicats per a <b style="color:var(--ink)">escales grans</b>.</p>
+ <div class="cols" style="align-items:center" id="extWrap">
+  <svg class="globe" data-g="big" viewBox="0 0 520 400" style="width:100%;height:360px"></svg>
+  <svg viewBox="0 0 520 340" style="width:100%;height:340px" aria-label="Pla horitzontal i superfície equipotencial">
+   <defs><marker id="arD2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="var(--ink)" stroke-width="1.6"/></marker></defs>
+   <line x1="70" y1="120" x2="490" y2="120" stroke="var(--coral)" stroke-width="2.5"/>
+   <text x="490" y="110" text-anchor="end" font-size="14" fill="var(--coral)">pla horitzontal d’A</text>
+   <path d="M70 120 Q 280 122 450 178" fill="none" stroke="var(--sea)" stroke-width="3"/>
+   <text x="385" y="232" text-anchor="end" font-size="14" fill="var(--sea)">superfície equipotencial</text>
+   <text x="385" y="250" text-anchor="end" font-size="12" fill="var(--mute)">(aproximació a l’el·lipsoide)</text>
+   <line x1="70" y1="120" x2="440" y2="22" stroke="var(--earth)" stroke-width="3"/>
+   <text x="230" y="58" font-size="15" font-weight="600" fill="var(--earth)">d inclinada</text>
+   <text x="120" y="160" font-size="15" font-weight="600" fill="var(--sea)">d sobre la superfície de nivell</text>
+   <line x1="440" y1="22" x2="455" y2="178" stroke="var(--mute)" stroke-dasharray="5 4"/>
+   <line x1="70" y1="120" x2="92" y2="320" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#arD2)"/>
+   <line x1="450" y1="178" x2="400" y2="320" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#arD2)"/>
+   <text x="70" y="280" text-anchor="end" font-size="14" fill="var(--mute)">R + H<tspan font-size="10" dy="4">A</tspan></text>
+   <text x="440" y="280" font-size="14" fill="var(--mute)">R + H<tspan font-size="10" dy="4">C</tspan></text>
+   <line x1="450" y1="120" x2="450" y2="178" stroke="var(--coral)" stroke-width="4"/>
+   <circle cx="70" cy="120" r="7" fill="var(--coral)"/><circle cx="440" cy="22" r="7" fill="var(--coral)"/>
+   <text x="56" y="112" text-anchor="end" font-size="18" font-weight="700" fill="var(--ink)">A</text>
+   <text x="454" y="20" font-size="18" font-weight="700" fill="var(--ink)">C</text>
+  </svg>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Pla horitzontal en A (vermell) i superfície equipotencial (blava, on l’aigua estaria en repòs) <b>divergeixen</b> en allunyar-nos d’A.</li>
+   <li>La separació (tram vermell gruixut) és l’<b>error per curvatura</b>. Ara els radis ja no són paral·lels: convergeixen.</li>
+   <li>Recuperar la hipòtesi: qui ha dit proporcional, qui més ràpid? Avançar: <b>creix amb el quadrat</b> (1 km → x; 2 km → 4x; 10 km → 100x).</li>
+   <li>Matís: superfície de nivell (física, gravetat) ≠ superfície del terreny (relleu) → geoide.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara el detall. En vermell, el pla horitzontal que passa per A. En blau, la superfície equipotencial, la superfície de nivell: on l’aigua estaria en repòs, que s’aproxima a l’el·lipsoide. A mesura que ens allunyem d’A, divergeixen. Aquesta diferència, el tram vermell gruixut, és justament l’error per curvatura. I fixeu-vos que ara les verticals d’A i de C ja no són paral·leles: convergeixen cap al centre.</p>
+   <p>Recuperem la hipòtesi que heu apuntat: qui ha dit proporcional i qui més ràpid? <span class="dir">Mans.</span> Us avanço la resposta: creix amb el quadrat de la distància. Si a un quilòmetre és x, a dos és 4x i a deu és 100x. No cal demostrar-ho: com més ens allunyem, la Terra cau i, alhora, el pla puja respecte a ella.</p>
+   <p>Un matís: superfície de nivell no és el mateix que superfície de la Terra. La primera és física, definida per la gravetat; la segona és el relleu. Això connecta amb el geoide.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Bloc 1</b> Principis bàsics · Escala d’anàlisi</div>
+ <h2>Escala d’anàlisi: grans extensions</h2>
+ <p class="lead">Els càlculs de topografia són especialment indicats per a <b style="color:var(--ink)">escales grans</b>.</p>
+ <div style="position:relative;flex:1;min-height:0">
+  <div class="cols" style="align-items:center;opacity:.18;height:100%">
+   <svg class="globe" data-g="big" viewBox="0 0 520 400" style="width:100%;height:360px"></svg>
+   <div></div>
+  </div>
+  <div class="card" style="position:absolute;left:8%;right:8%;top:22%;border-color:var(--sea);padding:26px 32px;display:flex;flex-direction:column;gap:18px;background:var(--bg2)">
+   <p style="font-size:24px;line-height:1.45">En aquests casos s’utilitza principalment la <b class="hl">Geodèsia</b> per a:</p>
+   <div class="g3">
+    <div class="card"><h3>establir xarxes de control</h3></div>
+    <div class="card"><h3>determinar la mida i la forma de la Terra</h3></div>
+    <div class="card"><h3>determinar el camp de gravetat de la Terra</h3></div>
+   </div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Grans extensions → <b>geodèsia</b>: xarxes de control, mida i forma, camp de gravetat.</li>
+   <li>Com una cadena: forma (el·lipsoide, model matemàtic) → gravetat (geoide, referència de les altures) → xarxa de control (punts concrets al terreny).</li>
+   <li>Connexió: la gravetat defineix el geoide (h = H + N, tema 2).</li>
+   <li>Preguntar: per què li interessa la gravetat? → <b>un riu no baixa cap a l’el·lipsoide</b>.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Per a grans extensions recorrem a la geodèsia, que s’encarrega de tres coses: establir xarxes de control, determinar la mida i la forma de la Terra i determinar el seu camp de gravetat.</p>
+   <p>Penseu-les com una cadena. La forma de la Terra, l’el·lipsoide, dona el model matemàtic. El camp de gravetat, el geoide, dona la referència física de les altures. I la xarxa de control materialitza tot això en punts concrets sobre el terreny, que són els que després fa servir la topografia.</p>
+   <p>Una pregunta: per què una disciplina que mesura la forma de la Terra s’interessa per la gravetat? <span class="dir">Esperar.</span> Perquè les altures que ens importen, on corre l’aigua, on s’inunda, depenen de la gravetat, no de la geometria. Un riu no baixa cap a l’el·lipsoide: baixa segons la gravetat.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Bloc 1</b> Principis bàsics · Escala d’anàlisi</div>
+ <h2>L’escala també influeix en la complexitat dels càlculs</h2>
+ <div class="cols" style="gap:24px">
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+   <h3>1. Càlcul de distància per a territoris petits</h3>
+   <p style="font-size:18px">La distància entre dos punts en un pla es calcula com l’arrel quadrada de la suma dels quadrats de les diferències de coordenades:</p>
+   <p class="mono" style="font-size:22px;text-align:center;padding:6px 0">d = √[(x₂ − x₁)² + (y₂ − y₁)²]</p>
+   <svg viewBox="0 0 480 110" style="width:100%;height:110px">
+    <line x1="60" y1="80" x2="420" y2="80" stroke="var(--ink)" stroke-width="3"/>
+    <circle cx="60" cy="80" r="9" fill="var(--coral)"/><circle cx="420" cy="80" r="9" fill="var(--coral)"/>
+    <text x="60" y="56" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">A</text><text x="420" y="56" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">B</text>
+    <text x="240" y="66" text-anchor="middle" font-size="14" fill="var(--mute)">pla</text>
+   </svg>
+   <div class="card" style="font-size:17px"><b>Exemple:</b> ΔX = 300 m, ΔY = 400 m → d = √(300² + 400²) = <b class="hl">500 m</b></div>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+   <h3>2. Càlcul de distància per a grans extensions</h3>
+   <p style="font-size:18px">La distància de cercle màxim és l’arc format pel pla que interseca els dos punts i el centre de l’esfera:</p>
+   <p class="mono" style="font-size:14.5px;text-align:center;padding:6px 0;white-space:nowrap">d = R · cos⁻¹[sin φ₁ sin φ₂ + cos φ₁ cos φ₂ cos(λ₁ − λ₂)]</p>
+   <svg viewBox="0 0 480 150" style="width:100%;height:150px">
+    <path d="M60 140 A 190 190 0 0 1 420 140" fill="none" stroke="var(--ink)" stroke-width="3"/>
+    <line x1="110" y1="74" x2="370" y2="74" stroke="var(--mute)" stroke-width="2" stroke-dasharray="7 6"/>
+    <path d="M110 74 A 190 190 0 0 1 370 74" fill="none" stroke="var(--sea)" stroke-width="5"/>
+    <circle cx="110" cy="74" r="9" fill="var(--coral)"/><circle cx="370" cy="74" r="9" fill="var(--coral)"/>
+    <text x="100" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">A</text><text x="380" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">B</text>
+    <text x="240" y="64" text-anchor="middle" font-size="13" fill="var(--sea)">arc de cercle màxim</text>
+   </svg>
+   <p class="mono" style="font-size:15px;color:var(--mute)">R = 6.378 km (radi equatorial) · φ latitud · λ longitud</p>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 5 min</h4><ul>
+   <li>Territori petit: <b>Pitàgores</b> amb coordenades UTM (metres). Exemple: 300 i 400 → 500 m (triangle 3-4-5, de cap).</li>
+   <li>Gran extensió: <b>cercle màxim</b> (ortodròmica) amb latituds i longituds. La làmina fa servir el radi equatorial (6.378 km); el mitjà és 6.371 km.</li>
+   <li>Fer pensar: «i si sumem les diferències abans d’elevar al quadrat?» → 700 m = suma dels catets → impossible. Comprovar fórmules amb un cas senzill.</li>
+   <li>Reflexió: Pitàgores amb graus → error (1° de longitud no fa el mateix a l’equador que a Barcelona). Per això cal projectar.</li>
+   <li>Transició: «Fins a quina distància serveix la fórmula plana?» → votació.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>L’escala també influeix en la complexitat dels càlculs. En territoris petits, la distància entre dos punts en un pla es calcula amb Pitàgores sobre les diferències de coordenades. Per exemple, dos punts UTM amb una diferència de 300 metres en X i 400 en Y: quant fa? <span class="dir">Esperar: triangle 3-4-5.</span> 500 metres.</p>
+   <p>Un hàbit que us vull deixar: comprovar una fórmula amb un cas senzill. Si en lloc d’elevar cada diferència al quadrat les sumem primer, amb 300 i 400 obtindríem 700 metres. És possible? No: la hipotenusa no pot ser igual a la suma dels catets.</p>
+   <p>En grans extensions fem servir la distància de cercle màxim, l’ortodròmica: l’arc format pel pla que talla els dos punts i el centre de l’esfera, calculat amb latituds i longituds.</p>
+   <p>Pregunta de reflexió: si féssim Pitàgores directament amb coordenades en graus, què passaria? <span class="dir">Esperar.</span> Un error, perquè un grau de longitud no mesura el mateix a l’equador que a Barcelona. Per això, per treballar en el pla, cal projectar abans.</p>
+   <p>I la pregunta que ens porta a la següent: fins a quina distància serveix la fórmula plana? Votem.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b class="p">Participa</b> Fes la teva predicció</div>
+ <h2>Mirem en horitzontal. A 1 km, quant ha «caigut» la superfície de la Terra?</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:12px" id="predOpts">
+   <button class="opt" data-ok="0"><b>A</b>1 mm</button>
+   <button class="opt" data-ok="1"><b>B</b>8 cm</button>
+   <button class="opt" data-ok="0"><b>C</b>1 m</button>
+   <button class="opt" data-ok="0"><b>D</b>10 m</button>
+  </div>
+  <div class="card" style="padding:10px">
+   <svg viewBox="0 0 640 380" style="width:100%;height:360px">
+    <path d="M40 120 Q 340 128 620 175" fill="none" stroke="var(--earth)" stroke-width="4"/>
+    <path d="M40 120 Q 340 128 620 175 L620 360 L40 360Z" fill="var(--earth)" opacity=".12"/>
+    <line x1="40" y1="120" x2="620" y2="120" stroke="var(--sea)" stroke-width="2.5" stroke-dasharray="8 6"/>
+    <circle cx="40" cy="104" r="9" fill="var(--coral)"/><rect x="34" y="112" width="12" height="8" fill="var(--coral)"/>
+    <line x1="600" y1="122" x2="600" y2="170" stroke="var(--coral)" stroke-width="3"/>
+    <text x="586" y="152" text-anchor="end" font-size="40" font-weight="700" fill="var(--coral)">?</text>
+    <text x="330" y="108" text-anchor="middle" font-size="16" fill="var(--sea)">línia horitzontal (visual)</text>
+    <text x="330" y="210" text-anchor="middle" font-size="16" fill="var(--mute)">superfície de la Terra (curvatura exagerada)</text>
+    <text x="40" y="90" text-anchor="middle" font-size="15" fill="var(--ink)">tu</text>
+   </svg>
+  </div>
+ </div>
+ <div class="q"><i>?</i><span>Apunta també la teva predicció per a <b>10 km</b>. Clica una opció per comprovar-la.</span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Votació a mà alçada per A, B, C, D. Després clicar.</li>
+   <li><b>Resposta: B, uns 8 cm</b> (7,8 cm). A 10 km: 7,8 m.</li>
+   <li>Fórmula: c = d² / 2R. Amb d = 1 km i R = 6.371 km → 0,0000785 km = 7,8 cm.</li><li>Connectar amb la hipòtesi de «grans extensions»: 10× distància → 100× caiguda.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Una prova d’intuïció. Imagineu que sou en un lloc completament pla, per exemple a la platja, i mireu en horitzontal. La Terra és rodona, així que la superfície es va separant de la vostra visual. A un quilòmetre de distància, quant s’ha separat?</p>
+   <p class="dir">Fer votar: qui creu A, qui B, qui C, qui D. Apuntar el resultat a la pissarra. Després clicar.</p>
+   <p>La resposta és la B: uns 8 centímetres. Sorprèn, oi? Sembla poc, però és molt més del que podem tolerar quan mesurem alçades. I a 10 quilòmetres ja no són 8 centímetres per deu, sinó 7,8 metres, perquè l’error creix amb el quadrat de la distància.</p>
+   <p>La fórmula és senzilla: la caiguda és la distància al quadrat dividida per dues vegades el radi de la Terra. Recordeu la hipòtesi que heu apuntat a les làmines de grans extensions: deu vegades més distància, cent vegades més caiguda. De 7,8 centímetres a 7,8 metres. Ho veurem a la diapositiva següent amb un calculador.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Bloc 1</b> Calculador de curvatura</div>
+ <h2>En planta, la Terra és plana fins a ~10 km. En alçada, gairebé mai</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div><label for="cvR">Distància</label><input type="range" id="cvR" min="0" max="1000" value="500"></div>
+   <div class="ro big" id="cvD">1 km</div>
+   <div class="card" style="display:flex;flex-direction:column;gap:6px">
+    <span class="lbl">Error en distància horitzontal (planimetria)</span>
+    <span class="mono" style="font-size:28px;font-weight:600" id="cvH">—</span>
+    <span class="lbl" id="cvHc"></span>
+   </div>
+   <div class="card" style="display:flex;flex-direction:column;gap:6px;border-color:var(--coral)">
+    <span class="lbl">Caiguda vertical per curvatura · c = d² / 2R</span>
+    <span class="mono" style="font-size:28px;font-weight:600;color:var(--coral)" id="cvV">—</span>
+    <span class="lbl" id="cvVc"></span>
+   </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <table class="t"><tr><th>Distància</th><th style="text-align:right">Error horitzontal</th><th style="text-align:right">Caiguda vertical</th></tr>
+    <tr><td>100 m</td><td class="n">&lt; 0,001 mm</td><td class="n">0,8 mm</td></tr>
+    <tr><td>1 km</td><td class="n">0,008 mm</td><td class="n">7,8 cm</td></tr>
+    <tr><td>10 km</td><td class="n">8 mm</td><td class="n">7,8 m</td></tr>
+    <tr><td>25 km</td><td class="n">13 cm</td><td class="n">49 m</td></tr></table>
+   <div class="g2">
+    <div class="card"><h3 class="hl">Planimetria</h3><p style="font-size:17px">Podem treballar en un pla fins a 10–20 km sense errors apreciables.</p></div>
+    <div class="card"><h3 class="warn">Altimetria</h3><p style="font-size:17px">Cal corregir la curvatura a partir de pocs centenars de metres.</p></div>
+   </div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li>Moure el control: 100 m → 1 km → 10 km → 25 km. Fer llegir els dos valors.</li>
+   <li>Planimetria: error ≈ d³ / 3R² (minúscul) → pla vàlid fins a 10–20 km.</li>
+   <li>Altimetria: c = d² / 2R → a 1 km ja 7,8 cm.</li>
+   <li>Conseqüència pràctica: per això el nivell se situa <b>al mig</b> entre dos punts (ho veurem al bloc 3).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Aquí teniu el calculador. Moc la distància i veiem dos errors diferents que cometem si suposem que la Terra és plana.</p>
+   <p class="dir">Moure a 100 m, 1 km, 10 km i 25 km, aturant-se a cada valor.</p>
+   <p>El primer, a dalt, és l’error en la distància horitzontal: la diferència entre mesurar sobre la Terra corba o sobre un pla tangent. Fixeu-vos que és minúscul: a 10 quilòmetres, uns 8 mil·límetres. Per això diem que en planta, en planimetria, podem treballar en un pla fins a 10 o 20 quilòmetres. Aquest és el domini de la topografia.</p>
+   <p>El segon, en vermell, és la caiguda vertical. Aquí la cosa canvia: a 100 metres gairebé un mil·límetre, a un quilòmetre 8 centímetres i a 10 quilòmetres gairebé 8 metres. Per tant, quan mesurem alçades, la curvatura apareix de seguida i l’hem de corregir o compensar.</p>
+   <p>Recordeu-ho, perquè al bloc 3 veureu un truc molt elegant per evitar aquest error sense fer cap càlcul: posar l’aparell exactament al mig dels dos punts.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 2 ================= -->
+<section class="slide dv" data-block="2">
+ <div class="dvn">2</div>
+ <div class="dvt">
+  <div class="kick"><b>Bloc 2</b> El nucli del tema</div>
+  <h1 style="font-size:58px">Situar un punt: en planta i en alçada</h1>
+  <div class="q" style="max-width:820px;font-size:21px"><i>?</i><span>Quantes mesures necessito, com a mínim, per saber on és un punt?</span></div>
+ </div>
+ <aside class="notes"><div class="x"><h4>Xuleta · 30 s</h4><ul><li>Bloc més important: 25 minuts amb dos càlculs fets per ells.</li></ul></div>
+  <div class="g"><h4>Guió</h4><p>Segon bloc, el més important d’avui. Aprendrem a situar un punt, primer en planta, amb coordenades X i Y, i després en alçada. La pregunta guia: quantes mesures necessito, com a mínim, per saber on és un punt?</p></div></aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>Bloc 2</b> Posicionament relatiu</div>
+ <h2>Des de dos punts coneguts, n’hi ha prou amb dues mesures</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <div class="card" style="padding:12px 18px"><h3 style="font-size:20px;margin-bottom:4px">Absolut</h3><p style="font-size:16px">Coordenades directes en un SRC: latitud i longitud, o X i Y en UTM (metres).</p></div>
+   <div class="card" style="border-color:var(--sea);padding:12px 18px"><h3 style="font-size:20px;margin-bottom:4px">Relatiu</h3><p style="font-size:16px">Mesurem respecte a <b>punts de control</b> de coordenades conegudes (A i B). Calen <b>dues mesures</b>:</p></div>
+   <div class="row" id="mBtns">
+    <button data-m="0" class="on">Dues distàncies</button><button data-m="1">Dos angles</button><button data-m="2">Angle + distància</button>
+   </div>
+   <div class="row"><button id="mPrev" aria-label="Pas anterior">◀ Pas</button><span class="mono hl" id="mStepL" style="font-size:16px"></span><button id="mNext" aria-label="Pas següent">Pas ▶</button></div>
+   <p id="mTxt" style="font-size:17px;line-height:1.4;color:var(--ink);background:var(--sea2);border-radius:10px;padding:10px 14px"></p>
+  </div>
+  <div class="card" style="padding:10px"><svg id="mSvg" viewBox="0 0 600 440" style="width:100%;height:440px"></svg></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li>Absolut: coordenades directes (GNSS, mapa). Relatiu: respecte a punts coneguts.</li>
+   <li>Clicar els tres botons: <b>trilateració</b> (2 distàncies) · <b>intersecció</b> (2 angles) · <b>radiació</b> (angle + distància).</li>
+   <li>Cada mètode va <b>pas a pas</b>: «Pas ▶» (o clicar el dibuix) afegeix una mesura. Fer predir abans de cada clic: «on pot ser P ara?».</li>
+   <li>Idea a remarcar: amb <b>una</b> mesura P encara pot ser a molts llocs (un cercle o una recta); la <b>segona</b> mesura el fixa.</li>
+   <li>La radiació és la que fa l’estació total → la calculem a la diapositiva següent.</li>
+   <li>Opcional: el GNSS també és trilateració, però amb satèl·lits com a punts coneguts.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Hi ha dues maneres de dir on és un punt. La primera és absoluta: donar-ne directament les coordenades en un sistema de referència, com vam fer amb la UTM. La segona és relativa: dir on és respecte a altres punts que ja coneixem. La topografia clàssica sempre treballa de manera relativa, a partir de punts de control.</p>
+   <p>Si tinc dos punts coneguts, A i B, quantes mesures necessito per situar P? Dues. I hi ha tres combinacions possibles.</p>
+   <p class="dir">«Dues distàncies», i anar clicant «Pas ▶».</p>
+   <p>Primera: dues distàncies. Pas 1: tenim A i B, coneguts. Pas 2: mesuro la distància d’A a P. On pot ser P? <span class="dir">Esperar.</span> En qualsevol punt d’aquest cercle. Una sola mesura no n’hi ha prou. Pas 3: mesuro la distància de B a P: un segon cercle. Pas 4: P és on es tallen. Això és la trilateració. Per cert, és exactament el que fa el GNSS, però amb satèl·lits en lloc de punts al terra.</p>
+   <p class="dir">«Dos angles», i anar clicant.</p>
+   <p>Segona: dos angles. Des d’A mesuro l’angle α entre la base AB i la visual cap a P. On pot ser P? En algun punt d’aquesta recta. Des de B mesuro β: una segona recta. P és on es creuen, i ens queda un triangle amb un costat i dos angles coneguts. Això és la intersecció, el mètode de la triangulació clàssica.</p>
+   <p class="dir">«Angle + distància», i anar clicant.</p>
+   <p>I tercera, des d’un sol punt. Des d’A miro cap a B per orientar-me i mesuro l’angle fins a P: tinc la direcció. Després mesuro la distància sobre aquesta direcció, i P queda fixat. Això és la radiació, i és el que fa una estació total milers de vegades en un aixecament. Ara el calcularem.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b class="p">Participa</b> Mètode de radiació · en parelles, 5 minuts</div>
+ <h2>Repte: on és el punt P?</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <table class="t"><tr><th>Dada</th><th style="text-align:right">Valor</th></tr>
+    <tr><td>Estació A</td><td class="n">X 430.000,0 · Y 4.581.000,0</td></tr>
+    <tr><td>Azimut A → P</td><td class="n">60°</td></tr>
+    <tr><td>Distància horitzontal</td><td class="n">200,0 m</td></tr></table>
+   <div class="ro" style="font-size:22px">ΔX = d · sin Az<br>ΔY = d · cos Az<small>Azimut: des del nord, en sentit horari</small></div>
+   <div class="row"><button data-pre="60,200">Solució repte</button><button data-pre="210,100">Extra: 210° · 100 m</button><button id="radHide" title="Tecla R">Amaga solució (R)</button></div>
+   <div><label for="azR">Azimut: <span id="azV" class="mono"></span></label><input type="range" id="azR" min="0" max="359" value="60"></div>
+   <div><label for="dR">Distància: <span id="dV" class="mono"></span></label><input type="range" id="dR" min="10" max="250" value="200"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card" style="padding:8px"><svg id="radSvg" viewBox="0 0 520 330" style="width:100%;height:330px"></svg></div>
+   <div class="ro" id="radOut"></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 7 min</h4><ul>
+   <li>Deixar 4–5 min per calcular en parelles <b>abans</b> de tocar res. La diapositiva surt <b>sense la solució</b>: només apareix en clicar «Solució repte» (o en moure un control).</li>
+   <li>Solució: ΔX = 200 · 0,866 = +173,2 · ΔY = 200 · 0,5 = +100,0 → <b>P (430.173,2 ; 4.581.100,0)</b>.</li>
+   <li>Extra 210°, 100 m: ΔX = −50,0 · ΔY = −86,6 → P (429.950,0 ; 4.580.913,4). Signes negatius = sud-oest.</li>
+   <li><b>Per què ΔX amb sinus i ΔY amb cosinus?</b> L’azimut es compta <b>des del nord</b> (eix Y), no des de l’eix X.</li>
+   <li>Triangle rectangle: hipotenusa = d · angle a A = Az · costat <b>contigu</b> a l’angle = el que va cap al nord = <b>ΔY → cos</b> · costat <b>oposat</b> = el que va cap a l’est = <b>ΔX → sin</b>.</li>
+   <li>Comprovació ràpida: Az 0° (nord) → ΔX = 0, ΔY = d. Az 90° (est) → ΔX = d, ΔY = 0.</li></ul></div>
+  <div class="x" style="background:var(--coral2)"><h4>Per què el sinus va amb la X · explicació pas a pas</h4><ul>
+   <li><b>1. A l’institut</b> l’angle θ es mesura des de l’eix X (l’est) i en sentit antihorari: x = d·cos θ, y = d·sin θ.</li>
+   <li><b>2. En topografia</b> l’azimut Az es mesura des del nord (l’eix Y) i en sentit horari. Són dos «zeros» diferents.</li>
+   <li><b>3. Dibuix a la pissarra:</b> des d’A, una línia vertical cap al nord i la visual AP inclinada Az graus cap a la dreta. Baixa una perpendicular de P a la línia nord: surt un triangle rectangle.</li>
+   <li><b>4. Els costats:</b> el costat que va al llarg del nord toca l’angle (contigu) → és ΔY = d·cos Az. El costat que va cap a l’est és davant de l’angle (oposat) → és ΔX = d·sin Az. SOH-CAH: Sinus = Oposat / Hipotenusa, Cosinus = Adjacent / Hipotenusa.</li>
+   <li><b>5. Relació entre tots dos:</b> θ = 90° − Az. Per això cos θ = sin Az i sin θ = cos Az: és la mateixa fórmula de l’institut, només hem canviat des d’on comptem l’angle.</li>
+   <li><b>6. Els signes surten sols:</b> Az entre 180° i 360° → sin negatiu → ΔX negatiu (oest). Az entre 90° i 270° → cos negatiu → ΔY negatiu (sud). Exemple: 210° → tots dos negatius → sud-oest.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara us toca a vosaltres. Teniu una estació A amb coordenades UTM conegudes. Des d’A, l’aparell mesura que P és a un azimut de 60 graus i a 200 metres de distància horitzontal. Recordeu que l’azimut es compta des del nord i en sentit horari.</p>
+   <p>Les fórmules són aquestes: l’increment de X és la distància pel sinus de l’azimut, i l’increment de Y, la distància pel cosinus. En parelles, calculeu les coordenades de P. Teniu cinc minuts.</p>
+   <p class="dir">Passejar per l’aula. Si algú es bloqueja, recordar que sin 60° = 0,866 i cos 60° = 0,5.</p>
+   <p>Comprovem-ho. Clico «Solució repte». L’increment de X és 200 per 0,866, és a dir, 173,2 metres. L’increment de Y és 200 per 0,5, 100 metres. Per tant, P és a 430.173,2 i 4.581.100,0.</p>
+   <p>Algú pregunta sempre per què el sinus va amb la X, si a l’institut anava amb la Y. Ho veiem al dibuix. <span class="dir">Assenyalar el triangle discontinu del gràfic.</span> L’azimut es mesura des del nord, és a dir, des de l’eix Y, i no des de l’eix X com a l’institut. Mireu el triangle rectangle: la hipotenusa és la distància, 200 metres, i l’angle a A és l’azimut, 60 graus.</p>
+   <p>Quin costat toca l’angle? El vertical, el que va cap al nord: és el costat contigu, i el contigu sempre va amb el cosinus. Per tant, ΔY = d · cos Az. I quin costat és davant de l’angle? L’horitzontal, el que va cap a l’est: el costat oposat, que va amb el sinus. Per tant, ΔX = d · sin Az.</p>
+   <p>Si ho voleu lligar amb l’institut: allà l’angle θ es comptava des de l’est i aquí des del nord, així que θ = 90° − Az. I el cosinus de θ és el sinus de l’azimut. És la mateixa fórmula; només hem canviat des d’on comptem.</p>
+   <p>Una comprovació que convenç tothom: si l’azimut és 0, mirem al nord; el punt no es mou cap a l’est, ΔX = 0, i sin 0 = 0. Si l’azimut és 90, mirem a l’est; ΔY = 0, i cos 90 = 0. Quadra.</p>
+   <p class="dir">Clicar «Extra».</p>
+   <p>I l’extra: azimut 210 graus, 100 metres. Els dos increments surten negatius: el punt és al sud-oest de l’estació. Els signes ens diuen la direcció. Això és exactament el que calcula una estació total, punt rere punt.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>Bloc 2</b> Altimetria</div>
+ <h2>Repte: calcula l’altitud de B amb trigonometria</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <table class="t"><tr><th>Dada</th><th style="text-align:right">Valor</th></tr>
+    <tr><td>Altitud de A (H<sub>A</sub>)</td><td class="n">120,00 m</td></tr>
+    <tr><td>Distància horitzontal A → B (d)</td><td class="n">250,00 m</td></tr>
+    <tr><td>Angle d’elevació (α)</td><td class="n">8°</td></tr></table>
+   <div class="card rev"><span class="h">Clica per veure la solució</span><span style="font-size:19px"><b>1.</b> Desnivell h · <b>2.</b> Altitud H<sub>B</sub></span>
+    <div class="a"><span class="mono">h = d · tan α = 250 · 0,1405 = 35,14 m</span><br><span class="mono">H<sub>B</sub> = 120,00 + 35,14 = <b>155,14 m</b></span></div></div>
+   <div class="card rev"><span class="h">Clica per veure-ho</span><span style="font-size:19px">I si mesurem la distància <b>inclinada</b> s?</span>
+    <div class="a" style="font-size:15px;line-height:1.45"><span class="mono">s = d / cos α = 250 / cos 8° = 252,46 m</span><br><span class="mono">h = s · sin α = 252,46 · 0,1392 = 35,14 ✓</span><br><span class="warn">No</span> s / sin α: donaria 1.814 m!</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card" style="padding:8px"><svg viewBox="0 0 560 330" style="width:100%;height:330px">
+    <path d="M30 290 L120 280 L200 270 L320 230 L420 170 L530 150 L530 320 L30 320Z" fill="var(--earth)" opacity=".15"/>
+    <line x1="80" y1="250" x2="490" y2="250" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 5"/>
+    <line x1="80" y1="250" x2="490" y2="120" stroke="var(--sea)" stroke-width="3"/>
+    <line x1="490" y1="250" x2="490" y2="120" stroke="var(--coral)" stroke-width="3"/>
+    <path d="M150 250 A70 70 0 0 0 147 228" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    <text x="160" y="242" font-size="20" font-style="italic" fill="var(--ink)">α</text>
+    <text x="285" y="272" text-anchor="middle" font-size="18" font-style="italic" fill="var(--mute)">d (horitzontal)</text>
+    <text x="270" y="170" text-anchor="middle" font-size="18" font-style="italic" fill="var(--sea)">s (inclinada)</text>
+    <text x="502" y="192" font-size="20" font-style="italic" fill="var(--coral)">h</text>
+    <circle cx="80" cy="250" r="8" fill="var(--sea)"/><circle cx="490" cy="120" r="8" fill="var(--coral)"/>
+    <text x="70" y="236" text-anchor="end" font-size="18" font-weight="700" fill="var(--ink)">A</text><text x="478" y="108" text-anchor="end" font-size="18" font-weight="700" fill="var(--ink)">B</text>
+    <text x="40" y="306" font-size="15" class="mono" fill="var(--mute)">H_A = 120,00 m</text><text x="420" y="96" font-size="15" fill="var(--mute)">H_B = ?</text>
+   </svg></div>
+   <div class="ro" style="font-size:19px">A la pràctica: H<sub>B</sub> = H<sub>A</sub> + i + h − m<small>i = alçada de l’instrument · m = alçada del prisma</small></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 6 min</h4><ul>
+   <li>3 min de càlcul individual. Calculadora en graus!</li>
+   <li>h = 250 · tan 8° = 35,14 m → <b>H<sub>B</sub> = 155,14 m</b>.</li>
+   <li>D’on surt s = 252,46 m? És la <b>hipotenusa del mateix triangle</b>: s = d / cos α = 250 / cos 8° = 252,46 m (o Pitàgores: √(250² + 35,14²)). Amb s · sin α tornem a obtenir 35,14 m: els dos camins coincideixen.</li>
+   <li>Inclinada: h = s · sin α. Error típic: s / sin α (dona 1.814 m, absurd). Comprovar sempre si el resultat té sentit.</li>
+   <li>Fórmula real: H<sub>B</sub> = H<sub>A</sub> + i + h − m.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara la tercera mesura: l’alçada. Teniu un punt A d’altitud coneguda, 120 metres. Des d’A mirem cap a B, que és a 250 metres de distància horitzontal, i l’aparell ens diu que la visual puja amb un angle de 8 graus. Quina és l’altitud de B?</p>
+   <p>Penseu en el triangle rectangle del dibuix. El desnivell h és el catet oposat a l’angle, i la distància horitzontal és el catet contigu. Quina funció trigonomètrica relaciona els dos? La tangent. Teniu tres minuts. Atenció que la calculadora estigui en graus.</p>
+   <p class="dir">Esperar i clicar la primera targeta.</p>
+   <p>El desnivell és 250 per la tangent de 8 graus, 35,14 metres. L’altitud de B és 120 més 35,14: 155,14 metres.</p>
+   <p class="dir">Clicar la segona targeta.</p>
+   <p>I si en lloc de la distància horitzontal mesurem la inclinada, la hipotenusa? Llavors fem servir el sinus: h és igual a s pel sinus d’alfa. D’on surt aquest 252,46? <span class="dir">Esperar.</span> És la hipotenusa del mateix triangle: 250 dividit pel cosinus de 8 graus, o Pitàgores amb 250 i 35,14. És la distància que ens donaria l’aparell si mesurés seguint la visual. I si la multipliquem pel sinus de 8 graus, tornem a tenir 35,14 metres: els dos camins donen el mateix desnivell. Compte amb un error que surt cada any: dividir per sinus en lloc de multiplicar. Si ho feu, B us surt a 1.814 metres, més lluny que la mateixa visual. Sempre que obtingueu un resultat, pregunteu-vos si té sentit.</p>
+   <p>A la pràctica hi ha dos detalls més: l’aparell no és al terra, és a una alçada i sobre el trípode, i el prisma on apuntem també té una alçada m. Per això la fórmula real és la del requadre.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>Bloc 2</b> Actualització · l’alçada del GNSS no és l’altitud</div>
+ <h2>Tres superfícies: terreny, geoide i el·lipsoide</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <ul class="l" style="font-size:19px"><li><b>h</b> · altura el·lipsoidal: la que dona el GNSS.</li><li><b>H</b> · altitud ortomètrica: la dels mapes, sobre el nivell mitjà del mar (a Espanya, el mareògraf d’<b>Alacant</b>).</li><li><b>N</b> · ondulació del geoide: separació entre les dues (≈ 50 m a Catalunya).</li></ul>
+   <div class="ro big" style="text-align:center">H = h − N</div>
+   <div class="g2">
+    <div><label for="gH">h del GNSS (m)</label><input type="number" id="gH" value="512.30" step="0.01"></div>
+    <div><label for="gN">N del model (m)</label><input type="number" id="gN" value="49.80" step="0.01"></div>
+   </div>
+   <div class="ro" id="gOut"></div>
+  </div>
+  <div class="card" style="padding:8px"><svg id="geoSvg" viewBox="0 0 560 420" style="width:100%;height:420px"></svg></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 5 min</h4><ul>
+   <li>Enllaç amb geodèsia (2.1): el GNSS mesura sobre l’<b>el·lipsoide</b>, no sobre el nivell del mar.</li>
+   <li>Altitud oficial: referida al nivell mitjà del mar a Alacant (xarxa REDNAP).</li>
+   <li>Model de geoide oficial: <b>EGM08-REDNAP</b> (IGN), ajustat amb ~13.700 senyals d’anivellament mesurades també amb GNSS.</li>
+   <li>Exemple: 512,30 − 49,80 = <b>462,50 m</b>. Si s’oblida N: error de 50 m!</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Una actualització important respecte a la topografia clàssica. Quan mesurem alçades amb un receptor GNSS, el número que ens dona no és l’altitud que surt als mapes. Per què?</p>
+   <p>Recordeu la sessió de geodèsia. Hi ha tres superfícies. El terreny, que és on som. El geoide, que és la superfície del nivell mitjà del mar prolongada per sota dels continents, i a partir de la qual es compten les altituds dels mapes. A Espanya, el zero és el nivell mitjà del mar mesurat al mareògraf d’Alacant. I l’el·lipsoide, la figura matemàtica sobre la qual treballa el GNSS.</p>
+   <p>El GNSS dona l’altura sobre l’el·lipsoide, que anomenem h. L’altitud del mapa és la que es mesura sobre el geoide, H. I la diferència entre les dues és l’ondulació del geoide, N, que a Catalunya és d’uns 50 metres.</p>
+   <p>Per passar d’una a l’altra fem H igual a h menys N. I la N d’on surt? D’un model de geoide. L’oficial a Espanya és l’EGM08-REDNAP, de l’Institut Geogràfic Nacional, que adapta el model gravimètric mundial a la xarxa d’anivellament espanyola amb gairebé 14.000 punts mesurats de les dues maneres.</p>
+   <p class="dir">Canviar els valors del calculador si cal.</p>
+   <p>Exemple: el receptor diu 512,30 metres i el model diu que N és 49,80. L’altitud és 462,50 metres. Si us oblideu de restar N, la vostra cota està 50 metres equivocada. Aquest és un dels errors més freqüents quan es fa servir GNSS sense entendre’l.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 3 ================= -->
+<section class="slide dv" data-block="3">
+ <div class="dvn">3</div>
+ <div class="dvt">
+  <div class="kick"><b>Bloc 3</b> Instruments</div>
+  <h1 style="font-size:58px">Del nivell a l’estació total</h1>
+  <div class="q" style="max-width:820px;font-size:21px"><i>?</i><span>Si ja tenim satèl·lits, per què encara es fan servir instruments del segle XX?</span></div>
+ </div>
+ <aside class="notes"><div class="x"><h4>Xuleta · 30 s</h4><ul><li>Pregunta guia: la resposta és la precisió (i que el GNSS no funciona a tot arreu: túnels, interiors, sota arbres).</li></ul></div>
+  <div class="g"><h4>Guió</h4><p>Tercer bloc: els instruments. Farem un repàs molt ràpid de la història i ens aturarem en els dos que encara veureu a qualsevol obra: el nivell i l’estació total. La pregunta guia: si ja tenim satèl·lits, per què encara els fem servir? Guardeu la resposta per al final del bloc.</p></div></aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b>Bloc 3</b> Evolució</div>
+ <h2>Tres segles mesurant angles, distàncies i alçades</h2>
+ <div class="tl">
+  <div class="ev old"><span class="yr">segle XVIII</span><h3>Mapa de Cassini</h3><p>Primer mapa general d’un país (França) recolzat en una triangulació geodèsica. Quatre generacions d’una família.</p><span class="pr">angles + cadenes</span></div>
+  <div class="ev old"><span class="yr">segle XX</span><h3>Teodolit i nivell</h3><p>Lectures òptiques d’angles i de mires graduades. Distàncies amb cinta o per estadimetria.</p><span class="pr">cm – mm</span></div>
+  <div class="ev"><span class="yr">anys 1970–80</span><h3>Estació total</h3><p>Teodolit + distanciòmetre electrònic. Calcula i guarda X, Y, Z de cada punt.</p><span class="pr">mm</span></div>
+  <div class="ev"><span class="yr">anys 1990–2000</span><h3>GNSS RTK</h3><p>Posició per satèl·lit corregida en temps real des d’estacions de referència.</p><span class="pr">cm</span></div>
+  <div class="ev key"><span class="yr">2008 →</span><h3>LiDAR i drons</h3><p>Milions de punts: models del terreny de tot el país (PNOA-LiDAR) o d’un talús (dron).</p><span class="pr">cm – dm</span></div>
+  <div class="ev key"><span class="yr">2014 →</span><h3>InSAR</h3><p>Radar des de satèl·lit (Sentinel-1): moviments del terreny de mil·límetres per any.</p><span class="pr">mm/any</span></div>
+ </div>
+ <div class="cols" style="flex:none;align-items:stretch">
+  <div class="card"><h3>Què ha canviat?</h3><p style="font-size:18px">De mesurar <b>punts escollits</b> un a un a capturar <b>núvols de milions de punts</b>, i de mesurar un cop a <b>vigilar contínuament</b>.</p></div>
+  <div class="q" style="align-self:center"><i>?</i><span>Què <b>no</b> ha canviat en tres segles?</span></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>No entretenir-se amb dates: la idea és el <b>salt de punts a núvols</b> i de mesura puntual a vigilància contínua.</li>
+   <li>Cassini: mapa de França al segle XVIII, quatre generacions (enllaç Gallica a l’antiga presentació).</li>
+   <li>Pregunta: no ha canviat que mesurem angles, distàncies i alçades respecte a punts coneguts.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Una línia del temps molt ràpida. Al segle XVIII, la família Cassini fa el primer mapa general d’un país, França, recolzat en una xarxa de triangles mesurats amb angles. Van treballar-hi quatre generacions.</p>
+   <p>Al segle XX, el teodolit i el nivell: instruments òptics on es llegeixen angles i mires graduades a ull. A partir dels anys setanta i vuitanta arriba l’estació total, que és un teodolit amb un distanciòmetre electrònic i un ordinador: mesura i calcula les coordenades de cada punt. Als noranta, el GNSS en temps real, amb precisió centimètrica.</p>
+   <p>I el gran salt del segle XXI és a la dreta: el LiDAR i els drons ja no mesuren punts escollits un a un, sinó núvols de milions de punts. I amb el radar des de satèl·lit ja no mesurem un cop, sinó que vigilem el terreny contínuament, i detectem moviments de mil·límetres per any.</p>
+   <p>Pregunta: què no ha canviat en tres segles? <span class="dir">Esperar.</span> Que seguim mesurant angles, distàncies i alçades, i sempre respecte a punts coneguts.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b class="p">Participa</b> Anivellament geomètric · 4 minuts</div>
+ <h2>Repte: lectura enrere i lectura endavant</h2>
+ <div class="cols c64">
+  <div class="card" style="padding:8px"><svg viewBox="0 0 700 380" style="width:100%;height:380px">
+   <path d="M20 300 L180 300 Q 350 290 520 255 L690 250 L690 370 L20 370Z" fill="var(--earth)" opacity=".15"/>
+   <path d="M20 300 L180 300 Q 350 290 520 255 L690 250" fill="none" stroke="var(--earth)" stroke-width="3"/>
+   <rect x="112" y="90" width="16" height="210" fill="var(--panel)" stroke="var(--ink)"/>
+   <rect x="592" y="90" width="16" height="162" fill="var(--panel)" stroke="var(--ink)"/>
+   <g stroke="var(--mute)"><line x1="112" y1="130" x2="122" y2="130"/><line x1="112" y1="170" x2="122" y2="170"/><line x1="112" y1="210" x2="122" y2="210"/><line x1="112" y1="250" x2="122" y2="250"/><line x1="592" y1="130" x2="602" y2="130"/><line x1="592" y1="170" x2="602" y2="170"/><line x1="592" y1="210" x2="602" y2="210"/></g>
+   <line x1="120" y1="183" x2="600" y2="183" stroke="var(--sea)" stroke-width="2.5" stroke-dasharray="8 6"/>
+   <line x1="350" y1="183" x2="330" y2="292" stroke="var(--ink)" stroke-width="2"/><line x1="350" y1="183" x2="370" y2="290" stroke="var(--ink)" stroke-width="2"/><line x1="350" y1="183" x2="352" y2="292" stroke="var(--ink)" stroke-width="2"/>
+   <rect x="325" y="168" width="50" height="22" rx="4" fill="var(--sea)"/>
+   <text x="350" y="156" text-anchor="middle" font-size="15" fill="var(--mute)">nivell al punt mitjà</text>
+   <text x="140" y="178" font-size="17" fill="var(--sea)" font-weight="600">enrere 1,845 m</text>
+   <text x="584" y="178" text-anchor="end" font-size="17" fill="var(--sea)" font-weight="600">endavant 0,732 m</text>
+   <text x="120" y="326" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">A</text>
+   <text x="600" y="280" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ink)">B</text>
+   <text x="120" y="350" text-anchor="middle" font-size="15" fill="var(--mute)">H_A = 85,000 m</text>
+  </svg></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card rev"><span style="font-size:19px"><b>1.</b> ΔH = enrere − endavant = ?</span><span class="h">Clica per veure-ho</span><div class="a mono">1,845 − 0,732 = +1,113 m</div></div>
+   <div class="card rev"><span style="font-size:19px"><b>2.</b> H<sub>B</sub> = ?</span><span class="h">Clica per veure-ho</span><div class="a mono">85,000 + 1,113 = 86,113 m</div></div>
+   <div class="card rev"><span style="font-size:19px"><b>3.</b> Per què el nivell es posa <b>al mig</b>?</span><span class="h">Clica per veure-ho</span><div class="a">Les dues visuals tenen la mateixa longitud: l’error de curvatura (i el d’un aparell lleugerament desajustat) és igual a les dues lectures i <b>es cancel·la</b> en restar.</div></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 5 min</h4><ul>
+   <li>Visual sempre horitzontal. Lectura gran = el terreny és més avall.</li>
+   <li>ΔH = 1,845 − 0,732 = <b>+1,113 m</b> → H<sub>B</sub> = <b>86,113 m</b>. B és més amunt.</li>
+   <li>Punt mitjà: enllaç amb el calculador de curvatura. Errors iguals a les dues lectures → es resten.</li>
+   <li>És el mètode més precís que existeix per a alçades (sub-mil·límetre): xarxa REDNAP.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>L’anivellament geomètric és el mètode més precís per mesurar desnivells, i és molt senzill. El nivell és un aparell que només fa una cosa: mirar en horitzontal. El posem entre dos punts, A i B, i en cadascun hi posem una mira, que és com un regle gegant.</p>
+   <p>Mirem enrere, cap a A, i llegim 1,845 metres. Mirem endavant, cap a B, i llegim 0,732. Primera pregunta: quin és el desnivell? I segona: si A és a 85 metres, a quina altitud és B?</p>
+   <p class="dir">Deixar un parell de minuts. Clicar les targetes 1 i 2.</p>
+   <p>El desnivell és la lectura enrere menys la lectura endavant: 1,113 metres. Positiu, per tant B és més amunt. L’altitud de B és 86,113 metres. Fixeu-vos-hi: la lectura en B és més petita perquè el terreny és més alt i la visual horitzontal toca la mira més avall.</p>
+   <p class="dir">Clicar la targeta 3.</p>
+   <p>I ara la connexió amb el bloc 1. Per què posem el nivell exactament al mig? Perquè llavors les dues visuals tenen la mateixa longitud, i l’error de curvatura, i també el d’un aparell una mica desajustat, és el mateix a les dues lectures. Com que restem una lectura de l’altra, l’error desapareix. És un truc del segle XIX que segueix sent la base de les xarxes d’anivellament d’alta precisió.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b>Bloc 3</b> Estació total · i els seus angles</div>
+ <h2>L’estació total mesura tres coses i calcula les coordenades</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card"><h3>Mesura</h3><ul class="l" style="font-size:18px"><li>Angle horitzontal (azimut)</li><li>Angle vertical (elevació)</li><li>Distància inclinada (làser al prisma)</li></ul></div>
+   <div class="card"><h3>Calcula</h3><p style="font-size:18px">ΔX, ΔY per radiació i h per trigonometria: <b>els dos càlculs que acabeu de fer</b>, milers de vegades per jornada, amb precisió mil·limètrica.</p></div>
+   <p style="font-size:16px;color:var(--mute)">Els angles solen venir en <b>graus centesimals</b> (gon): 400 gon = 360°.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <span class="lbl">Repte exprés de memòria · clica per comprovar</span>
+   <div class="g2">
+    <div class="card rev"><span class="mono" style="font-size:28px">100 gon = ? °</span><span class="h">clica</span><div class="a mono" style="font-size:24px">90°</div></div>
+    <div class="card rev"><span class="mono" style="font-size:28px">50 gon = ? °</span><span class="h">clica</span><div class="a mono" style="font-size:24px">45°</div></div>
+    <div class="card rev"><span class="mono" style="font-size:28px">250 gon = ? °</span><span class="h">clica</span><div class="a mono" style="font-size:24px">225°</div></div>
+    <div class="card rev"><span class="mono" style="font-size:28px">360° = ? gon</span><span class="h">clica</span><div class="a mono" style="font-size:24px">400 gon</div></div>
+   </div>
+   <div class="ro" style="font-size:19px">graus = gon × 0,9 · gon = graus ÷ 0,9<small>Avantatge: un angle recte són 100 gon; el càlcul mental és decimal</small></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min <span class="dir">(gon opcional si va lent)</span></h4><ul>
+   <li>Estació total = teodolit + distanciòmetre + ordinador. Fa radiació + trigonometria.</li>
+   <li>Gon: 100 = 90° · 50 = 45° · 250 = 225° · 360° = 400 gon.</li>
+   <li>Resposta a la pregunta del bloc: l’estació total i el nivell són més precisos que el GNSS (mm vs cm) i funcionen on el GNSS no arriba (interiors, túnels, sota arbres, entre edificis alts).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>L’estació total és l’instrument de referència de qualsevol obra. Mesura tres coses: l’angle horitzontal, l’angle vertical i la distància inclinada fins a un prisma, amb un làser. Amb aquestes tres mesures calcula les coordenades X, Y i Z del punt. És a dir, fa exactament els dos càlculs que heu fet vosaltres fa una estona: radiació en planta i trigonometria en alçada. La diferència és que en fa milers en una jornada i amb precisió mil·limètrica.</p>
+   <p>Un detall pràctic: molts aparells donen els angles en graus centesimals, gon, on el cercle sencer té 400 en lloc de 360. Un repte exprés de memòria: quants graus són 100 gon? <span class="dir">Esperar i clicar.</span> 90, un angle recte. I 50? 45. I 250? 225. I 360 graus quants gon són? 400. Per convertir, multipliqueu per 0,9 o dividiu per 0,9.</p>
+   <p>I ara la resposta a la pregunta del bloc: per què seguim fent servir aquests instruments si tenim satèl·lits? Per dues raons. La primera, la precisió: l’estació total i el nivell arriben al mil·límetre i el GNSS es queda en centímetres. I la segona: el GNSS necessita veure el cel, i no funciona dins d’un edifici, en un túnel, sota un bosc dens o entre edificis alts.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 4 ================= -->
+<section class="slide dv" data-block="4">
+ <div class="dvn">4</div>
+ <div class="dvt">
+  <div class="kick"><b>Bloc 4</b> Topografia del segle XXI</div>
+  <h1 style="font-size:58px">Satèl·lits, làser, drons i radar</h1>
+  <div class="q" style="max-width:820px;font-size:21px"><i>?</i><span>Què guanyem i què perdem quan passem de mesurar punts a mesurar núvols de punts?</span></div>
+ </div>
+ <aside class="notes"><div class="x"><h4>Xuleta · 30 s</h4><ul><li>Quatre tecnologies, una per diapositiva. Pregunta guia: guanyem cobertura i rapidesa; perdem control punt a punt i cal processar molt.</li></ul></div>
+  <div class="g"><h4>Guió</h4><p>Quart bloc: la topografia del segle XXI. Veurem quatre tecnologies, una per diapositiva: el GNSS en temps real, el LiDAR, els drons i el radar des de satèl·lit. La pregunta guia: què guanyem i què perdem quan passem de mesurar punts escollits a mesurar milions de punts?</p></div></aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b>Bloc 4</b> GNSS RTK en xarxa</div>
+ <h2>Els punts de control ja no cal visitar-los: arriben pel mòbil</h2>
+ <div class="cols c64">
+  <div class="card" style="padding:8px"><svg id="rtkSvg" viewBox="0 0 700 400" style="width:100%;height:400px"></svg></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card"><h3>Ahir · vèrtex geodèsic</h3><p style="font-size:17px">Pilar de formigó en un cim. Cal anar-hi i tenir visibilitat entre punts.</p></div>
+   <div class="card" style="border-color:var(--sea)"><h3>Avui · xarxa CatNet (ICGC)</h3><p style="font-size:17px">Estacions GNSS permanents que registren dades les 24 hores i envien correccions per internet (NTRIP).</p></div>
+   <div class="ro" style="font-size:20px">RTK CatNet: 2–4 cm en planta · 6 cm en alçada<small>Font: díptic de serveis CatNet, ICGC</small></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li>Problema del GNSS sol: errors de metres (ionosfera, rellotges, òrbites).</li>
+   <li>RTK: una estació fixa de coordenades conegudes calcula l’error i el transmet al receptor mòbil en temps real.</li>
+   <li>En xarxa (NRTK): moltes estacions permanents (CatNet de l’ICGC; a Espanya, també la xarxa de l’IGN) modelen l’error a tota la regió.</li>
+   <li>Precisió oficial CatNet: 2–4 cm planimetria, 6 cm altimetria.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Primera tecnologia: el GNSS de precisió. Un receptor GNSS sol, com el del mòbil, té errors de metres, sobretot perquè el senyal es retarda en travessar l’atmosfera. La solució és el posicionament cinemàtic en temps real, el RTK.</p>
+   <p>La idea és molt topogràfica: posicionament relatiu respecte a un punt conegut. Una estació fixa, de coordenades conegudes amb molta precisió, rep els mateixos satèl·lits que el nostre receptor. Com que sap on és, pot calcular quin error té el senyal en aquell moment i enviar-nos la correcció. El nostre receptor, el mòbil o rover, aplica la correcció i passa d’errors de metres a errors de centímetres.</p>
+   <p>Fixeu-vos en el canvi respecte al punt de control clàssic. Abans, el punt de control era un pilar de formigó al cim d’una muntanya, i calia pujar-hi i tenir-hi visibilitat. Ara, a Catalunya, l’Institut Cartogràfic i Geològic manté la xarxa CatNet: estacions GNSS permanents, sovint sobre edificis, que registren dades les 24 hores i envien les correccions per internet amb un protocol que es diu NTRIP. El punt de control ja no cal visitar-lo: arriba al receptor a través de la connexió mòbil.</p>
+   <p>Segons l’ICGC, el servei en temps real dona entre 2 i 4 centímetres en planta i uns 6 centímetres en alçada. Recordeu aquest número per a l’escala de precisió del final del bloc.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b>Bloc 4</b> LiDAR aeri</div>
+ <h2>Un làser que travessa el bosc: del núvol de punts al model del terreny</h2>
+ <div class="cols c64">
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <div class="row" id="lidBtns"><button data-l="all" class="on">Tots els retorns</button><button data-l="mds">Primer retorn → MDS</button><button data-l="mdt">Terreny → MDT</button><button data-l="nh">MDS − MDT</button></div>
+   <div class="card" style="padding:8px"><svg id="lidSvg" viewBox="0 0 700 330" style="width:100%;height:330px"></svg></div>
+   <p id="lidTxt" style="font-size:17px;color:var(--mute)"></p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <span class="lbl">PNOA-LiDAR (IGN): cada cobertura, més punts</span>
+   <table class="t" style="font-size:17px"><tr><th>Cobertura</th><th style="text-align:right">Densitat</th><th style="text-align:right">Precisió Z</th></tr>
+    <tr><td>1a · 2009–2015</td><td class="n">0,5 p/m²</td><td class="n">20 cm</td></tr>
+    <tr><td>2a · 2015–2021</td><td class="n">1–2 p/m²</td><td class="n">15 cm</td></tr>
+    <tr><td><b>3a · 2022–2026</b></td><td class="n"><b>5 p/m²</b></td><td class="n"><b>10 cm</b></td></tr></table>
+   <div class="q"><i>?</i><span>Per què el LiDAR «veu» el terra sota els arbres i una foto aèria no?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 5 min</h4><ul>
+   <li>LiDAR = distanciòmetre làser + GNSS + sensor inercial en un avió: radiació des de l’aire.</li>
+   <li>Clicar els 4 botons: retorns → MDS (superfície: copes, teulades) → MDT (terra nu) → MDS−MDT (alçada de la vegetació i edificis).</li>
+   <li>PNOA-LiDAR: 0,5 → 1–2 → 5 punts/m²; precisió vertical 20 → 15 → 10 cm (dades IGN/MITECO).</li>
+   <li>Resposta: cada pols té diversos retorns; alguns passen entre les fulles i toquen el terra. La foto només veu la primera superfície.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Segona tecnologia: el LiDAR, de l’anglès «light detection and ranging». Penseu-hi com una estació total muntada en un avió. Un làser envia centenars de milers de polsos per segon cap al terra i mesura el temps que tarden a tornar, és a dir, la distància. Com que l’avió porta un GNSS i un sensor inercial que sap exactament on és i com està inclinat, cada retorn es converteix en un punt amb X, Y i Z. És radiació, però des de l’aire i milions de vegades.</p>
+   <p class="dir">Clicar «Tots els retorns».</p>
+   <p>El resultat és un núvol de punts. Fixeu-vos que hi ha punts a dalt dels arbres, a mitja alçada i al terra. Això és perquè un sol pols pot tenir diversos retorns: una part rebota a les fulles i una altra passa pels forats i arriba al terra.</p>
+   <p class="dir">Clicar «Primer retorn».</p>
+   <p>Si ens quedem amb el primer retorn, tenim el model digital de superfícies, l’MDS: copes dels arbres, teulades.</p>
+   <p class="dir">Clicar «Terreny».</p>
+   <p>Si ens quedem només amb els punts classificats com a terra, tenim el model digital del terreny, l’MDT: el terra nu, com si haguéssim tret el bosc i els edificis. Aquest és el que serveix per a corbes de nivell, pendents o inundabilitat.</p>
+   <p class="dir">Clicar «MDS − MDT».</p>
+   <p>I si restem els dos, obtenim l’alçada de la vegetació i dels edificis: molt útil per a incendis forestals o biomassa.</p>
+   <p>A Espanya, el Pla Nacional d’Ortofotografia Aèria té un projecte LiDAR que cobreix tot el país. Mireu la taula: la primera cobertura tenia mig punt per metre quadrat, i la tercera, que s’està acabant, en té cinc, amb una precisió vertical d’uns 10 centímetres. I les dades són descarregables gratuïtament des del Centre de Descàrregues del CNIG.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b>Bloc 4</b> A peu de camp</div>
+ <h2>Dron, escàner terrestre i SLAM: el núvol de punts a escala local</h2>
+ <div class="g3" style="flex:1;align-content:start">
+  <div class="card" style="display:flex;flex-direction:column;gap:10px"><svg viewBox="0 0 120 70" style="width:120px;height:70px"><rect x="40" y="30" width="40" height="12" rx="4" fill="var(--sea)"/><line x1="20" y1="28" x2="100" y2="28" stroke="var(--ink)" stroke-width="3"/><ellipse cx="20" cy="24" rx="16" ry="3" fill="var(--mute)"/><ellipse cx="100" cy="24" rx="16" ry="3" fill="var(--mute)"/><path d="M60 42 L30 68 M60 42 L90 68" stroke="var(--coral)" stroke-dasharray="3 3"/></svg>
+   <h3>Dron + fotogrametria</h3><p style="font-size:17px">Centenars de fotos amb solapament → núvol de punts, ortofoto i MDS. Cal <b>punts de control</b> al terra (GCP) mesurats amb GNSS.</p><span class="chip">2–5 cm · hectàrees</span></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px"><svg viewBox="0 0 120 70" style="width:120px;height:70px"><line x1="60" y1="66" x2="40" y2="30" stroke="var(--ink)" stroke-width="2"/><line x1="60" y1="66" x2="80" y2="30" stroke="var(--ink)" stroke-width="2"/><rect x="48" y="14" width="24" height="18" rx="3" fill="var(--sea)"/><path d="M72 22 L118 4 M72 22 L118 40" stroke="var(--coral)" stroke-dasharray="3 3"/></svg>
+   <h3>Escàner làser terrestre</h3><p style="font-size:17px">Des d’un trípode, milions de punts per minut. Façanes, talussos, coves, patrimoni.</p><span class="chip">mm – cm · edificis, talussos</span></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px"><svg viewBox="0 0 120 70" style="width:120px;height:70px"><circle cx="40" cy="16" r="9" fill="var(--ink)"/><line x1="40" y1="25" x2="40" y2="50" stroke="var(--ink)" stroke-width="4"/><line x1="40" y1="50" x2="30" y2="68" stroke="var(--ink)" stroke-width="4"/><line x1="40" y1="50" x2="52" y2="68" stroke="var(--ink)" stroke-width="4"/><rect x="50" y="26" width="16" height="12" rx="3" fill="var(--sea)"/><path d="M66 32 C 85 10, 105 10, 116 30" stroke="var(--coral)" fill="none" stroke-dasharray="3 3"/></svg>
+   <h3>Escàner mòbil (SLAM)</h3><p style="font-size:17px">A la mà o en una motxilla: es localitza mentre camina, també sense GNSS (interiors, túnels, bosc).</p><span class="chip">cm · recorreguts</span></div>
+ </div>
+ <div class="q"><i>?</i><span>Un dron dona un núvol de punts preciós sense punts de control al terra. Per què no ens en podem fiar per mesurar un volum?</span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min <span class="dir">(opcional si va lent)</span></h4><ul>
+   <li>Dron: fotogrametria (Structure from Motion). Es desenvolupa al tema 3.3.</li>
+   <li>Escàner terrestre: radiació làser automàtica des d’un punt fix.</li>
+   <li>SLAM: localització i cartografia simultànies; útil on el GNSS no arriba.</li>
+   <li>Pregunta: sense GCP el model pot estar ben format però <b>desplaçat, girat o a mala escala</b> → torna la idea del clau mal posat.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>A escala local, tres eines que veureu cada vegada més. El dron fa centenars de fotos amb molt de solapament, i un programari de fotogrametria en treu un núvol de punts, una ortofoto i un model de superfícies. Ho veurem amb detall al tema de fotogrametria.</p>
+   <p>L’escàner làser terrestre és com una estació total automàtica: des d’un trípode, gira i mesura milions de punts en pocs minuts. S’usa per a façanes, talussos o patrimoni.</p>
+   <p>I l’escàner mòbil SLAM es porta a la mà o en una motxilla, i es va localitzant mentre camines, fins i tot on no hi ha senyal GNSS: dins d’edificis, en túnels o sota el bosc.</p>
+   <p>Pregunta: un dron fa un model preciós, però sense punts de control mesurats al terra. Per què no ens en podem fiar per calcular un volum? <span class="dir">Esperar.</span> Perquè el model pot estar ben format per dins, però desplaçat, girat o amb una escala lleugerament equivocada. Torna la idea del clau mal posat: sense punts de referència mesurats amb precisió, el resultat és bonic però no és topografia.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b>Bloc 4</b> InSAR · topografia des de l’espai</div>
+ <h2>El radar dels satèl·lits detecta mil·límetres per any</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <ul class="l" style="font-size:19px"><li>Satèl·lits radar <b>Sentinel-1</b> (Copernicus) passen per sobre cada pocs dies.</li><li>Comparant imatges de dates diferents es mesura el <b>moviment del terreny</b>.</li><li><b>EGMS</b>: servei europeu gratuït amb mapes de moviment de tota Europa i precisió mil·limètrica.</li></ul>
+   <div class="card" style="border-color:var(--coral)"><h3>Delta de l’Ebre</h3><p style="font-size:17px">L’ICGC hi ha mesurat una <b>subsidència d’1 a 3 mm/any</b> amb imatges radar (projecte LIFE EBRO-ADMICLIM).</p></div>
+   <div class="q"><i>?</i><span>Per què no ho mesurem amb un nivell, punt per punt, cada any?</span></div>
+  </div>
+  <div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px"><svg id="insSvg" viewBox="0 0 560 420" style="width:100%;height:420px"></svg></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li>InSAR: interferometria radar. Mesura canvis de distància satèl·lit–terra entre dues dates (en la direcció de visió).</li>
+   <li>EGMS (Copernicus Land Monitoring Service): dades gratuïtes per a tota Europa, des de 2022.</li>
+   <li>Delta de l’Ebre: 1–3 mm/any (ICGC). La gràfica és il·lustrativa (tendència + oscil·lació estacional).</li>
+   <li>Resposta: superfície enorme, mesures cada pocs dies, sense anar-hi; i retrospectiu (arxiu des de 2014, o des de 1992 amb satèl·lits anteriors).</li>
+   <li>Limitació: mesura moviment <b>relatiu</b>, no coordenades; només on hi ha bons reflectors.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>L’última tecnologia és la més espectacular. Els satèl·lits radar del programa europeu Copernicus, els Sentinel-1, passen per sobre del mateix lloc cada pocs dies i mesuren la distància fins al terra amb una precisió altíssima. Si comparem imatges de dates diferents, podem detectar si el terreny s’ha apropat o allunyat del satèl·lit, és a dir, si ha pujat o s’ha enfonsat. Això és la interferometria radar, InSAR.</p>
+   <p>Des de 2022, el servei europeu de moviments del terreny, l’EGMS, ofereix gratuïtament mapes de moviment de tot Europa amb precisió mil·limètrica. Qualsevol de vosaltres pot obrir-lo i mirar si el seu barri s’enfonsa.</p>
+   <p>Un exemple de casa nostra: el delta de l’Ebre. L’Institut Cartogràfic i Geològic de Catalunya hi ha mesurat amb radar una subsidència d’entre 1 i 3 mil·límetres per any. Sembla poc, però sumat a la pujada del nivell del mar, en un territori que és a pocs metres d’altitud, és molt.</p>
+   <p>Pregunta: per què no ho mesurem amb un nivell, punt per punt, cada any? <span class="dir">Esperar.</span> Perquè el delta són centenars de quilòmetres quadrats; el satèl·lit hi passa cada pocs dies sense que ningú hagi d’anar-hi; i, a més, hi ha arxiu d’imatges: podem mirar enrere en el temps. La limitació és que mesura moviments relatius, no coordenades, i només en punts que reflecteixen bé el radar, com edificis o roques.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b class="p">Participa</b> En grups de 3 · 3 minuts</div>
+ <h2>Ordeneu del més precís al menys precís</h2>
+ <div class="g3" style="flex:1;align-content:start">
+  <div class="card job"><span class="n">A</span><span>GNSS RTK amb correccions CatNet</span></div>
+  <div class="card job"><span class="n">B</span><span>GPS del mòbil</span></div>
+  <div class="card job"><span class="n">C</span><span>Estació total</span></div>
+  <div class="card job"><span class="n">D</span><span>LiDAR aeri (PNOA, 3a cobertura)</span></div>
+  <div class="card job"><span class="n">E</span><span>Dron + fotogrametria amb punts de control</span></div>
+  <div class="card job"><span class="n">F</span><span>Anivellament amb nivell de precisió</span></div>
+ </div>
+ <div class="q"><i>?</i><span>Escriviu l’ordre amb lletres (p. ex. C-A-…) i penseu: <b>per a què serviria cadascun?</b></span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Ordre esperat: <b>F – C – A ≈ E – D – B</b>.</li>
+   <li>A i E es solapen (2–5 cm): acceptar els dos ordres i dir-ho.</li>
+   <li>Demanar a 2–3 grups l’ordre en veu alta abans de passar.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara que coneixeu els instruments, un repte en grups de tres. Ordeneu aquests sis mètodes del més precís al menys precís. Teniu tres minuts. I a més de l’ordre, penseu per a què serviria cadascun.</p>
+   <p class="dir">Passats tres minuts, demanar a dos o tres grups el seu ordre. Apuntar-los a la pissarra i passar a la diapositiva següent.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b>Bloc 4</b> La resposta</div>
+ <h2>Cada pregunta té el seu mètode: l’escala de la precisió</h2>
+ <div class="lad" id="lad"></div>
+ <div class="axis"><span></span><div><span>0,1 mm</span><span>1 mm</span><span>1 cm</span><span>10 cm</span><span>1 m</span><span>10 m</span></div><span></span></div>
+ <div class="q" style="margin-top:auto"><i>?</i><span>Mesurar amb <b>més</b> precisió de la necessària surt car; amb <b>menys</b>, invalida el resultat. Qui decideix la precisió?</span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Escala logarítmica: cada divisió és ×10.</li>
+   <li>Fer clic a cada fila per destacar l’ús.</li>
+   <li>Valors orientatius; RTK i LiDAR segons ICGC i IGN.</li>
+   <li>Resposta: la decideix la <b>pregunta</b>, és a dir, el geògraf.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Aquí teniu la resposta. Atenció que l’escala és logarítmica: cada divisió és deu vegades més gran que l’anterior. Del mil·límetre del nivell als metres del mòbil hi ha quatre ordres de magnitud.</p>
+   <p>El més precís és l’anivellament, per sota del mil·límetre: s’usa per controlar preses o la subsidència. Després l’estació total, d’un a tres mil·límetres: obra civil i deformacions. El GNSS RTK i el dron amb punts de control estan en el rang de pocs centímetres, i per això es poden intercanviar segons el cas. El LiDAR aeri, uns 10 centímetres en vertical: models del terreny de tot el país. I el GPS del mòbil, uns metres: navegació.</p>
+   <p>I la pregunta més important de la sessió: qui decideix quina precisió cal? No l’aparell, sinó la pregunta. I qui formula la pregunta sou vosaltres, els geògrafs. Mesurar amb més precisió de la necessària és car i lent. Mesurar amb menys invalida el resultat. Escollir bé és la vostra feina.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 5 ================= -->
+<section class="slide dv" data-block="5">
+ <div class="dvn">5</div>
+ <div class="dvt">
+  <div class="kick"><b>Bloc 5</b> Topografia aplicada</div>
+  <h1 style="font-size:58px">De la mesura a la decisió</h1>
+  <div class="q" style="max-width:820px;font-size:21px"><i>?</i><span>Com es converteix una mesura en una resposta útil per al territori?</span></div>
+ </div>
+ <aside class="notes"><div class="x"><h4>Xuleta · 30 s</h4><ul><li>Un càlcul aplicat (volum) i el retorn a les sis feines.</li></ul></div>
+  <div class="g"><h4>Guió</h4><p>Últim bloc. Ara ho apliquem. Primer farem un càlcul real que es fa cada dia amb drons i LiDAR: el volum d’una esllavissada. I després tornarem a les sis feines de l’inici.</p></div></aside>
+</section>
+
+<section class="slide" data-block="5">
+ <div class="kick"><b>Bloc 5</b> Cas aplicat · volum d’una esllavissada</div>
+ <h2>Dos MDT, abans i després: restar per mesurar el volum</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <p style="font-size:18px">Un talús es mou. Volem amb dron el 2025 i el 2026. Restem els dos models cel·la a cel·la: <b>Δz = MDT<sub>2026</sub> − MDT<sub>2025</sub></b>. Cada cel·la fa <b>2 × 2 m</b>.</p>
+   <div class="dod" id="dod"></div>
+   <div class="row"><button id="dodShow">Mostra Δz</button><button id="dodCalc">Calcula el volum</button><button id="dodLod">Llindar ±0,15 m</button></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="ro big" id="dodOut">Volum = ?</div>
+   <div class="card"><h3>El càlcul</h3><p class="steps" style="font-size:17px">V = Σ Δz × àrea de cel·la<br>àrea = 2 × 2 = <b>4 m²</b></p></div>
+   <div class="q"><i>?</i><span>Si cada MDT té una incertesa de ±5–10 cm, ens podem creure les cel·les de −0,1 m?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 6 min</h4><ul>
+   <li>Mètode: diferència de MDT (DoD). Base de tots els càlculs de volums (esllavissades, platges, pedreres).</li>
+   <li>Σ Δz = −9,2 m → V = −9,2 × 4 = <b>−36,8 m³</b> (signe negatiu = material perdut).</li>
+   <li>Llindar ±0,15 m (nivell de detecció): s’ignoren les cel·les dins de l’error → <b>−32,0 m³</b>.</li>
+   <li>Lliçó: la precisió del mètode decideix quins canvis són reals.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Un cas real i molt comú. Un talús d’una carretera s’ha mogut. Volem un dron el 2025 i el 2026 i obtenim dos models digitals del terreny. Com sabem quant material s’ha mogut?</p>
+   <p>Restant-los. Per a cada cel·la de la graella, restem l’alçada del 2026 menys la del 2025. Si surt negatiu, s’ha perdut material; si surt positiu, s’ha acumulat.</p>
+   <p class="dir">Clicar «Mostra Δz».</p>
+   <p>Aquí teniu les diferències. Els colors més intensos són on s’ha perdut més material: el centre de l’esllavissada. Ara, com calculem el volum? Cada cel·la és un prisma: la seva àrea, 2 per 2, 4 metres quadrats, per la seva alçada, Δz. Sumem tots els Δz i multipliquem per 4.</p>
+   <p class="dir">Deixar un minut perquè ho intentin amb la suma per files. Clicar «Calcula».</p>
+   <p>La suma és −9,2 metres i el volum, −36,8 metres cúbics. Uns quatre camions de terra.</p>
+   <p>I ara la pregunta crítica, que lliga amb l’escala de precisió. Si cada model té una incertesa de 5 o 10 centímetres, una cel·la que diu −0,1 metres és un canvi real o és soroll? No ho podem saber. Per això es fixa un llindar de detecció i s’ignoren els canvis més petits que l’error.</p>
+   <p class="dir">Clicar «Llindar».</p>
+   <p>Amb un llindar de 15 centímetres, el volum fiable és de −32 metres cúbics. La precisió del mètode decideix quins canvis són reals. Aquesta és la idea central de la topografia aplicada.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="5">
+ <div class="kick"><b class="p">Participa</b> Tornem a l’inici</div>
+ <h2>Les sis feines: quin mètode faríeu servir?</h2>
+ <div class="g3" style="flex:1;align-content:start">
+  <div class="card rev"><b>1 · Carril bici accessible</b><span class="h">clica per veure una proposta</span><div class="a">GNSS RTK o estació total (cm). Pendent = desnivell ÷ distància: 6 m en 150 m = <b>4 %</b>.</div></div>
+  <div class="card rev"><b>2 · Volum d’una esllavissada</b><span class="h">clica</span><div class="a">Dron + punts de control (o escàner). Diferència de MDT, com acabem de fer.</div></div>
+  <div class="card rev"><b>3 · Finca per al Cadastre</b><span class="h">clica</span><div class="a">GNSS RTK o estació total. Coordenades en <b>ETRS89</b> i fitxer GML (Llei 13/2015, coordinació Cadastre–Registre).</div></div>
+  <div class="card rev"><b>4 · Enfonsament del delta</b><span class="h">clica</span><div class="a">InSAR (EGMS) per a tot el delta + GNSS permanent i anivellament per validar (mm/any).</div></div>
+  <div class="card rev"><b>5 · Desnivell d’una ruta de trail</b><span class="h">clica</span><div class="a">GPS del mòbil per al traçat + MDT LiDAR per a les alçades: l’altitud del mòbil és poc fiable.</div></div>
+  <div class="card rev"><b>6 · Fins on arribarà l’aigua</b><span class="h">clica</span><div class="a">MDT LiDAR (PNOA) + model hidràulic. En zones planes, 10 cm d’error canvien molt la taca inundada.</div></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 5 min</h4><ul>
+   <li>Preguntar primer al grup, després clicar. Acceptar alternatives raonables.</li>
+   <li>Criteri sempre: escala (superfície) + precisió necessària + cost.</li>
+   <li>Cadastre: Llei 13/2015 · representació gràfica georeferenciada alternativa en GML (opcional aprofundir).</li>
+   <li>Trail: l’altura GNSS és l’el·lipsoidal i la pitjor component → enllaç amb H = h − N.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Tornem a l’inici. Aquí teniu les sis feines. Ara sí, ja sabeu prou per proposar un mètode per a cadascuna. Comencem per la primera: el carril bici.</p>
+   <p class="dir">Per a cada targeta: preguntar, escoltar dues respostes i clicar.</p>
+   <p>Carril bici: cal precisió centimètrica en alçada per controlar els pendents, així que GNSS RTK o estació total. I el pendent és el desnivell dividit per la distància: 6 metres en 150, un 4 per cent.</p>
+   <p>Esllavissada: dron amb punts de control, o escàner, i diferència de models, com acabem de fer.</p>
+   <p>Finca per al Cadastre: precisió centimètrica i coordenades oficials en ETRS89. Des de la Llei 13/2015, el Cadastre i el Registre de la Propietat es coordinen amb representacions gràfiques georeferenciades, en un fitxer GML. Aquí la topografia té conseqüències legals.</p>
+   <p>Delta: InSAR per cobrir-lo tot, i estacions GNSS permanents i anivellament per validar-ho, perquè parlem de mil·límetres per any.</p>
+   <p>Trail: el GPS del mòbil serveix per al traçat, però les alçades millor treure-les d’un MDT LiDAR. Recordeu que l’alçada és el component més dolent del GNSS, i a més és el·lipsoidal.</p>
+   <p>I la riuada: un model del terreny LiDAR i un model hidràulic. En una plana, 10 centímetres d’error en el terreny poden desplaçar molts metres el límit de la zona inundada.</p>
+   <p>Fixeu-vos que, per decidir, sempre hem pensat en tres coses: la superfície que cal cobrir, la precisió que cal i el cost.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="5">
+ <div class="kick"><b>Síntesi</b> Tema 3.1</div>
+ <h2>Idees clau i bitllet de sortida</h2>
+ <div class="g3">
+  <div class="card"><h3><span class="hl">1</span> · Tres mesures</h3><p style="font-size:18px">Angles, distàncies i alçades. Amb trigonometria situem qualsevol punt: radiació en planta, tangent o sinus en alçada.</p></div>
+  <div class="card"><h3><span class="hl">2</span> · Sempre respecte a punts coneguts</h3><p style="font-size:18px">Vèrtexs geodèsics ahir; estacions GNSS permanents (CatNet) avui. I l’altura GNSS cal passar-la a altitud: <b>H = h − N</b>.</p></div>
+  <div class="card"><h3><span class="hl">3</span> · La precisió tria el mètode</h3><p style="font-size:18px">Del mòbil (metres) al nivell (sub-mil·límetre). La pregunta decideix, i la precisió diu quins canvis són reals.</p></div>
+ </div>
+ <div class="q" style="font-size:21px"><i>?</i><span><b>Bitllet de sortida</b> (en un paper, 3 minuts): cal mesurar cada any quant retrocedeix una platja de 2 km. Quin mètode triaries i per què?</span></div>
+ <div class="card" style="display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap"><span style="font-size:17px"><b>Per a casa (opcional):</b> radiació amb el mòbil. Des d’un punt S del pati, azimut amb la brúixola i distància a 5 objectes; calcula ΔX, ΔY i compara amb l’ortofoto de l’ICGC.</span><span class="chip c">Pròxim → 3.2 Relleu i corbes de nivell</span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li>Repassar les tres idees en 1 minut.</li>
+   <li>Bitllet: resposta raonable → dron amb punts de control o perfils GNSS RTK (cm, 2 km assequible); LiDAR PNOA si es vol context però no cada any.</li>
+   <li>Recollir els papers: diagnòstic per a la propera sessió.</li>
+   <li>Pròxim: 3.2 Relleu i corbes de nivell (ús dels MDT d’avui) i 3.3 Fotogrametria (el dron, a fons).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Tanquem amb tres idees. Primera: la topografia mesura angles, distàncies i alçades, i amb trigonometria situem qualsevol punt. Segona: sempre mesurem respecte a punts coneguts, que abans eren vèrtexs de formigó i ara són estacions GNSS permanents; i no us oblideu que l’alçada del GNSS no és l’altitud del mapa. I tercera, la més important: la precisió que necessita la pregunta decideix el mètode, i també quins canvis podem considerar reals.</p>
+   <p>Abans de marxar, el bitllet de sortida. En un paper, amb el vostre nom: cal mesurar cada any quant retrocedeix una platja de dos quilòmetres. Quin mètode triaríeu i per què? Teniu tres minuts. Ho recullo a la sortida.</p>
+   <p class="dir">Una bona resposta: dron amb punts de control o perfils amb GNSS RTK, perquè cal precisió centimètrica i dos quilòmetres es poden cobrir en un dia. El LiDAR del PNOA és massa poc freqüent per a un seguiment anual.</p>
+   <p>Per a qui vulgui, hi ha una activitat opcional per fer a casa: una radiació amb el mòbil. I a la propera sessió farem servir aquests models del terreny per entendre el relleu i les corbes de nivell. Gràcies!</p>
+  </div>
+ </aside>
+</section>
+
+<div class="sf"><span>Cartografia i Geoinformació · UB</span><span id="sfn"></span></div>
+</div></div>
+
+<div id="bar"></div>
+<div id="hud"><button id="bPrev" aria-label="Anterior">◀</button><span id="cnt"></span><button id="bNext" aria-label="Següent">▶</button><button id="bPres">Presentador (P)</button><button id="bFull">Pantalla completa</button><button id="bHelp">?</button></div>
+<div id="toast"></div>
+
+<div id="help"><div class="card"><h3 style="margin-bottom:12px">Dreceres</h3><table>
+ <tr><td>→ Espai AvPàg</td><td>Següent (funciona amb el comandament)</td></tr>
+ <tr><td>← RePàg</td><td>Anterior</td></tr>
+ <tr><td>Inici / Fi</td><td>Primera / última</td></tr>
+ <tr><td>P</td><td>Obrir la finestra del presentador (sincronitzada)</td></tr>
+ <tr><td>S</td><td>Vista presentador en aquesta mateixa finestra</td></tr>
+ <tr><td>F</td><td>Pantalla completa</td></tr>
+ <tr><td>T</td><td>Tema clar / fosc (clar per a projectors amb molta llum)</td></tr>
+ <tr><td>R</td><td>Amagar la solució del repte de radiació</td></tr>
+ <tr><td>?</td><td>Aquesta ajuda</td></tr></table>
+ <p style="font-size:14px;color:var(--mute);margin-top:12px">Per a la tauleta o el portàtil: obre aquest mateix fitxer amb <span class="mono">#presenter</span> al final de l’adreça i tindràs el guió navegable per separat (es sincronitza si és al mateix navegador).</p>
+ <div class="row" style="margin-top:12px"><button id="hClose">Tanca</button></div></div></div>
+
+<div id="pv">
+ <div id="pvTop"><span class="ct" id="pvCt">1/1</span><span class="ti" id="pvTi"></span><span class="bk" id="pvBk"></span>
+  <span class="tm" id="pvTm">00:00</span><button id="pvTg">Inicia</button><button id="pvRs">↺</button><span class="ck" id="pvCk"></span>
+  <button id="pvPrev">◀</button><button id="pvNext">▶</button><button id="pvFm">A−</button><button id="pvFp">A+</button><button id="pvTh">Tema</button><button id="pvX">Surt (S)</button></div>
+ <div id="pvL"><span class="lbl">Ara</span><div class="mini" id="pvCur"></div><span class="lbl">Següent</span><div class="mini nx" id="pvNx"></div></div>
+ <div id="pvN"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('#stage .slide'),N=slides.length;
+const isPresWin=location.hash==='#presenter';
+const opener=(()=>{try{return window.opener&&!window.opener.closed?window.opener:null}catch(e){return null}})();
+let cur=0,popup=null,bc=null;
+try{bc=new BroadcastChannel('topo31-deck')}catch(e){}
+const RAD=Math.PI/180;
+const nf2=(v,d)=>v.toLocaleString('ca-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BL=['','Fonaments','Situar un punt','Instruments','Segle XXI','Aplicada'];
+const MIN=['','20 min','22 min','12 min','18 min','11 min'];
+
+/* escalat */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+/* rastrejador de blocs */
+const trk=document.createElement('div');trk.className='trk';
+trk.innerHTML=BL.slice(1).map((n,i)=>`<button data-go-block="${i+1}">${i+1} ${n}</button>`).join('');
+$('#stage').appendChild(trk);
+function updTrk(){const b=+(slides[cur].dataset.block||0);trk.style.display=b===0?'none':'flex';
+ [...trk.children].forEach((x,i)=>{x.classList.toggle('on',i+1===b);x.classList.toggle('dn',i+1<b)})}
+function goBlock(b){const k=slides.findIndex(s=>+s.dataset.block===b);if(k>=0)show(k)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go-block]');if(t&&!t.closest('.mini'))goBlock(+t.dataset.goBlock)});
+
+/* navegació i sincronia */
+let timerOn=false,t0=0,acc=0;
+function send(i){const m={deck:'topo31',t:'go',i};
+ try{if(popup&&!popup.closed)popup.postMessage(m,'*')}catch(e){}
+ try{if(opener)opener.postMessage(m,'*')}catch(e){}
+ try{bc&&bc.postMessage(m)}catch(e){}}
+function show(i,remote){
+ i=Math.max(0,Math.min(N-1,i|0));cur=i;
+ slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+ $('#bar').style.width=((i+1)/N*100)+'%';updTrk();$('#cnt').textContent=`${i+1} / ${N}`;$('#sfn').textContent=`3.1 · Topografia · ${i+1}/${N}`;
+ if(!isPresWin){try{history.replaceState(null,'','#s'+(i+1))}catch(e){}}
+ if(document.body.classList.contains('pres'))renderPV();
+ if(!remote)send(i);
+ if(!timerOn&&i>0&&document.body.classList.contains('pres'))startTimer();
+}
+const next=()=>show(cur+1),prev=()=>show(cur-1);
+function onMsg(d){if(!d||d.deck!=='topo31')return;if(d.t==='go'&&d.i!==cur)show(d.i,true);if(d.t==='hello')send(cur)}
+addEventListener('message',e=>onMsg(e.data));
+if(bc)bc.onmessage=e=>onMsg(e.data);
+
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2800)}
+const help=()=>$('#help').classList.toggle('on');
+
+/* tema */
+function toggleTheme(){const h=document.documentElement;const l=!h.classList.contains('light');h.classList.toggle('light',l);try{localStorage.setItem('topo31theme',l?'light':'dark')}catch(e){}drawAll()}
+try{if(localStorage.getItem('topo31theme')==='light')document.documentElement.classList.add('light')}catch(e){}
+
+/* presentador */
+function openPresenter(){
+ let w=null;
+ try{w=window.open(location.href.split('#')[0]+'#presenter','topo31pres','width=1280,height=800')}catch(e){}
+ if(w){popup=w;toast('Finestra del presentador oberta. Arrossega-la a la pantalla del portàtil.');setTimeout(()=>send(cur),800)}
+ else{togglePV();toast('Aquest entorn no permet finestres noves: vista presentador aquí (S per sortir).')}
+}
+function togglePV(){document.body.classList.toggle('pres');if(document.body.classList.contains('pres'))renderPV()}
+function scaleMini(box){const ms=box.querySelector('.ms');if(ms)ms.style.transform=`scale(${box.clientWidth/1280})`}
+function mini(box,i){box.innerHTML='';if(i>=N){box.innerHTML='<div style="display:grid;place-items:center;height:100%;color:var(--mute);font:600 18px Inter,system-ui,sans-serif">Final de la presentació</div>';return}
+ const c=slides[i].cloneNode(true);c.classList.add('on');c.querySelectorAll('.notes').forEach(n=>n.remove());c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+ const ms=document.createElement('div');ms.className='ms';ms.appendChild(c);box.appendChild(ms);scaleMini(box)}
+function renderPV(){
+ $('#pvCt').textContent=`${cur+1}/${N}`;
+ $('#pvTi').textContent=slides[cur].querySelector('h1,h2').textContent;
+ const b=+(slides[cur].dataset.block||0);$('#pvBk').textContent=b?`Bloc ${b} · ${BL[b]} · ${MIN[b]}`:'Inici';
+ mini($('#pvCur'),cur);mini($('#pvNx'),cur+1);
+ const n=slides[cur].querySelector('.notes');$('#pvN').innerHTML=n?n.innerHTML:'';$('#pvN').scrollTop=0;
+}
+if(window.ResizeObserver){const roM=new ResizeObserver(es=>es.forEach(e=>scaleMini(e.target)));roM.observe($('#pvCur'));roM.observe($('#pvNx'))}
+function startTimer(){if(timerOn)return;timerOn=true;t0=Date.now();$('#pvTg').textContent='Pausa'}
+function pauseTimer(){if(!timerOn)return;acc+=Date.now()-t0;timerOn=false;$('#pvTg').textContent='Continua'}
+setInterval(()=>{const ms=acc+(timerOn?Date.now()-t0:0),s=Math.floor(ms/1000);
+ $('#pvTm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ const d=new Date();$('#pvCk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},500);
+let nf=21;try{nf=+localStorage.getItem('topo31nf')||21}catch(e){}
+function setNf(v){nf=Math.max(14,Math.min(40,v));document.documentElement.style.setProperty('--nf',nf+'px');try{localStorage.setItem('topo31nf',nf)}catch(e){}}
+setNf(nf);
+
+/* tecles i botons */
+addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea'))return;
+ const k=e.key;
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='Home')show(0);else if(k==='End')show(N-1);
+ else if(k==='p'||k==='P'){if(!isPresWin)openPresenter()}
+ else if(k==='s'||k==='S'){if(!isPresWin)togglePV()}
+ else if(k==='f'||k==='F')full();
+ else if(k==='t'||k==='T')toggleTheme();
+ else if(k==='r'||k==='R')hideRad();
+ else if(k==='?'||k==='h'||k==='H')help();
+ else if(k==='Escape')$('#help').classList.remove('on');
+});
+function full(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#bPrev').onclick=prev;$('#bNext').onclick=next;$('#bPres').onclick=openPresenter;$('#bFull').onclick=full;$('#bHelp').onclick=help;$('#hClose').onclick=help;
+$('#pvPrev').onclick=prev;$('#pvNext').onclick=next;$('#pvX').onclick=()=>{if(isPresWin){try{window.close()}catch(e){}}else togglePV()};
+$('#pvTg').onclick=()=>timerOn?pauseTimer():startTimer();$('#pvRs').onclick=()=>{acc=0;t0=Date.now();if(!timerOn)$('#pvTg').textContent='Inicia'};
+$('#pvFm').onclick=()=>setNf(nf-2);$('#pvFp').onclick=()=>setNf(nf+2);$('#pvTh').onclick=toggleTheme;
+let hudT;addEventListener('mousemove',()=>{$('#hud').classList.add('show');clearTimeout(hudT);hudT=setTimeout(()=>$('#hud').classList.remove('show'),2500)});
+
+/* revelar i opcions */
+$$('.rev').forEach(r=>r.addEventListener('click',()=>r.classList.toggle('shown')));
+$('#predOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;
+ $$('#predOpts .opt').forEach(o=>{o.classList.toggle('ok',o.dataset.ok==='1');o.classList.toggle('no',o.dataset.ok!=='1')});
+ toast('Uns 8 cm (7,8 cm). I a 10 km: 7,8 m!')});
+
+/* portada */
+function drawHero(){
+ const ty=x=>400-0.22*x-26*Math.sin(x/70);
+ let tp='M0 '+ty(0).toFixed(1);for(let x=8;x<=520;x+=8)tp+=` L${x} ${ty(x).toFixed(1)}`;
+ let pts='';for(let i=0;i<64;i++){const x=200+i*5,y=ty(x)-3+((i*37)%7)-3;pts+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="var(--sea)" opacity=".85"/>`}
+ $('#hero').innerHTML=`
+ <path d="${tp} L520 520 L0 520Z" fill="var(--earth)" opacity=".16"/>
+ <path d="${tp}" fill="none" stroke="var(--earth)" stroke-width="3"/>
+ <g opacity=".9">${[[90,70],[250,40],[420,80]].map(([x,y])=>`<g transform="translate(${x} ${y})"><rect x="-10" y="-6" width="20" height="12" rx="2" fill="var(--ink)"/><rect x="-30" y="-4" width="16" height="8" fill="var(--sea)"/><rect x="14" y="-4" width="16" height="8" fill="var(--sea)"/></g>`).join('')}</g>
+ <g stroke="var(--sea)" stroke-dasharray="3 6" opacity=".5"><line x1="90" y1="80" x2="330" y2="300"/><line x1="250" y1="50" x2="330" y2="300"/><line x1="420" y1="90" x2="330" y2="300"/></g>
+ <g class="sweep" style="transform-origin:260px 140px"><line x1="260" y1="140" x2="260" y2="420" stroke="var(--coral)" stroke-width="2" opacity=".55"/></g>
+ <g transform="translate(260 140)"><rect x="-26" y="-9" width="52" height="18" rx="5" fill="var(--panel)" stroke="var(--line)"/><line x1="-40" y1="0" x2="-26" y2="0" stroke="var(--ink)" stroke-width="3"/><line x1="26" y1="0" x2="40" y2="0" stroke="var(--ink)" stroke-width="3"/></g>
+ ${pts}
+ <g transform="translate(330 ${ty(330).toFixed(1)})"><line x1="0" y1="0" x2="0" y2="-46" stroke="var(--ink)" stroke-width="3"/><circle cx="0" cy="-52" r="8" fill="var(--coral)"/><circle cx="0" cy="-52" r="8" fill="var(--coral)" class="pulse"/></g>
+ <g transform="translate(110 ${(ty(110)-40).toFixed(1)})"><line x1="0" y1="0" x2="-14" y2="40" stroke="var(--ink)" stroke-width="2"/><line x1="0" y1="0" x2="14" y2="40" stroke="var(--ink)" stroke-width="2"/><rect x="-14" y="-22" width="28" height="22" rx="4" fill="var(--sea)"/></g>
+ <line x1="124" y1="${(ty(110)-52).toFixed(1)}" x2="322" y2="${(ty(330)-52).toFixed(1)}" stroke="var(--coral)" stroke-width="2" stroke-dasharray="6 5"/>
+ <text x="344" y="${(ty(330)-58).toFixed(1)}" font-size="15" font-family="JetBrains Mono, monospace" font-weight="600" fill="var(--ink)">P (x, y, z)</text>
+ <text x="20" y="500" font-size="13" fill="var(--mute)">estació total · GNSS · LiDAR · núvol de punts</text>`}
+
+/* curvatura */
+const R=6371000;
+function fmtLen(m){const a=Math.abs(m);if(a<0.001)return nf2(a*1000,3)+' mm';if(a<0.01)return nf2(a*1000,1)+' mm';if(a<1)return nf2(a*100,1)+' cm';if(a<1000)return nf2(a,1)+' m';return nf2(a/1000,2)+' km'}
+function cmp(m){if(m<0.0005)return'invisible: més fi que un cabell';if(m<0.01)return'com el gruix d’un llapis o menys';if(m<0.3)return'com un pam';if(m<2.5)return'com l’alçada d’una persona';if(m<12)return'com un edifici de 3 plantes';return'com un edifici alt'}
+function drawCurv(){const v=+$('#cvR').value,d=100*Math.pow(500,v/1000);/* 100 m → 50 km */
+ $('#cvD').textContent=d<1000?nf2(d,0)+' m':nf2(d/1000,d<10000?1:0)+' km';
+ const h=d**3/(3*R*R),c=d*d/(2*R);
+ $('#cvH').textContent=fmtLen(h);$('#cvHc').textContent=cmp(h);
+ $('#cvV').textContent=fmtLen(c);$('#cvVc').textContent=cmp(c)}
+$('#cvR').addEventListener('input',drawCurv);
+
+/* mètodes relatius */
+const MS=[
+ ['Partim de dos punts de coordenades conegudes, A i B.','Mesurem la distància d<sub>AP</sub>. Amb una sola mesura, P pot ser a qualsevol punt d’aquest cercle.','Mesurem la distància d<sub>BP</sub>: un segon cercle al voltant de B.','<b>Trilateració:</b> P és on es tallen els dos cercles. És el principi del GNSS (amb satèl·lits en lloc de punts al terra).'],
+ ['Partim de dos punts coneguts, A i B: la base AB és coneguda.','Des d’A mesurem l’angle α entre la base i la visual cap a P. P és en algun punt d’aquesta recta.','Des de B mesurem l’angle β: una segona visual.','<b>Intersecció:</b> P és on es creuen les dues visuals. Triangle amb un costat i dos angles coneguts: base de la triangulació clàssica.'],
+ ['Ens estacionem a A. Mirem cap a B per orientar l’aparell (la direcció AB és la referència).','Mesurem l’angle α des de la direcció AB fins a P: ja sabem cap on és P, però no a quina distància.','<b>Radiació:</b> mesurem la distància d<sub>AP</sub> sobre aquesta visual i P queda fixat. És el que fa l’estació total.']];
+let mSel=0,mStep=0;
+function drawM(){const A=[120,350],B=[480,350],P=[330,130],s=$('#mSvg'),st=mStep,last=st===MS[mSel].length-1;
+ const dA=Math.hypot(P[0]-A[0],P[1]-A[1]),dB=Math.hypot(P[0]-B[0],P[1]-B[1]);
+ const aA=Math.atan2(A[1]-P[1],P[0]-A[0]),aB=Math.atan2(B[1]-P[1],B[0]-P[0]);
+ const arcA=(r,col)=>`<path d="M${A[0]+r} ${A[1]} A${r} ${r} 0 0 0 ${(A[0]+r*Math.cos(aA)).toFixed(1)} ${(A[1]-r*Math.sin(aA)).toFixed(1)}" fill="none" stroke="${col}" stroke-width="3"/>`;
+ const arcB=(r,col)=>`<path d="M${B[0]-r} ${B[1]} A${r} ${r} 0 0 1 ${(B[0]-r*Math.cos(aB)).toFixed(1)} ${(B[1]-r*Math.sin(aB)).toFixed(1)}" fill="none" stroke="${col}" stroke-width="3"/>`;
+ const ext=(Q,f)=>[Q[0]+(P[0]-Q[0])*f,Q[1]+(P[1]-Q[1])*f];
+ let g=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${mSel===1&&st===0?'var(--sea)':'var(--line)'}" stroke-width="${mSel===1&&st===0?3:2}" stroke-dasharray="6 5"/>`;
+ if(mSel===1&&st===0)g+=`<text x="300" y="338" text-anchor="middle" font-size="16" fill="var(--sea)">base AB coneguda</text>`;
+ if(mSel===0){
+  if(st>=1)g+=`<circle cx="${A[0]}" cy="${A[1]}" r="${dA}" fill="none" stroke="var(--sea)" stroke-width="${st===1?3:2}" opacity="${st===1?1:.6}"/><line x1="${A[0]}" y1="${A[1]}" x2="${(A[0]+dA*Math.cos(-0.55)).toFixed(1)}" y2="${(A[1]+dA*Math.sin(-0.55)).toFixed(1)}" stroke="var(--sea)" stroke-width="2"/><text x="${(A[0]+dA*0.45*Math.cos(-0.55)).toFixed(1)}" y="${(A[1]+dA*0.45*Math.sin(-0.55)+22).toFixed(1)}" font-size="18" font-style="italic" fill="var(--sea)">d_AP</text>`;
+  if(st>=2)g+=`<circle cx="${B[0]}" cy="${B[1]}" r="${dB}" fill="none" stroke="var(--earth)" stroke-width="${st===2?3:2}" opacity="${st===2?1:.6}"/><line x1="${B[0]}" y1="${B[1]}" x2="${(B[0]-dB*Math.cos(-0.5)).toFixed(1)}" y2="${(B[1]+dB*Math.sin(-0.5)).toFixed(1)}" stroke="var(--earth)" stroke-width="2"/><text x="${(B[0]-dB*0.5*Math.cos(-0.5)-20).toFixed(1)}" y="${(B[1]+dB*0.5*Math.sin(-0.5)+24).toFixed(1)}" font-size="18" font-style="italic" fill="var(--earth)">d_BP</text>`;
+  if(last)g+=`<line x1="${A[0]}" y1="${A[1]}" x2="${P[0]}" y2="${P[1]}" stroke="var(--coral)" stroke-width="3"/><line x1="${B[0]}" y1="${B[1]}" x2="${P[0]}" y2="${P[1]}" stroke="var(--coral)" stroke-width="3"/>`}
+ if(mSel===1){const a2=ext(A,1.45),b2=ext(B,1.45);
+  if(last)g+=`<path d="M${A[0]} ${A[1]} L${P[0]} ${P[1]} L${B[0]} ${B[1]}Z" fill="var(--coral2)"/>`;
+  if(st>=1)g+=`<line x1="${A[0]}" y1="${A[1]}" x2="${a2[0].toFixed(1)}" y2="${a2[1].toFixed(1)}" stroke="var(--sea)" stroke-width="3"/>${arcA(70,'var(--coral)')}<text x="${A[0]+82}" y="${A[1]-14}" font-size="24" font-style="italic" fill="var(--coral)">α</text>`;
+  if(st>=2)g+=`<line x1="${B[0]}" y1="${B[1]}" x2="${b2[0].toFixed(1)}" y2="${b2[1].toFixed(1)}" stroke="var(--earth)" stroke-width="3"/>${arcB(70,'var(--coral)')}<text x="${B[0]-100}" y="${B[1]-14}" font-size="24" font-style="italic" fill="var(--coral)">β</text>`}
+ if(mSel===2){const a2=ext(A,1.5);
+  if(st===0)g+=`<path d="M${A[0]+40} ${A[1]-10} L${B[0]-40} ${B[1]-10}" stroke="var(--sea)" stroke-width="2.5" marker-end="url(#mArr)"/><text x="300" y="328" text-anchor="middle" font-size="16" fill="var(--sea)">l’aparell mira cap a B</text>`;
+  if(st>=1)g+=`<line x1="${A[0]}" y1="${A[1]}" x2="${a2[0].toFixed(1)}" y2="${a2[1].toFixed(1)}" stroke="var(--sea)" stroke-width="2.5" stroke-dasharray="${last?'0':'8 6'}"/>${arcA(70,'var(--coral)')}<text x="${A[0]+82}" y="${A[1]-14}" font-size="24" font-style="italic" fill="var(--coral)">α</text>`;
+  if(last)g+=`<line x1="${A[0]}" y1="${A[1]}" x2="${P[0]}" y2="${P[1]}" stroke="var(--coral)" stroke-width="4"/><text x="190" y="225" font-size="20" font-style="italic" fill="var(--coral)">d_AP</text>`;
+  g+=`<defs><marker id="mArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--sea)"/></marker></defs>`}
+ g+=[[A,'A','(X_A, Y_A)'],[B,'B','(X_B, Y_B)']].map(([q,n,t])=>`<path d="M${q[0]} ${q[1]-12} L${q[0]+11} ${q[1]+8} L${q[0]-11} ${q[1]+8}Z" fill="var(--sea)"/><text x="${q[0]}" y="${q[1]+34}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${n}</text><text x="${q[0]}" y="${q[1]+56}" text-anchor="middle" font-size="14" font-family="JetBrains Mono, monospace" fill="var(--mute)">${t}</text>`).join('');
+ g+=last?`<circle cx="${P[0]}" cy="${P[1]}" r="9" fill="var(--coral)" stroke="var(--bg)" stroke-width="3"/><circle cx="${P[0]}" cy="${P[1]}" r="9" fill="var(--coral)" class="pulse"/><text x="${P[0]+16}" y="${P[1]-12}" font-size="20" font-weight="700" fill="var(--ink)">P</text>`:`<text x="${P[0]}" y="${P[1]+8}" text-anchor="middle" font-size="30" font-weight="700" fill="var(--mute)" opacity=".5">?</text>`;
+ s.innerHTML=g;$('#mTxt').innerHTML=MS[mSel][st];$('#mStepL').textContent=`Pas ${st+1} / ${MS[mSel].length}`;
+ $('#mPrev').disabled=st===0;$('#mNext').disabled=last;
+ $$('#mBtns button').forEach(b=>b.classList.toggle('on',+b.dataset.m===mSel))}
+$('#mBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mSel=+b.dataset.m;mStep=0;drawM()}});
+$('#mNext').onclick=()=>{if(mStep<MS[mSel].length-1){mStep++;drawM()}};
+$('#mPrev').onclick=()=>{if(mStep>0){mStep--;drawM()}};
+$('#mSvg').addEventListener('click',()=>{mStep=mStep<MS[mSel].length-1?mStep+1:0;drawM()});
+
+/* radiació */
+let radShown=false;
+function drawRad(){if(!radShown)return drawRadHidden();const az=+$('#azR').value,d=+$('#dR').value,dx=d*Math.sin(az*RAD),dy=d*Math.cos(az*RAD);
+ $('#azV').textContent=az+'°';$('#dV').textContent=d+' m';
+ const k=0.6,cx=260,cy=168,px=cx+dx*k,py=cy-dy*k;
+ $('#radSvg').innerHTML=`<line x1="${cx}" y1="15" x2="${cx}" y2="315" stroke="var(--line)"/><line x1="40" y1="${cy}" x2="480" y2="${cy}" stroke="var(--line)"/>
+  <path d="M${cx} 12 l-8 18 l8 -5 l8 5z" fill="var(--sea)"/><text x="${cx+14}" y="28" font-size="16" font-weight="700" fill="var(--sea)">N</text>
+  <line x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}" stroke="var(--coral)" stroke-width="2" stroke-dasharray="5 4"/><line x1="${px}" y1="${cy}" x2="${px}" y2="${py}" stroke="var(--coral)" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M${cx} ${cy-44} A44 44 0 ${az>180?1:0} 1 ${cx+44*Math.sin(az*RAD)} ${cy-44*Math.cos(az*RAD)}" fill="none" stroke="var(--sea)" stroke-width="2.5"/>
+  <line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="var(--ink)" stroke-width="3"/>
+  <text x="${(cx+px)/2}" y="${cy+(dy>0?20:-10)}" text-anchor="middle" font-size="15" font-family="JetBrains Mono, monospace" fill="var(--coral)">ΔX ${dx>=0?'+':'−'}${nf2(Math.abs(dx),1)}</text>
+  <text x="${px+(dx>=0?10:-10)}" y="${(cy+py)/2}" text-anchor="${dx>=0?'start':'end'}" font-size="15" font-family="JetBrains Mono, monospace" fill="var(--coral)">ΔY ${dy>=0?'+':'−'}${nf2(Math.abs(dy),1)}</text>
+  <circle cx="${cx}" cy="${cy}" r="8" fill="var(--sea)" stroke="var(--bg)" stroke-width="3"/><text x="${cx-12}" y="${cy+24}" text-anchor="end" font-size="18" font-weight="700" fill="var(--ink)">A</text>
+  <circle cx="${px}" cy="${py}" r="9" fill="var(--coral)" stroke="var(--bg)" stroke-width="3"/><text x="${px+12}" y="${py-10}" font-size="18" font-weight="700" fill="var(--ink)">P</text>`;
+ $('#radOut').innerHTML=`X<sub>P</sub> = 430.000,0 ${dx>=0?'+':'−'} ${nf2(Math.abs(dx),1)} = <span class="hl">${nf2(430000+dx,1)}</span><br>Y<sub>P</sub> = 4.581.000,0 ${dy>=0?'+':'−'} ${nf2(Math.abs(dy),1)} = <span class="hl">${nf2(4581000+dy,1)}</span><small>sin ${az}° = ${nf2(Math.sin(az*RAD),3)} · cos ${az}° = ${nf2(Math.cos(az*RAD),3)}</small>`}
+function drawRadHidden(){const cx=260,cy=168;
+ $('#azV').textContent='?';$('#dV').textContent='?';
+ $('#radSvg').innerHTML=`<line x1="${cx}" y1="15" x2="${cx}" y2="315" stroke="var(--line)"/><line x1="40" y1="${cy}" x2="480" y2="${cy}" stroke="var(--line)"/>
+  <path d="M${cx} 12 l-8 18 l8 -5 l8 5z" fill="var(--sea)"/><text x="${cx+14}" y="28" font-size="16" font-weight="700" fill="var(--sea)">N</text>
+  <circle cx="${cx}" cy="${cy}" r="8" fill="var(--sea)" stroke="var(--bg)" stroke-width="3"/><text x="${cx-12}" y="${cy+24}" text-anchor="end" font-size="18" font-weight="700" fill="var(--ink)">A</text>
+  <text x="${cx+110}" y="${cy-70}" font-size="40" font-weight="700" fill="var(--coral)" opacity=".8">P ?</text>
+  <text x="260" y="310" text-anchor="middle" font-size="14" fill="var(--mute)">dibuixa-ho al paper: on cau P?</text>`;
+ $('#radOut').innerHTML=`X<sub>P</sub> = 430.000,0 + ΔX = <span class="hl">?</span><br>Y<sub>P</sub> = 4.581.000,0 + ΔY = <span class="hl">?</span><small>calculeu-ho en parelles · després «Solució repte»</small>`}
+['azR','dR'].forEach(id=>$('#'+id).addEventListener('input',()=>{radShown=true;drawRad()}));
+function hideRad(){radShown=false;$('#azR').value=60;$('#dR').value=200;$$('[data-pre]').forEach(x=>x.blur());drawRad();toast('Solució amagada')}
+$('#radHide').onclick=hideRad;
+$$('[data-pre]').forEach(b=>b.onclick=()=>{const[a,d]=b.dataset.pre.split(',');$('#azR').value=a;$('#dR').value=d;radShown=true;drawRad()});
+
+/* geoide */
+function drawGeo(){const h=parseFloat($('#gH').value),n=parseFloat($('#gN').value);
+ $('#gOut').innerHTML=isNaN(h)||isNaN(n)?'Introdueix h i N':`H = ${nf2(h,2)} − ${nf2(n,2)} = <span class="hl">${nf2(h-n,2)} m</span><small>altitud sobre el nivell mitjà del mar (Alacant)</small>`;
+ $('#geoSvg').innerHTML=`
+  <path d="M10 140 C 120 90, 200 150, 280 110 S 430 60, 550 100" fill="none" stroke="var(--earth)" stroke-width="4"/><text x="20" y="120" font-size="16" font-weight="600" fill="var(--earth)">terreny</text>
+  <path d="M10 270 C 150 245, 300 285, 550 255" fill="none" stroke="var(--sea)" stroke-width="3"/><text x="20" y="262" font-size="16" font-weight="600" fill="var(--sea)">geoide · nivell mitjà del mar</text>
+  <path d="M10 360 Q 280 330 550 360" fill="none" stroke="var(--mute)" stroke-width="3" stroke-dasharray="8 6"/><text x="20" y="390" font-size="16" font-weight="600" fill="var(--mute)">el·lipsoide (GRS80)</text>
+  <circle cx="380" cy="80" r="8" fill="var(--coral)"/><text x="394" y="70" font-size="16" font-weight="700" fill="var(--ink)">P</text>
+  <line x1="380" y1="88" x2="380" y2="264" stroke="var(--sea)" stroke-width="3"/><text x="370" y="180" text-anchor="end" font-size="22" font-weight="700" font-style="italic" fill="var(--sea)">H</text>
+  <line x1="420" y1="88" x2="420" y2="345" stroke="var(--coral)" stroke-width="3"/><text x="430" y="220" font-size="22" font-weight="700" font-style="italic" fill="var(--coral)">h</text>
+  <line x1="380" y1="264" x2="380" y2="345" stroke="var(--ink)" stroke-width="3"/><text x="370" y="312" text-anchor="end" font-size="22" font-weight="700" font-style="italic" fill="var(--ink)">N</text>
+  <line x1="380" y1="88" x2="420" y2="88" stroke="var(--line)"/><line x1="380" y1="345" x2="420" y2="345" stroke="var(--line)"/>
+  <text x="550" y="410" text-anchor="end" font-size="12" fill="var(--mute)">esquema, escala vertical exagerada</text>`}
+['gH','gN'].forEach(id=>$('#'+id).addEventListener('input',drawGeo));
+
+/* RTK */
+function drawRTK(){
+ const sat=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-9" y="-6" width="18" height="12" rx="2" fill="var(--ink)"/><rect x="-28" y="-4" width="15" height="8" fill="var(--sea)"/><rect x="13" y="-4" width="15" height="8" fill="var(--sea)"/></g>`;
+ const st=(x,y,n)=>`<g transform="translate(${x} ${y})"><rect x="-24" y="0" width="48" height="40" fill="var(--panel)" stroke="var(--line)"/><line x1="0" y1="0" x2="0" y2="-18" stroke="var(--ink)" stroke-width="3"/><ellipse cx="0" cy="-22" rx="14" ry="5" fill="var(--sea)"/><text x="0" y="62" text-anchor="middle" font-size="14" fill="var(--mute)">${n}</text></g>`;
+ $('#rtkSvg').innerHTML=`${sat(140,40)}${sat(350,26)}${sat(560,44)}
+  <g stroke="var(--sea)" stroke-dasharray="3 6" opacity=".55"><line x1="140" y1="46" x2="110" y2="250"/><line x1="350" y1="32" x2="110" y2="250"/><line x1="350" y1="32" x2="600" y2="250"/><line x1="560" y1="50" x2="600" y2="250"/><line x1="350" y1="32" x2="360" y2="290"/><line x1="140" y1="46" x2="360" y2="290"/><line x1="560" y1="50" x2="360" y2="290"/></g>
+  ${st(110,272,'estació CatNet')}${st(600,272,'estació CatNet')}
+  <g transform="translate(355 168)"><rect x="-58" y="-24" width="116" height="48" rx="10" fill="var(--sea2)" stroke="var(--sea)"/><text x="0" y="-2" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">servidor ICGC</text><text x="0" y="16" text-anchor="middle" font-size="13" fill="var(--mute)">model d’errors</text></g>
+  <path d="M134 262 C 200 200, 260 190, 297 172" fill="none" stroke="var(--coral)" stroke-width="2"/><path d="M576 262 C 510 200, 450 190, 413 172" fill="none" stroke="var(--coral)" stroke-width="2"/>
+  <path d="M355 192 L355 262" stroke="var(--coral)" stroke-width="3" stroke-dasharray="6 5"/><text x="366" y="236" font-size="14" font-weight="600" fill="var(--coral)">correccions per internet (NTRIP)</text>
+  <g transform="translate(355 330)"><line x1="0" y1="-50" x2="0" y2="50" stroke="var(--ink)" stroke-width="3"/><ellipse cx="0" cy="-54" rx="12" ry="5" fill="var(--coral)"/><rect x="6" y="-14" width="18" height="26" rx="3" fill="var(--panel)" stroke="var(--line)"/></g>
+  <text x="390" y="360" font-size="15" font-weight="700" fill="var(--ink)">receptor mòbil (rover)</text><text x="390" y="380" font-size="14" fill="var(--mute)">de metres a centímetres</text>
+  <line x1="0" y1="380" x2="700" y2="380" stroke="var(--earth)" stroke-width="2" opacity=".5"/>`}
+
+/* LiDAR */
+const LT={all:'Cada pols làser pot tornar diverses vegades: copes, branques i terra. El resultat és un núvol de punts 3D.',mds:'MDS · model digital de superfícies: el primer retorn. Copes dels arbres, teulades, cotxes.',mdt:'MDT · model digital del terreny: només els punts classificats com a terra. El terra nu, sota el bosc.',nh:'MDS − MDT: alçada de la vegetació i dels edificis (incendis, biomassa, volum edificat).'};
+let lSel='all';
+const gY=x=>250-30*Math.sin(x/110)-x*0.06;
+function canopy(x){if(x>60&&x<300){const t=[[100,70],[160,95],[220,80],[270,60]];let m=0;t.forEach(([c,hh])=>{const dd=Math.abs(x-c);if(dd<34)m=Math.max(m,hh*Math.sqrt(1-(dd/34)**2))});return m}
+ if(x>420&&x<530)return 62;return 0}
+function drawLid(){const s=$('#lidSvg');let g='';
+ for(let x=10;x<=690;x+=2){g+=''}
+ let terr='M10 '+gY(10);for(let x=10;x<=690;x+=10)terr+=` L${x} ${gY(x).toFixed(1)}`;
+ g+=`<path d="${terr} L690 330 L10 330Z" fill="var(--earth)" opacity=".13"/>`;
+ [[100,70],[160,95],[220,80],[270,60]].forEach(([c,hh])=>{const y=gY(c);g+=`<line x1="${c}" y1="${y}" x2="${c}" y2="${y-hh*0.55}" stroke="var(--earth)" stroke-width="4"/><ellipse cx="${c}" cy="${y-hh*0.72}" rx="32" ry="${hh*0.3}" fill="#3f8f5a" opacity=".35"/>`});
+ g+=`<rect x="420" y="${gY(475)-62}" width="110" height="62" fill="var(--mute)" opacity=".3"/>`;
+ const P=[];for(let i=0;i<120;i++){const x=12+i*5.6+((i*29)%7)-3;const c=canopy(x),gy=gY(x);
+  if(c>0){P.push([x,gy-c,'f']);if(i%2===0)P.push([x+1,gy-c*0.45,'m']);if(x<420||x>530){if(i%3!==1)P.push([x-1,gy,'g'])}}else P.push([x,gy,'g'])}
+ const show=t=>lSel==='all'||(lSel==='mds'&&t==='f')||(lSel==='mds'&&t==='g'&&true)||(lSel==='mdt'&&t==='g');
+ if(lSel==='nh'){let top='',bot='';const xs=[];for(let x=12;x<=688;x+=4)xs.push(x);
+  xs.forEach((x,i)=>{top+=(i?' L':'M')+x+' '+(gY(x)-canopy(x)).toFixed(1)});[...xs].reverse().forEach(x=>{bot+=' L'+x+' '+gY(x).toFixed(1)});
+  g+=`<path d="${top}${bot}Z" fill="var(--coral)" opacity=".45"/>`;
+  g+=`<text x="180" y="60" text-anchor="middle" font-size="16" font-weight="700" fill="var(--coral)">alçada dels arbres</text><text x="475" y="${gY(475)-80}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--coral)">alçada de l’edifici</text>`}
+ else{
+  const pts=P.filter(([x,y,t])=>lSel==='mds'?(t==='f'||(t==='g'&&canopy(x)===0)):show(t));
+  pts.forEach(([x,y,t])=>g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${t==='g'?'var(--earth)':t==='f'?'var(--sea)':'var(--mute)'}"/>`);
+  if(lSel==='mds'||lSel==='mdt'){const ss=pts.slice().sort((a,b)=>a[0]-b[0]);g+=`<path d="M${ss.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')}" fill="none" stroke="${lSel==='mds'?'var(--sea)':'var(--coral)'}" stroke-width="2.5"/>`}
+  if(lSel==='all')g+=`<g opacity=".35" stroke="var(--coral)">${[60,140,220,300,380,460,540,620].map(x=>`<line x1="350" y1="0" x2="${x}" y2="${gY(x)}"/>`).join('')}</g><text x="350" y="18" text-anchor="middle" font-size="14" fill="var(--mute)">avió amb LiDAR + GNSS + IMU</text>`}
+ s.innerHTML=g;$('#lidTxt').textContent=LT[lSel];$$('#lidBtns button').forEach(b=>b.classList.toggle('on',b.dataset.l===lSel))}
+$('#lidBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lSel=b.dataset.l;drawLid()}});
+
+/* InSAR */
+function drawIns(){const W=560;let ts='';const x0=60,x1=530,y0=270,y1=390;
+ for(let i=0;i<=72;i++){const t=i/72*6,v=-2*t+0.9*Math.sin(t*2*Math.PI)+((i*13)%5-2)*0.25;const x=x0+(x1-x0)*i/72,y=y0+((v+1)/(-14))*(y1-y0)*-1;ts+=`<circle cx="${x.toFixed(1)}" cy="${(y0+10-(v)*7.5).toFixed(1)}" r="2.6" fill="var(--coral)"/>`}
+ $('#insSvg').innerHTML=`<g transform="translate(90 40) rotate(-20)"><rect x="-14" y="-8" width="28" height="16" rx="3" fill="var(--ink)"/><rect x="-60" y="-5" width="42" height="10" fill="var(--sea)"/><rect x="18" y="-5" width="42" height="10" fill="var(--sea)"/></g>
+  <path d="M100 50 L330 200 L410 190 Z" fill="var(--sea)" opacity=".12"/><line x1="100" y1="50" x2="370" y2="196" stroke="var(--sea)" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="200" y="100" font-size="14" fill="var(--sea)">línia de visió del radar</text>
+  <path d="M220 210 C 300 200, 380 205, 520 198" fill="none" stroke="var(--earth)" stroke-width="3"/><path d="M220 216 C 300 210, 380 214, 520 208" fill="none" stroke="var(--earth)" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/>
+  <text x="520" y="186" text-anchor="end" font-size="14" fill="var(--mute)">terreny 2016 → 2022</text>
+  <line x1="${x0}" y1="${y0+10}" x2="${x1}" y2="${y0+10}" stroke="var(--line)"/><line x1="${x0}" y1="${y0-10}" x2="${x0}" y2="${y1+10}" stroke="var(--line)"/>
+  <text x="${x0-8}" y="${y0+14}" text-anchor="end" font-size="12" fill="var(--mute)">0</text><text x="${x0-8}" y="${y0+10+90+4}" text-anchor="end" font-size="12" fill="var(--mute)">−12 mm</text>
+  <line x1="${x0}" y1="${y0+10+90}" x2="${x1}" y2="${y0+10+90}" stroke="var(--line)" stroke-dasharray="3 4"/>
+  ${ts}<line x1="${x0}" y1="${y0+10}" x2="${x1}" y2="${y0+10+90}" stroke="var(--ink)" stroke-width="2"/>
+  <text x="${x1}" y="${y0-14}" text-anchor="end" font-size="14" font-weight="600" fill="var(--ink)">sèrie temporal d’un punt: −2 mm/any + cicle estacional</text>
+  <text x="${W-10}" y="414" text-anchor="end" font-size="12" fill="var(--mute)">esquema il·lustratiu (6 anys)</text>`}
+
+/* escala de precisió */
+const LAD=[['Nivell de precisió',0.1,1,'< 1 mm','Subsidència, preses, xarxa REDNAP'],['Estació total',1,3,'1–3 mm','Obra civil, deformacions'],['GNSS RTK (CatNet)',20,40,'2–4 cm','Cadastre, replanteig, línia de costa'],['Dron + punts de control',20,50,'2–5 cm','Volums, esllavissades, platges'],['LiDAR aeri (PNOA 3a)',100,150,'≈ 10 cm (Z)','MDT, inundabilitat, boscos'],['GPS del mòbil',3000,5000,'3–5 m','Navegació, rutes',1]];
+const lp=v=>(Math.log10(v)+1)/5*100;
+$('#lad').innerHTML=LAD.map(([n,a,b,v,u,c],i)=>`<div class="lr${c?' c':''}" data-i="${i}"><b>${n}</b><div class="tr"><div class="bx" style="left:${lp(a)}%;width:${Math.max(1.6,lp(b)-lp(a))}%"></div></div><div><span class="v">${v}</span> <span class="u">· ${u}</span></div></div>`).join('');
+$('#lad').addEventListener('click',e=>{const r=e.target.closest('.lr');if(!r)return;$$('#lad .lr').forEach(x=>x.style.opacity=x===r?'1':'.4');setTimeout(()=>$$('#lad .lr').forEach(x=>x.style.opacity=''),2500)});
+
+/* DoD */
+const DZ=[[-0.2,-0.4,-0.6,-0.5,-0.3,-0.1],[-0.3,-0.7,-1.0,-0.9,-0.5,-0.2],[-0.1,-0.5,-0.8,-0.7,-0.4,-0.1],[0,-0.2,-0.3,-0.3,-0.1,0]];
+let lod=false;
+function drawDod(){$('#dod').innerHTML=DZ.flat().map(v=>{const a=Math.min(1,Math.abs(v));const off=lod&&Math.abs(v)<0.15;return `<button style="background:${off?'var(--panel)':`rgba(255,111,89,${0.12+a*0.75})`}" title="${nf2(v,1)} m">${nf2(v,1)}</button>`}).join('')}
+$('#dodShow').onclick=()=>{$('#dod').classList.toggle('show');$('#dodShow').classList.toggle('on')};
+$('#dodCalc').onclick=()=>{const f=DZ.flat().filter(v=>!lod||Math.abs(v)>=0.15),s=f.reduce((a,b)=>a+b,0);
+ $('#dodOut').innerHTML=`Σ Δz = ${nf2(s,1)} m<br>V = ${nf2(s,1)} × 4 = <span class="warn">${nf2(s*4,1)} m³</span><small>${lod?'només cel·les amb |Δz| ≥ 0,15 m (canvi detectable)':'totes les cel·les · signe negatiu = material perdut'}</small>`};
+$('#dodLod').onclick=()=>{lod=!lod;$('#dodLod').classList.toggle('on',lod);drawDod();if($('#dodOut').textContent.includes('Σ'))$('#dodCalc').onclick()};
+$('#dod').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toast('Δz = '+b.title)});
+
+/* bloc 1 · tall lateral de la Terra (làmines d'escala) */
+function drawGlobes(){$$('svg.globe').forEach(s=>{const big=s.dataset.g==='big',cx=260,cy=385,r=235;
+ const S=(d,rr=r)=>[cx+rr*Math.sin(d*RAD),cy-rr*Math.cos(d*RAD)],f=v=>v.toFixed(1);
+ const L=S(-90),Rr=S(90),A=S(0),yA=A[1];
+ const dB=big?12:6,B=S(dB);
+ const ang=(d,rad)=>{const p=S(0,rad),q=S(d,rad);return `M${f(p[0])} ${f(p[1])} A ${rad} ${rad} 0 0 1 ${f(q[0])} ${f(q[1])}`};
+ let g=`<path d="M${f(L[0])} ${f(L[1])} A ${r} ${r} 0 0 1 ${f(Rr[0])} ${f(Rr[1])} Z" fill="var(--sea2)" stroke="var(--sea)" stroke-width="3.5"/>
+ <line x1="20" y1="${yA}" x2="500" y2="${yA}" stroke="var(--coral)" stroke-width="2.5"/>
+ <text x="20" y="${yA+24}" font-size="15" font-family="JetBrains Mono, monospace" fill="var(--coral)">pla horitzontal d’A</text>
+ <line x1="${A[0]}" y1="${yA}" x2="${cx}" y2="${cy}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/>
+ <line x1="${f(B[0])}" y1="${f(B[1])}" x2="${cx}" y2="${cy}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5"/>
+ <path d="${ang(dB,90)}" fill="none" stroke="var(--earth)" stroke-width="4"/>
+ <text x="${f(S(dB/2,112)[0]+4)}" y="${f(S(dB/2,112)[1])}" font-size="18" font-weight="700" fill="var(--earth)">θ</text>
+ <circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/><text x="${cx-10}" y="${cy-8}" text-anchor="end" font-size="13" fill="var(--mute)">centre de la Terra</text>`;
+ if(big){const C=S(34),Cp=[cx+r*Math.tan(34*RAD),yA];
+  g+=`<path d="M${f(A[0])} ${f(A[1])} A ${r} ${r} 0 0 1 ${f(C[0])} ${f(C[1])}" fill="none" stroke="var(--sea)" stroke-width="6"/>
+  <line x1="${f(C[0])}" y1="${f(C[1])}" x2="${cx}" y2="${cy}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="3 6" opacity=".7"/>
+  <line x1="${f(C[0])}" y1="${f(C[1])}" x2="${f(Cp[0])}" y2="${f(Cp[1])}" stroke="var(--coral)" stroke-width="5"/>
+  <circle cx="${f((C[0]+Cp[0])/2)}" cy="${f((C[1]+Cp[1])/2)}" r="26" fill="none" stroke="var(--coral)" stroke-width="2.5"/>
+  <circle cx="${f(C[0])}" cy="${f(C[1])}" r="7" fill="var(--coral)"/>
+  <text x="${f(C[0]+16)}" y="${f(C[1]+22)}" font-size="17" font-weight="700" font-family="JetBrains Mono, monospace" fill="var(--ink)">C</text>
+  <text x="${f(Cp[0]+30)}" y="${yA-30}" text-anchor="middle" font-size="13" fill="var(--coral)">el pla se separa</text>`}
+ g+=`<circle cx="${f(B[0])}" cy="${f(B[1])}" r="7" fill="var(--coral)"/>
+ <text x="${f(B[0]+12)}" y="${f(B[1]+(big?26:-14))}" font-size="17" font-weight="700" font-family="JetBrains Mono, monospace" fill="var(--ink)">B</text>
+ <circle cx="${A[0]}" cy="${yA}" r="7" fill="var(--coral)"/>
+ <text x="${A[0]-12}" y="${yA-12}" text-anchor="end" font-size="17" font-weight="700" font-family="JetBrains Mono, monospace" fill="var(--ink)">A</text>`;
+ s.innerHTML=g})}
+
+function drawAll(){drawHero();drawGlobes();drawCurv();drawM();drawRad();drawGeo();drawRTK();drawLid();drawIns();drawDod();if(document.body.classList.contains('pres'))renderPV()}
+drawAll();
+
+/* inici */
+const m=location.hash.match(/^#s(\d+)$/);
+if(isPresWin){document.body.classList.add('pres');$('#pvX').textContent='Tanca';show(0,true);if(opener)try{opener.postMessage({deck:'topo31',t:'hello'},'*')}catch(e){};try{bc&&bc.postMessage({deck:'topo31',t:'hello'})}catch(e){}}
+else show(m?(+m[1]-1):0,true);
+if(!isPresWin)setTimeout(()=>toast('P: finestra del presentador · F: pantalla completa · ?: ajuda'),600);
+}
+</script>
+</body>
+</html>
