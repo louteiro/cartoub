@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repàs Bloc 2 · examen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: repàs de classe, directe i aplicat: què cal saber, com es calcula i on es falla.
+   IDEA: el camí de la coordenada (superfície → el·lipsoide → datum → marc → projecció → UTM → EPSG) com a fil conductor de totes les làmines.
+   PICTURE: geoide-el·lipsoide amb h, H i N; el cercle de Tissot que creix amb la latitud; el fus UTM amb X = 500.000.
+   COLOUR: paleta dels laboratoris (globus blau, contacte verd, Tissot taronja, vèrtex grana); taronja = clau d'examen.
+   TYPE: Space Grotesk títols, Source Sans 3 text, JetBrains Mono xifres. LAYOUT: escenari 16:9 de 1280×720 escalat a la pantalla. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#EEF2F4,#0F171E);--panel:light-dark(#FFFFFF,#17222C);--sunk:light-dark(#E4EAEE,#1D2A36);
+ --ink:light-dark(#16232E,#E6EDF2);--muted:light-dark(#56687A,#9AAAB6);--line:light-dark(#C9D3DA,#2B3A47);
+ --globe:light-dark(#2F6E9E,#7DB4E0);--globe-soft:light-dark(#DCE9F3,#1A3043);--contact:light-dark(#0E8A78,#3CC4AE);--contact-soft:light-dark(#D5EFEA,#123A35);
+ --tissot:light-dark(#C46F1C,#F0A35A);--ask-soft:light-dark(#FBEADB,#3A2A1A);--vertex:light-dark(#B23A48,#F07A86);--vertex-soft:light-dark(#F6DEE1,#3A1C22);--land:light-dark(#C9D8C2,#3E5A49)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b1117;color:var(--ink);font:24px/1.4 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif;line-height:1.06;margin:0;text-wrap:balance}
+.mono,.f{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--bg);padding:44px 60px 56px;display:none;flex-direction:column;overflow:hidden}
+.slide.on{display:flex}
+.slide>h2{font-size:44px;font-weight:700;margin-bottom:6px}
+.sub{color:var(--muted);font-size:23px;margin:0 0 18px}
+.top{display:flex;align-items:center;gap:12px;font:600 17px "Space Grotesk",sans-serif;color:var(--muted);margin-bottom:12px}
+.tag{border-radius:99px;padding:3px 12px;font:600 16px "Source Sans 3",sans-serif}
+.t-geo{background:var(--contact-soft);color:var(--contact)}.t-pro{background:var(--ask-soft);color:var(--tissot)}.t-utm{background:var(--globe-soft);color:var(--globe)}.t-scr{background:var(--vertex-soft);color:var(--vertex)}
+.key{margin-left:auto;background:var(--tissot);color:#fff;border-radius:8px;padding:4px 12px;font:700 16px "Source Sans 3",sans-serif}
+.key.k2{background:var(--sunk);color:var(--tissot);border:1.5px solid var(--tissot)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;flex:1;align-items:start}
+.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.c4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h3{font-size:24px;margin-bottom:6px}
+.card p{margin:4px 0;font-size:21px}
+ul.b{margin:6px 0;padding-left:26px}ul.b li{margin:6px 0}
+.formula{background:var(--panel);border:2px solid var(--tissot);border-radius:14px;padding:14px 20px;font:600 30px "JetBrains Mono",monospace;text-align:center}
+.res{display:inline-block;background:var(--contact-soft);color:var(--contact);border-radius:8px;padding:0 8px;font:600 0.95em "JetBrains Mono",monospace;white-space:nowrap}
+.warn{background:var(--vertex-soft);color:var(--ink);border-left:6px solid var(--vertex);border-radius:10px;padding:10px 16px;font-size:21px}
+.tip{background:var(--globe-soft);border-left:6px solid var(--globe);border-radius:10px;padding:10px 16px;font-size:21px}
+table{border-collapse:collapse;width:100%;font-size:20px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:17px;border-bottom:2px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:7px 8px;vertical-align:top}
+td.n{font-family:"JetBrains Mono",monospace;text-align:right;white-space:nowrap}
+.foot{position:absolute;left:60px;right:60px;bottom:16px;display:flex;justify-content:space-between;font-size:15px;color:var(--muted)}
+.path{display:flex;gap:6px;flex-wrap:wrap}
+.path span{padding:2px 9px;border-radius:99px;border:1px solid var(--line)}
+.path span.here{background:var(--globe);border-color:var(--globe);color:#fff}
+svg text{font-family:"JetBrains Mono",monospace;font-weight:600}
+.btn{min-height:44px;padding:6px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:600 19px "Source Sans 3",sans-serif}
+.btn:hover{border-color:var(--globe)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--globe);outline-offset:2px}
+input[type=number]{font:600 22px "JetBrains Mono",monospace;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;min-height:48px}
+input[type=range]{width:100%;accent-color:var(--tissot);height:44px}
+label{font-size:17px;color:var(--muted);display:block}
+.big{font:700 52px/1 "JetBrains Mono",monospace;color:var(--tissot)}
+.reveal{cursor:pointer}
+.reveal .ans{visibility:hidden}
+.reveal.shown .ans{visibility:visible}
+.aside-notes{display:none}
+a{color:var(--globe)}
+/* barra inferior de control */
+#bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(15,23,30,.82);color:#E6EDF2;border-radius:12px;padding:6px 8px;font:600 15px "Source Sans 3",sans-serif;opacity:0;transition:opacity .25s;z-index:20}
+body:hover #bar,#bar:focus-within{opacity:1}
+#bar button{min-height:40px;min-width:40px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0 10px}
+#bar button:hover{background:rgba(255,255,255,.12)}
+#count{padding:0 8px;font-family:"JetBrains Mono",monospace}
+/* panell de notes dins la mateixa finestra (si el navegador bloqueja la finestra emergent) */
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,92vw);background:var(--panel);color:var(--ink);border-left:1px solid var(--line);padding:22px 24px;overflow:auto;transform:translateX(100%);transition:transform .25s;z-index:30;font-size:18px;line-height:1.5}
+#drawer.open{transform:none}
+#drawer h3{font-size:22px;margin:0 0 10px}
+.xul{background:var(--ask-soft);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.xul ul{margin:4px 0;padding-left:20px}
+/* vista general */
+#overview{position:fixed;inset:0;background:rgba(11,17,23,.96);z-index:40;display:none;overflow:auto;padding:28px}
+#overview.open{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;align-content:start}
+#overview button{text-align:left;background:#17222C;color:#E6EDF2;border:1px solid #2B3A47;border-radius:12px;padding:12px 14px;cursor:pointer;font:600 16px "Source Sans 3",sans-serif;min-height:80px}
+#overview button b{display:block;font:700 13px "JetBrains Mono",monospace;color:#9AAAB6;margin-bottom:4px}
+#overview button.cur{border-color:#F0A35A}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 1 PORTADA -->
+<section class="slide" data-title="Portada">
+ <div style="flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center">
+  <div>
+   <div class="top"><span>Cartografia i Geoinformació · 1r Geografia UB</span></div>
+   <h1 style="font-size:58px">Repàs del Bloc 2: de la forma de la Terra a la coordenada</h1>
+   <p class="sub" style="margin-top:18px;font-size:25px">Geodèsia, projeccions, UTM i sistemes de referència. Examen del dijous 10 de desembre.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+    <span class="tag t-geo">Geodèsia</span><span class="tag t-pro">Projeccions</span><span class="tag t-utm">UTM</span><span class="tag t-scr">SCR i EPSG</span>
+   </div>
+   <p style="font-size:18px;color:var(--muted);margin-top:26px">Les làmines marcades amb <span class="key" style="margin:0;font-size:14px;padding:2px 8px">★ Clau d'examen</span> són les que surten segur i les que puntuen més.</p>
+  </div>
+  <svg viewBox="0 0 520 470" aria-label="Globus amb el geoide, l'el·lipsoide i un fus UTM">
+   <defs><radialGradient id="gl" cx="38%" cy="32%"><stop offset="0" stop-color="#7DB4E0"/><stop offset="1" stop-color="#2F6E9E"/></radialGradient></defs>
+   <ellipse cx="260" cy="440" rx="170" ry="16" fill="#000" opacity=".12"/>
+   <circle cx="260" cy="230" r="190" fill="url(#gl)"/>
+   <path d="M260 40 C190 120 190 340 260 420 C330 340 330 120 260 40Z" fill="#fff" opacity=".18"/>
+   <path d="M260 40 L260 420" stroke="#F0A35A" stroke-width="4"/>
+   <path d="M80 160 Q170 120 260 130 T440 150 Q470 230 430 320 Q330 360 240 340 T80 300 Q50 230 80 160Z" fill="#C9D8C2" opacity=".55"/>
+   <ellipse cx="260" cy="230" rx="214" ry="190" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/>
+   <path d="M64 230 C120 200 170 252 230 222 S330 250 380 214 S440 246 476 230" fill="none" stroke="#3CC4AE" stroke-width="4"/>
+   <circle cx="300" cy="196" r="10" fill="#B23A48" stroke="#fff" stroke-width="3"/>
+   <text x="318" y="190" fill="#fff" font-size="18">31N · 430.260 · 4.581.744</text>
+   <text x="26" y="40" fill="var(--muted)" font-size="16">el·lipsoide - - -</text>
+   <text x="26" y="64" fill="var(--contact)" font-size="16">geoide ——</text>
+   <text x="268" y="462" fill="var(--tissot)" font-size="16">meridià central</text>
+  </svg>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Objectiu: repassar tot el bloc amb un fil conductor i entrenar les 3 preguntes aplicades.</li><li>Recordar format: 10 preguntes, 3 de càlcul o identificació.</li><li>Teclat: P presentador, N notes, O vista general, F pantalla completa.</li></ul></div>
+  <p>Avui no expliquem res de nou. Fem el recorregut sencer del bloc en una sola sessió, amb un fil: com s'arriba d'una Terra irregular a una coordenada que escrivim al QGIS. Insistiu que les làmines amb l'etiqueta taronja són les que cal dominar: hi ha els càlculs que sortiran a l'examen.</p>
+  <p>Pregunta d'escalfament: "Si us dic 31N, 430.260, 4.581.744, què és i on és?" Al final de la sessió tothom hauria de saber respondre (és la Facultat).</p>
+ </aside>
+</section>
+
+<!-- 2 FORMAT -->
+<section class="slide" data-title="Què entra i com és l'examen">
+ <div class="top"><span>Abans de començar</span></div>
+ <h2>Què entra a l'examen i on cal posar l'esforç</h2>
+ <p class="sub">10 preguntes · 10 punts · 7 de conceptes i 3 de càlcul o identificació aplicada.</p>
+ <div class="cols" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)">
+  <table>
+   <thead><tr><th>Prioritat</th><th>Tema</th><th>Què et poden demanar</th></tr></thead>
+   <tbody>
+    <tr><td style="color:var(--tissot);font-weight:700">★★★</td><td><b>Fus, zona i coordenades UTM</b></td><td>Calcular fus i meridià central, detectar coordenades impossibles, distància amb Pitàgores i escala</td></tr>
+    <tr><td style="color:var(--tissot);font-weight:700">★★★</td><td><b>h, H i N</b></td><td>H = h − N, per què el GPS no dona l'altitud del mapa</td></tr>
+    <tr><td style="color:var(--tissot);font-weight:700">★★★</td><td><b>Datum i EPSG</b></td><td>ED50 vs ETRS89, triar el codi a QGIS, error de 200 m</td></tr>
+    <tr><td style="color:var(--tissot);font-weight:700">★★</td><td><b>Tipus de projecció</b></td><td>Conforme, equivalent… triar-ne una per a un mapa</td></tr>
+    <tr><td style="color:var(--tissot);font-weight:700">★★</td><td><b>Mercator i Tissot</b></td><td>k = 1/cos φ, factor d'àrea k², llegir una el·lipse</td></tr>
+    <tr><td style="color:var(--muted);font-weight:700">★</td><td>Eratòstenes, sistema i marc</td><td>Raonar el càlcul, ITRF/ETRS89/CatNet, deriva</td></tr>
+   </tbody>
+  </table>
+  <div style="display:grid;gap:14px">
+   <div class="card"><h3>Porta a l'examen</h3><p>Calculadora científica en <b>graus</b> (DEG), no radiants.</p></div>
+   <div class="card"><h3>Escriu sempre</h3><p>La fórmula, la substitució i el resultat <b>amb unitats</b>. El procediment puntua encara que la xifra final falli.</p></div>
+   <div class="tip">Les preguntes de concepte demanen <b>justificar</b>: "perquè…" val més que una definició de memòria.</div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Explicar la taula de prioritats de dalt a baix.</li><li>Calculadora en DEG: error clàssic amb cos φ.</li><li>Procediment puntua.</li></ul></div>
+  <p>Ensenyeu la taula com un mapa de l'esforç. Els tres blocs de dalt concentren els càlculs: si dominen la fórmula del fus, les coordenades falses i H = h − N, tenen gairebé assegurades les preguntes aplicades.</p>
+  <p>Feu-los comprovar ara mateix que la calculadora està en graus: cos 60 ha de donar 0,5. Si dona −0,95 és que està en radiants.</p>
+ </aside>
+</section>
+
+<!-- 3 FIL CONDUCTOR -->
+<section class="slide" data-title="El fil conductor">
+ <div class="top"><span>El mapa del bloc</span></div>
+ <h2>Una coordenada = número + superfície + datum + marc + projecció</h2>
+ <p class="sub">Cada pas respon una pregunta. Si en falla un, la coordenada no serveix.</p>
+ <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:10px">
+  <div class="card" style="border-top:6px solid var(--contact)"><h3 style="font-size:20px">1 · Superfície</h3><p style="font-size:17px">Quina forma té la Terra? <b>Geoide</b></p></div>
+  <div class="card" style="border-top:6px solid var(--contact)"><h3 style="font-size:20px">2 · El·lipsoide</h3><p style="font-size:17px">Quina figura matemàtica? <b>GRS80</b></p></div>
+  <div class="card" style="border-top:6px solid var(--contact)"><h3 style="font-size:20px">3 · Datum</h3><p style="font-size:17px">On la col·loquem? <b>ETRS89</b></p></div>
+  <div class="card" style="border-top:6px solid var(--contact)"><h3 style="font-size:20px">4 · Marc</h3><p style="font-size:17px">Quins punts reals la fan servible? <b>CatNet</b></p></div>
+  <div class="card" style="border-top:6px solid var(--tissot)"><h3 style="font-size:20px">5 · Projecció</h3><p style="font-size:17px">Com passem al pla? <b>Conforme</b></p></div>
+  <div class="card" style="border-top:6px solid var(--globe)"><h3 style="font-size:20px">6 · UTM</h3><p style="font-size:17px">Quina quadrícula en metres? <b>Fus 31N</b></p></div>
+  <div class="card" style="border-top:6px solid var(--vertex)"><h3 style="font-size:20px">7 · SIG</h3><p style="font-size:17px">Com ho diem a QGIS? <b>EPSG:25831</b></p></div>
+ </div>
+ <svg viewBox="0 0 1160 60" style="margin-top:14px;width:100%"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs><line x1="20" y1="30" x2="1140" y2="30" stroke="var(--muted)" stroke-width="3" marker-end="url(#ar)"/><text x="20" y="56" fill="var(--muted)" font-size="16">Terra real, irregular</text><text x="1140" y="56" fill="var(--muted)" font-size="16" text-anchor="end">31N · X = 430.260 · Y = 4.581.744 · ETRS89</text></svg>
+ <div class="warn" style="margin-top:16px">Un company t'envia "X = 431.200, Y = 4.581.900". Què hi falta? <b>El fus, l'hemisferi i el datum.</b> Sense això els números no diuen on és.</div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Aquest és el fil de tota la sessió: tornarem a aquesta barra.</li><li>Verd = geodèsia, taronja = projeccions, blau = UTM, grana = SIG.</li></ul></div>
+  <p>Recordeu-los la làmina "El camí" de la 2.1. Llegiu la seqüència i, per a cada pas, demaneu un exemple concret abans de mostrar-lo. Tanqueu amb la pregunta de baix: és una pregunta típica d'examen i resumeix per què cal tot el bloc.</p>
+ </aside>
+</section>
+
+<!-- 4 ERATOSTENES -->
+<section class="slide" data-title="Eratòstenes">
+ <div class="top"><span class="tag t-geo">Geodèsia</span><span>Pas 1 · Superfície</span><span class="key k2">Càlcul possible</span></div>
+ <h2>Eratòstenes: mesurar la Terra amb una ombra</h2>
+ <div class="cols">
+  <div>
+   <ol style="padding-left:26px;margin:4px 0">
+    <li>Solstici d'estiu: a Siena el Sol és vertical (cap ombra al pou).</li>
+    <li>A Alexandria l'ombra d'una columna fa <b>θ = 7,2°</b>.</li>
+    <li>Raigs paral·lels → θ és l'angle entre les dues ciutats des del centre de la Terra.</li>
+    <li>7,2° = 1/50 del cercle → circumferència = 50 × 5.000 estadis.</li>
+   </ol>
+   <div class="formula" style="margin-top:14px">C = (360° / θ) × d</div>
+   <p style="margin:12px 0 0">Resultat: <span class="res">250.000 estadis ≈ 39.375 km</span> (real: 40.008 km).</p>
+  </div>
+  <div style="display:grid;gap:12px">
+   <svg viewBox="0 0 520 250" aria-label="Esquema d'Eratòstenes amb els raigs paral·lels i l'angle θ">
+    <circle cx="200" cy="270" r="200" fill="var(--globe-soft)" stroke="var(--globe)" stroke-width="3"/>
+    <line x1="200" y1="270" x2="200" y2="70" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 5"/>
+    <line x1="200" y1="270" x2="262" y2="80" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 5"/>
+    <path d="M200 200 A70 70 0 0 1 222 203" fill="none" stroke="var(--tissot)" stroke-width="4"/>
+    <text x="214" y="190" fill="var(--tissot)" font-size="18">θ</text>
+    <g stroke="#E3A22B" stroke-width="2.5"><line x1="200" y1="0" x2="200" y2="66"/><line x1="262" y1="0" x2="262" y2="58"/><line x1="320" y1="0" x2="320" y2="40"/></g>
+    <rect x="258" y="52" width="8" height="30" fill="var(--vertex)" transform="rotate(18 262 80)"/>
+    <text x="150" y="62" fill="var(--ink)" font-size="16" text-anchor="end">Siena</text>
+    <text x="282" y="94" fill="var(--ink)" font-size="16">Alexandria</text>
+    <text x="340" y="26" fill="#C98A12" font-size="15">raigs paral·lels</text>
+   </svg>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><h3>Practica-ho</h3><p>Ombra de 7,5° i ciutats a 800 km. Circumferència?</p><p class="ans">360 / 7,5 = 48 → 48 × 800 = <span class="res">38.400 km</span></p></div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Fórmula C = 360/θ · d.</li><li>Hipòtesis: Sol molt lluny, Terra esfèrica, mateix meridià, distància correcta.</li><li>Clicar la targeta per mostrar la solució.</li></ul></div>
+  <p>Més que el resultat, a l'examen poden demanar el raonament: per què l'angle de l'ombra és el mateix que l'angle al centre de la Terra (angles alterns entre paral·leles). Repasseu les quatre hipòtesis i pregunteu quina falla (Siena no és exactament al mateix meridià) i per què el resultat surt tan bo (els errors es compensen).</p>
+  <p>Feu l'exercici de la dreta en dos minuts. Si algú fa 800/7,5 és que ha confós la proporció: cal saber quantes vegades cap l'angle a 360°.</p>
+ </aside>
+</section>
+
+<!-- 5 GEOIDE / ELLIPSOIDE -->
+<section class="slide" data-title="Geoide, el·lipsoide i esfera">
+ <div class="top"><span class="tag t-geo">Geodèsia</span><span>Passos 1 i 2 · Superfície i el·lipsoide</span><span class="key k2">Concepte</span></div>
+ <h2>Tres superfícies per a tres usos</h2>
+ <p class="sub">La Terra real és irregular: cal escollir una superfície de referència segons què vulguem fer.</p>
+ <div class="c3">
+  <div class="card" style="border-top:6px solid var(--contact)"><h3>Geoide</h3><p>Superfície <b>equipotencial</b> de la gravetat: el mar en calma perllongat sota els continents. Sempre perpendicular a la plomada.</p><p style="color:var(--muted)">Referència de les <b>altituds</b>. Irregular: no serveix per fer càlculs.</p></div>
+  <div class="card" style="border-top:6px solid var(--globe)"><h3>El·lipsoide</h3><p>El·lipse girada sobre el seu eix menor. La figura matemàtica <b>més simple</b> que s'ajusta a la Terra.</p><p style="color:var(--muted)">Referència de <b>latitud i longitud</b>. Es defineix amb a i f.</p></div>
+  <div class="card" style="border-top:6px solid var(--muted)"><h3>Esfera</h3><p>Aproximació senzilla, amb un sol radi.</p><p style="color:var(--muted)">Per a <b>globus escolars</b> i mapes a escala molt petita.</p></div>
+ </div>
+ <div class="cols" style="margin-top:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+  <div class="card"><h3>L'el·lipsoide en xifres (GRS80)</h3>
+   <table style="font-size:19px"><tbody>
+    <tr><td>Semieix major a</td><td class="n">6.378.137,0 m</td></tr>
+    <tr><td>Semieix menor b</td><td class="n">6.356.752,3 m</td></tr>
+    <tr><td>Aplatament f = (a − b) / a</td><td class="n">1 / 298,257</td></tr>
+   </tbody></table>
+  </div>
+  <div style="display:grid;gap:10px">
+   <div class="tip">El·lipsoide <b>global</b> (WGS84, GRS80): ajust mitjà a tot el planeta. El·lipsoide <b>local</b> (Internacional 1924, Clarke): ajust millor en un país, però errors lluny d'allà.</div>
+   <div class="warn">Ondulació del geoide: de −106 m (sud de l'Índia) a +85 m (Nova Guinea). A Catalunya ≈ +50 m.</div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Geoide = física (gravetat); el·lipsoide = matemàtica.</li><li>Fórmula de l'aplatament: sortia en models anteriors.</li><li>Reptes de la 2.1: Pica d'Estats → geoide; dron GNSS → el·lipsoide; globus escolar → esfera.</li></ul></div>
+  <p>Feu el repte de la 2.1 en veu alta: quina superfície faríeu servir per indicar l'altitud de la Pica d'Estats, per programar un dron GNSS i per fer un globus d'escola? La resposta lliga cada superfície amb el seu ús.</p>
+  <p>Insistiu en la diferència entre definir l'el·lipsoide amb a i b o amb a i f. La fórmula de l'aplatament és una pregunta curta que ha sortit altres anys.</p>
+ </aside>
+</section>
+
+<!-- 6 h H N -->
+<section class="slide" data-title="h, H i N">
+ <div class="top"><span class="tag t-geo">Geodèsia</span><span>Altituds</span><span class="key">★ Clau d'examen</span></div>
+ <h2>El GPS no et dona l'altitud del mapa</h2>
+ <div class="cols">
+  <div>
+   <svg viewBox="0 0 520 300" aria-label="Terreny, geoide i el·lipsoide amb h, H i N">
+    <path d="M0 80 Q70 40 130 70 T250 56 T380 76 T520 52 L520 300 L0 300Z" fill="var(--land)" stroke="var(--ink)" stroke-width="1.5"/>
+    <path d="M0 170 Q130 146 260 160 T520 154" fill="none" stroke="var(--contact)" stroke-width="4"/>
+    <path d="M0 236 Q260 218 520 236" fill="none" stroke="var(--globe)" stroke-width="4" stroke-dasharray="10 7"/>
+    <circle cx="300" cy="60" r="8" fill="var(--vertex)"/>
+    <line x1="300" y1="68" x2="300" y2="158" stroke="var(--contact)" stroke-width="4"/>
+    <line x1="350" y1="62" x2="350" y2="226" stroke="var(--globe)" stroke-width="4"/>
+    <line x1="400" y1="157" x2="400" y2="228" stroke="var(--tissot)" stroke-width="4"/>
+    <text x="284" y="118" fill="var(--contact)" font-size="22" text-anchor="end">H</text>
+    <text x="358" y="140" fill="var(--globe)" font-size="22">h</text>
+    <text x="410" y="200" fill="var(--tissot)" font-size="20">N ≈ 50 m</text>
+    <text x="10" y="150" fill="var(--contact)" font-size="17">geoide (nivell mitjà del mar)</text>
+    <text x="10" y="264" fill="var(--globe)" font-size="17">el·lipsoide GRS80</text>
+   </svg>
+   <div class="formula">h = H + N &nbsp;→&nbsp; H = h − N</div>
+  </div>
+  <div style="display:grid;gap:12px">
+   <div class="card"><p><b style="color:var(--globe)">h</b> alçada el·lipsoïdal: la que mesura el <b>GNSS</b>.</p><p><b style="color:var(--contact)">H</b> altitud ortomètrica: la dels <b>mapes</b>, sobre el nivell mitjà del mar a <b>Alacant</b>.</p><p><b style="color:var(--tissot)">N</b> ondulació del geoide: a Catalunya ≈ 50 m.</p></div>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><h3>A la platja el GPS marca 52 m. Està malament?</h3><p class="ans">No. H = 52 − 50 = <span class="res">2 m</span>. L'aparell dona h, no H.</p></div>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><h3>Pica d'Estats: H = 3.143 m. Què marcarà un GNSS sense model de geoide?</h3><p class="ans">h = 3.143 + 50 ≈ <span class="res">3.193 m</span></p></div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Pregunta segura. Fer dibuixar l'esquema a la pissarra.</li><li>Error típic: restar al revés (H = N − h) o sumar.</li><li>Datum vertical espanyol: nivell mitjà del mar a Alacant.</li></ul></div>
+  <p>Demaneu a un alumne que dibuixi l'esquema sense mirar: terreny a dalt, geoide al mig, el·lipsoide a baix. Si l'ordre de les línies és correcte, la fórmula surt sola: la fletxa llarga (h) és la suma de les dues curtes.</p>
+  <p>Aprofiteu per recordar la diferència entre datum horitzontal (el·lipsoide, X i Y) i datum vertical (nivell mitjà del mar, Z). A la península: Alacant.</p>
+ </aside>
+</section>
+
+<!-- 7 DATUM -->
+<section class="slide" data-title="El datum">
+ <div class="top"><span class="tag t-geo">Geodèsia</span><span>Pas 3 · Datum</span><span class="key">★ Clau d'examen</span></div>
+ <h2>Datum = el·lipsoide + on i com el col·loquem</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+  <div>
+   <table>
+    <thead><tr><th>Datum</th><th>El·lipsoide</th><th>Col·locació</th><th>Tipus</th></tr></thead>
+    <tbody>
+     <tr><td><b>ED50</b></td><td>Internacional 1924</td><td>Punt fonamental a Potsdam</td><td>Local</td></tr>
+     <tr><td><b>Lisboa</b></td><td>Internacional 1924</td><td>Punt fonamental a Lisboa</td><td>Local</td></tr>
+     <tr><td><b>WGS84</b></td><td>WGS84</td><td>Centre de masses de la Terra</td><td>Geocèntric</td></tr>
+     <tr><td><b>ETRS89</b></td><td>GRS80 (≈ WGS84)</td><td>Centre de masses, fix a la placa euroasiàtica</td><td>Geocèntric</td></tr>
+    </tbody>
+   </table>
+   <div class="warn" style="margin-top:16px">Barrejar ED50 i ETRS89 sense transformar → <b>error d'uns 200 m</b>.</div>
+  </div>
+  <div style="display:grid;gap:12px">
+   <div class="card"><h3>Local vs geocèntric</h3><p><b>Local:</b> l'el·lipsoide s'ajusta al geoide en un punt fonamental; bo per a un país.</p><p><b>Geocèntric:</b> origen al centre de masses; vàlid a tot el món i compatible amb GNSS.</p></div>
+   <div class="card"><h3>Per què ETRS89?</h3><p>Comú a tot Europa, compatible amb GNSS. Oficial a Espanya pel <b>RD 1071/2007</b> (l'ED50 hi conviu fins al 2015).</p></div>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><p>ED50 i Lisboa tenen el mateix el·lipsoide. Un punt té les mateixes coordenades en tots dos?</p><p class="ans"><b>No</b>: el·lipsoide igual, però col·locat diferent.</p></div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Comparació ED50/ETRS89 és pregunta clàssica (el·lipsoide, tipus, origen, motiu del canvi).</li><li>Insistir: mateix el·lipsoide ≠ mateix datum.</li></ul></div>
+  <p>Construïu la taula amb ells per columnes. La idea clau és que el datum no és només l'el·lipsoide: és l'el·lipsoide amb una posició i una orientació. Per això ED50 i Lisboa, amb el mateix el·lipsoide, donen coordenades diferents.</p>
+  <p>Relacioneu els 200 m amb un cas real: una capa antiga del cadastre i una ortofoto actual que no encaixen. És la mateixa idea que tornarem a veure a QGIS.</p>
+ </aside>
+</section>
+
+<!-- 8 SISTEMA I MARC -->
+<section class="slide" data-title="Sistema i marc de referència">
+ <div class="top"><span class="tag t-geo">Geodèsia</span><span>Pas 4 · Sistema i marc</span><span class="key k2">Càlcul possible</span></div>
+ <h2>El sistema es defineix; el marc es materialitza</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)">
+  <div>
+   <table>
+    <thead><tr><th>Àmbit</th><th>Sistema (definició)</th><th>Marc (punts reals)</th></tr></thead>
+    <tbody>
+     <tr><td>Global</td><td>ITRS</td><td>ITRF2020</td></tr>
+     <tr><td>GPS</td><td>WGS84</td><td>Realitzacions WGS84</td></tr>
+     <tr><td>Europa</td><td>ETRS89</td><td>ETRF2000 · xarxa EPN</td></tr>
+     <tr><td>Espanya</td><td>ETRS89</td><td>REGENTE + estacions IGN</td></tr>
+     <tr><td>Catalunya</td><td>ETRS89</td><td>Xarxa utilitària + <b>CatNet</b> (ICGC)</td></tr>
+    </tbody>
+   </table>
+   <p style="font-size:20px;margin-top:12px"><b>Vèrtex geodèsic:</b> senyal en un cim, amb bona visibilitat, de coordenades conegudes amb gran precisió.</p>
+  </div>
+  <div style="display:grid;gap:12px">
+   <div class="card"><h3>Europa es mou</h3><p>L'ETRS89 està fix a la placa: les coordenades europees no canvien. Respecte de l'ITRF/WGS84 se separa ≈ <b>2,5 cm/any</b>.</p></div>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><h3>Quant s'han separat de 1989 a 2026?</h3><p class="ans">37 anys × 2,5 cm = <span class="res">92,5 cm ≈ 0,9 m</span>. Irrellevant a 1:50.000, crític per a un cotxe autònom (~10 cm).</p></div>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><p>Amb correccions de CatNet, en quin sistema i marc treballa el receptor?</p><p class="ans">Sistema <b>ETRS89</b>, marc <b>CatNet</b> (xarxa d'estacions GNSS de l'ICGC).</p></div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Sistema = teoria, convenció. Marc = punts amb coordenades.</li><li>Càlcul de la deriva: 37 × 2,5 cm.</li></ul></div>
+  <p>Una analogia que funciona: el sistema és la definició del metre; el marc és el regle que tens a la mà. Sense marc no pots mesurar res, i sense sistema el regle no vol dir res.</p>
+  <p>El càlcul de la deriva és senzill però surt en forma de "per què importa": relacioneu el resultat amb l'escala del treball. A 1:50.000, 0,9 m són 0,02 mm al paper.</p>
+ </aside>
+</section>
+
+<!-- 9 TISSOT -->
+<section class="slide" data-title="Tota projecció deforma: Tissot">
+ <div class="top"><span class="tag t-pro">Projeccions</span><span>Pas 5 · Del globus al pla</span><span class="key k2">Concepte</span></div>
+ <h2>Tota projecció deforma: Tissot ho mesura</h2>
+ <div class="cols">
+  <div>
+   <p style="margin-top:0">Un cercle petit sobre el globus es converteix en una <b>el·lipse</b> de semieixos <b>a</b> (escala màxima) i <b>b</b> (escala mínima).</p>
+   <table style="font-size:21px">
+    <tbody>
+     <tr><td class="f" style="white-space:nowrap">a = b</td><td>És un cercle: es conserven els angles → <b>conforme</b></td></tr>
+     <tr><td class="f" style="white-space:nowrap">a · b = 1</td><td>Mateixa àrea a tot arreu → <b>equivalent</b></td></tr>
+     <tr><td class="f" style="white-space:nowrap">a ≠ b</td><td>Com més diferents, més es deformen els angles</td></tr>
+    </tbody>
+   </table>
+   <div class="card reveal" style="margin-top:16px" onclick="this.classList.toggle('shown')"><h3>Pot una projecció ser conforme i equivalent alhora?</h3><p class="ans"><b>No.</b> Caldria a = b i a · b = 1 a tot el mapa, és a dir a = b = 1: cap deformació. Passar d'una superfície corba a un pla sense deformar és impossible.</p></div>
+  </div>
+  <svg viewBox="0 0 520 380" aria-label="Indicatrius de Tissot en una projecció conforme i en una equivalent">
+   <text x="130" y="26" fill="var(--muted)" font-size="17" text-anchor="middle">Conforme (Mercator)</text>
+   <text x="390" y="26" fill="var(--muted)" font-size="17" text-anchor="middle">Equivalent (Behrmann)</text>
+   <line x1="260" y1="40" x2="260" y2="370" stroke="var(--line)" stroke-width="2"/>
+   <g fill="var(--ask-soft)" stroke="var(--tissot)" stroke-width="3">
+    <circle cx="130" cy="330" r="16"/><circle cx="130" cy="270" r="20"/><circle cx="130" cy="196" r="30"/><circle cx="130" cy="96" r="52"/>
+   </g>
+   <g fill="var(--globe-soft)" stroke="var(--globe)" stroke-width="3">
+    <ellipse cx="390" cy="330" rx="16" ry="16"/><ellipse cx="390" cy="270" rx="21" ry="12.2"/><ellipse cx="390" cy="196" rx="32" ry="8"/><ellipse cx="390" cy="96" rx="64" ry="4"/>
+   </g>
+   <text x="20" y="335" fill="var(--muted)" font-size="15">0°</text><text x="20" y="101" fill="var(--muted)" font-size="15">70°</text>
+   <text x="130" y="372" fill="var(--tissot)" font-size="15" text-anchor="middle">cercles, mida creixent</text>
+   <text x="390" y="372" fill="var(--globe)" font-size="15" text-anchor="middle">mateixa àrea, forma aixafada</text>
+  </svg>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Lectura de l'el·lipse: forma (a vs b) = angles; mida (a·b) = àrea.</li><li>Demostració conforme+equivalent impossible: argument curt i elegant.</li></ul></div>
+  <p>Feu-los llegir el dibuix: a l'esquerra tot són cercles però creixen (conforme, l'àrea es perd); a la dreta totes tenen la mateixa àrea però s'aixafen (equivalent, la forma es perd). És la imatge que han de tenir al cap a l'examen.</p>
+  <p>La pregunta de la targeta ha sortit en el model alt: amb dues línies de raonament n'hi ha prou.</p>
+ </aside>
+</section>
+
+<!-- 10 CLASSIFICACIO METRICA -->
+<section class="slide" data-title="Quina projecció triar">
+ <div class="top"><span class="tag t-pro">Projeccions</span><span>Classificació per qualitats mètriques</span><span class="key">★ Clau d'examen</span></div>
+ <h2>No hi ha projecció correcta: hi ha l'adequada a l'objectiu</h2>
+ <div class="c4" style="margin-top:6px">
+  <div class="card" style="border-top:6px solid var(--tissot)"><h3>Conforme</h3><p>Conserva <b>angles</b> i formes locals.</p><p style="color:var(--muted)">Navegació, mapes web, topogràfics.</p><p class="f" style="font-size:17px">Mercator · UTM · Lambert cònica</p></div>
+  <div class="card" style="border-top:6px solid var(--globe)"><h3>Equivalent</h3><p>Conserva <b>superfícies</b>.</p><p style="color:var(--muted)">Mapes temàtics: densitats, coropletes.</p><p class="f" style="font-size:17px">Mollweide · Behrmann · LAEA Europa</p></div>
+  <div class="card" style="border-top:6px solid var(--contact)"><h3>Equidistant</h3><p>Conserva <b>distàncies</b> des d'un punt o en algunes direccions.</p><p style="color:var(--muted)">Abast des d'un punt.</p><p class="f" style="font-size:17px">Azimutal equidistant · Equirectangular</p></div>
+  <div class="card" style="border-top:6px solid var(--muted)"><h3>Afilàctica</h3><p>No conserva res, però <b>deforma poc</b> en conjunt.</p><p style="color:var(--muted)">Mapamundis generals.</p><p class="f" style="font-size:17px">Robinson · Winkel Tripel · Miller</p></div>
+ </div>
+ <h3 style="font-size:24px;margin:20px 0 8px">Entrena-ho: quina triaries? (clica per veure-ho)</h3>
+ <div class="c3">
+  <div class="card reveal" onclick="this.classList.toggle('shown')"><p>Carta nàutica</p><p class="ans"><b>Mercator</b>: conforme, els rumbs constants són rectes.</p></div>
+  <div class="card reveal" onclick="this.classList.toggle('shown')"><p>PIB per càpita de les regions de la UE</p><p class="ans"><b>Equivalent</b>: LAEA Europa (EPSG:3035).</p></div>
+  <div class="card reveal" onclick="this.classList.toggle('shown')"><p>Mapa de l'Antàrtida</p><p class="ans"><b>Azimutal polar</b>: deformació mínima al pol.</p></div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Pregunta de triar projecció: sempre amb justificació (sense, val poc).</li><li>Regla: variable per superfície → equivalent.</li></ul></div>
+  <p>La regla d'or: si el mapa compara quantitats per superfície, ha de ser equivalent; si s'hi ha de navegar o mesurar angles, conforme. L'afilàctica és el compromís per a un mapamundi divulgatiu.</p>
+  <p>Feu les tres targetes en veu alta i exigiu el "perquè". Recordeu-los el laboratori de l'atles de projeccions per repassar-ho a casa.</p>
+ </aside>
+</section>
+
+<!-- 11 CLASSIFICACIO PROJECTIVA -->
+<section class="slide" data-title="Planes, cilíndriques i còniques">
+ <div class="top"><span class="tag t-pro">Projeccions</span><span>Classificació per superfície de projecció</span><span class="key k2">Concepte</span></div>
+ <h2>On toca el paper, allà no hi ha deformació</h2>
+ <div class="c3">
+  <div class="card"><svg viewBox="0 0 200 120" style="width:100%"><circle cx="100" cy="74" r="44" fill="var(--globe-soft)" stroke="var(--globe)" stroke-width="2.5"/><line x1="20" y1="30" x2="180" y2="30" stroke="var(--tissot)" stroke-width="5"/><circle cx="100" cy="30" r="5" fill="var(--vertex)"/></svg><h3>Plana (azimutal)</h3><p>Mínima al <b>punt de tangència</b>.</p><p style="color:var(--muted)">Regions circulars i polars.</p></div>
+  <div class="card"><svg viewBox="0 0 200 120" style="width:100%"><circle cx="100" cy="64" r="44" fill="var(--globe-soft)" stroke="var(--globe)" stroke-width="2.5"/><rect x="56" y="8" width="88" height="112" fill="none" stroke="var(--tissot)" stroke-width="4"/><line x1="56" y1="64" x2="144" y2="64" stroke="var(--vertex)" stroke-width="3"/></svg><h3>Cilíndrica</h3><p>Mínima a la <b>línia de contacte</b> (equador si és normal).</p><p style="color:var(--muted)">Zones equatorials; transversa: franges N-S.</p></div>
+  <div class="card"><svg viewBox="0 0 200 120" style="width:100%"><circle cx="100" cy="76" r="44" fill="var(--globe-soft)" stroke="var(--globe)" stroke-width="2.5"/><path d="M100 2 L40 116 M100 2 L160 116" stroke="var(--tissot)" stroke-width="4" fill="none"/><ellipse cx="100" cy="52" rx="34" ry="6" fill="none" stroke="var(--vertex)" stroke-width="3"/></svg><h3>Cònica</h3><p>Mínima al <b>paral·lel de contacte</b>.</p><p style="color:var(--muted)">Latituds mitjanes allargades E-O.</p></div>
+ </div>
+ <div class="cols" style="margin-top:14px">
+  <div class="card"><h3>Planes segons el vèrtex</h3><p><b>Gnomònica:</b> vèrtex al centre (no cap un hemisferi).</p><p><b>Estereogràfica:</b> vèrtex a la superfície, oposat al centre (conforme).</p><p><b>Ortogràfica:</b> vèrtex a l'infinit (la Terra vista de l'espai).</p></div>
+  <div class="card"><h3>Tangent o secant</h3><p><b>Tangent:</b> una línia de contacte. <b>Secant:</b> dues, i l'error es reparteix.</p><p>Posició: <b>normal</b>, <b>transversa</b> o <b>obliqua</b>.</p></div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Taula superfície → deformació mínima → territori (pregunta de model B).</li><li>Vèrtex: gnomònica centre, estereogràfica superfície, ortogràfica infinit.</li></ul></div>
+  <p>Una sola idea uneix tota la làmina: la deformació és mínima on la superfície toca el globus i creix en allunyar-se'n. D'aquí surt quin territori va bé per a cada família.</p>
+  <p>Enllaceu "secant" amb la UTM, que veurem tot seguit: tallar el globus en dues línies serveix per repartir l'error. Laboratoris: vertexproj i cilindreicon.</p>
+ </aside>
+</section>
+
+<!-- 12 MERCATOR -->
+<section class="slide" data-title="Quant enganya Mercator">
+ <div class="top"><span class="tag t-pro">Projeccions</span><span>Mercator i Web Mercator</span><span class="key">★ Clau d'examen</span></div>
+ <h2>Quant enganya Mercator?</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+  <div>
+   <div class="formula">k = 1 / cos φ &nbsp;·&nbsp; àrea × k²</div>
+   <table style="margin-top:14px">
+    <thead><tr><th>Lloc</th><th>φ</th><th>k</th><th>Àrea ×</th></tr></thead>
+    <tbody>
+     <tr><td>Equador</td><td class="n">0°</td><td class="n">1</td><td class="n">1</td></tr>
+     <tr><td>Barcelona</td><td class="n">41,4°</td><td class="n">1,33</td><td class="n">1,78</td></tr>
+     <tr><td>—</td><td class="n">60°</td><td class="n">2</td><td class="n">4</td></tr>
+     <tr><td>Groenlàndia</td><td class="n">72°</td><td class="n">3,24</td><td class="n">10,5</td></tr>
+    </tbody>
+   </table>
+   <div class="warn" style="margin-top:14px">Google Maps i OSM fan servir <b>Web Mercator (EPSG:3857)</b>. Mai hi calculis àrees: reprojecta a UTM o a una equivalent.</div>
+  </div>
+  <div class="card" style="display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px;align-items:center">
+   <div>
+    <label for="lat">Latitud: <b class="f" id="latv"></b></label>
+    <input id="lat" type="range" min="0" max="85" step="0.1" value="41.4">
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:6px;font-size:20px"><span>k</span><b class="f" id="kv"></b><span>Àrea</span><b class="f" id="av" style="color:var(--tissot)"></b></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+     <button class="btn" data-l="0" type="button">0°</button><button class="btn" data-l="41.4" type="button">BCN</button><button class="btn" data-l="60" type="button">60°</button><button class="btn" data-l="72" type="button">Groenl.</button>
+    </div>
+   </div>
+   <svg id="tis" viewBox="0 0 190 220" aria-label="Cercle de Tissot a la latitud triada"></svg>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Error típic: oblidar elevar al quadrat per a l'àrea.</li><li>Groenlàndia: 2,17 M km² × 10,5 ≈ 22,7 M km² aparents vs Àfrica 30,3 M km².</li><li>Calculadora en graus.</li></ul></div>
+  <p>Moveu el control lliscant en directe i feu-los predir abans de cada botó: a quina latitud es duplica l'àrea? (≈ 45°). A 60° la longitud es duplica i l'àrea es quadruplica.</p>
+  <p>Exercici complet de model B: Groenlàndia sembla 22,7 milions de km², tres quartes parts d'Àfrica, quan és unes 14 vegades més petita. Lligueu-ho amb QGIS: un municipi de 101 km² a 41° surt amb 180 km² en EPSG:3857.</p>
+ </aside>
+</section>
+
+<!-- 13 UTM -->
+<section class="slide" data-title="La projecció UTM">
+ <div class="top"><span class="tag t-utm">UTM</span><span>Pas 6 · La quadrícula</span><span class="key">★ Clau d'examen</span></div>
+ <h2>UTM: cilíndrica, transversa, secant i conforme</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)">
+  <div class="c4" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+   <div class="card"><h3>Cilíndrica</h3><p>Es projecta sobre un cilindre que es desenrotlla.</p></div>
+   <div class="card"><h3>Transversa</h3><p>Cilindre girat 90°: toca un <b>meridià</b>, no l'equador.</p></div>
+   <div class="card"><h3>Secant</h3><p>Talla el globus a ≈ <b>±180 km</b> del meridià central. Escala al centre <b>0,9996</b>.</p></div>
+   <div class="card"><h3>Conforme</h3><p>Conserva angles i formes locals.</p></div>
+  </div>
+  <div>
+   <svg viewBox="0 0 520 300" aria-label="Fus UTM amb el meridià central, les línies secants i el factor d'escala">
+    <rect x="40" y="20" width="440" height="230" rx="10" fill="var(--globe-soft)"/>
+    <line x1="260" y1="20" x2="260" y2="250" stroke="var(--tissot)" stroke-width="4"/>
+    <line x1="150" y1="20" x2="150" y2="250" stroke="var(--contact)" stroke-width="3" stroke-dasharray="8 6"/>
+    <line x1="370" y1="20" x2="370" y2="250" stroke="var(--contact)" stroke-width="3" stroke-dasharray="8 6"/>
+    <text x="260" y="276" fill="var(--tissot)" font-size="17" text-anchor="middle">k = 0,9996</text>
+    <text x="150" y="276" fill="var(--contact)" font-size="17" text-anchor="middle">k = 1</text>
+    <text x="370" y="276" fill="var(--contact)" font-size="17" text-anchor="middle">k = 1</text>
+    <text x="60" y="140" fill="var(--muted)" font-size="15">k &gt; 1</text><text x="430" y="140" fill="var(--muted)" font-size="15">k &gt; 1</text>
+    <text x="205" y="296" fill="var(--muted)" font-size="14" text-anchor="middle">←180 km→</text>
+    <text x="260" y="44" fill="var(--ink)" font-size="15" text-anchor="middle">meridià central</text>
+   </svg>
+   <div class="tip"><b>60 fusos de 6°</b>: compromís entre distorsió (fus ample) i practicitat (fus estret). Error màxim &lt; 1 m per km.</div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Els quatre adjectius: pregunta segura (0,15 cadascun + relació secant/0,9996).</li><li>0,9996 → 1 km mesura 999,6 m al meridià central (−0,4 m/km).</li><li>On val k = 1: a ≈ 180 km del meridià central.</li></ul></div>
+  <p>Construïu la UTM a partir de Mercator: mateix cilindre, girat 90°. Abans la distorsió creixia cap als pols; ara creix cap a l'est i l'oest del meridià central. Per això calen fusos estrets.</p>
+  <p>El truc del 0,9996: reduïm una mica l'escala al centre perquè el cilindre talli el globus en dues línies. Així l'error es reparteix: una mica per sota al centre, exacte a 180 km i una mica per sobre a les vores.</p>
+ </aside>
+</section>
+
+<!-- 14 FUS I ZONA -->
+<section class="slide" data-title="Fus, zona i meridià central">
+ <div class="top"><span class="tag t-utm">UTM</span><span>Càlcul</span><span class="key">★ Clau d'examen</span></div>
+ <h2>A quin fus i zona som?</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)">
+  <div>
+   <div class="formula" style="font-size:24px">Fus = part entera[(λ + 180) / 6] + 1</div>
+   <div class="formula" style="font-size:24px;margin-top:10px;border-color:var(--globe)">Meridià central = 6 · fus − 183</div>
+   <table style="margin-top:12px;font-size:19px">
+    <thead><tr><th>Ciutat</th><th>Càlcul</th><th>Zona</th><th>MC</th></tr></thead>
+    <tbody>
+     <tr><td>Barcelona</td><td class="f">182,17/6 = 30,36 → 31</td><td class="n">31T</td><td class="n">3° E</td></tr>
+     <tr><td>Madrid</td><td class="f">176,30/6 = 29,38 → 30</td><td class="n">30T</td><td class="n">3° O</td></tr>
+     <tr><td>Las Palmas</td><td class="f">164,56/6 = 27,43 → 28</td><td class="n">28R</td><td class="n">15° O</td></tr>
+     <tr><td>Tòquio</td><td class="f">319,69/6 = 53,28 → 54</td><td class="n">54S</td><td class="n">141° E</td></tr>
+    </tbody>
+   </table>
+   <p style="font-size:18px;color:var(--muted);margin:8px 0 0">Zona: lletra cada 8° des de 80° S, sense I ni O. S 32–40° N · T 40–48° N. Excepció: Noruega (32V).</p>
+  </div>
+  <div class="card">
+   <h3>Calculadora</h3>
+   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
+    <div><label for="lon">Longitud (O negativa)</label><input id="lon" type="number" step="0.01" value="2.17"></div>
+    <div><label for="la2">Latitud (S negativa)</label><input id="la2" type="number" step="0.01" value="41.39"></div>
+   </div>
+   <div id="fo" class="big" style="margin-top:14px;color:var(--globe)" aria-live="polite"></div>
+   <div id="fo2" style="font-size:18px;color:var(--muted);margin-top:6px"></div>
+   <div id="cities" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div>
+   <div class="warn" style="margin-top:12px;font-size:18px">Longitud <b>oest negativa</b>. Part entera abans de sumar 1. La península ocupa 3 fusos (29, 30, 31).</div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Errors: oblidar el signe negatiu a l'oest; arrodonir en lloc de truncar.</li><li>Meridià central: 6·fus − 183 (31 → 3° E; 30 → 3° O; 29 → 9° O).</li><li>Hemisferi sud: Valdivia, Buenos Aires, en models d'examen.</li></ul></div>
+  <p>Feu primer una ciutat a la pissarra pas per pas, després deixeu-los fer Lleida (0,62° E → 31) i Bilbao (2,93° O → 30) sols, i comproveu-ho amb la calculadora en directe.</p>
+  <p>Pregunta d'interpretació que ha sortit: per què València i Barcelona són en fusos diferents i què implica? No es poden restar directament les seves coordenades UTM: cada fus té el seu pla.</p>
+ </aside>
+</section>
+
+<!-- 15 COORDENADES FALSES -->
+<section class="slide" data-title="Coordenades falses i detectiu">
+ <div class="top"><span class="tag t-utm">UTM</span><span>Identificació aplicada</span><span class="key">★ Clau d'examen</span></div>
+ <h2>Llegir una coordenada UTM i descartar les impossibles</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)">
+  <div>
+   <svg viewBox="0 0 520 260" aria-label="Origen de coordenades UTM amb X = 500.000 al meridià central">
+    <rect x="80" y="10" width="360" height="220" rx="8" fill="var(--globe-soft)"/>
+    <line x1="260" y1="10" x2="260" y2="230" stroke="var(--tissot)" stroke-width="4"/>
+    <line x1="80" y1="200" x2="440" y2="200" stroke="var(--globe)" stroke-width="3"/>
+    <circle cx="232" cy="70" r="8" fill="var(--vertex)"/>
+    <text x="224" y="60" fill="var(--ink)" font-size="15" text-anchor="end">Barcelona X ≈ 430.000</text>
+    <text x="268" y="30" fill="var(--tissot)" font-size="15">X = 500.000</text>
+    <text x="444" y="196" fill="var(--globe)" font-size="15">equador</text>
+    <text x="90" y="222" fill="var(--globe)" font-size="14">Y = 0 (N) · 10.000.000 (S)</text>
+    <text x="260" y="252" fill="var(--muted)" font-size="14" text-anchor="middle">X ≈ 166.000 – 834.000 a l'equador (més estret a latituds altes)</text>
+   </svg>
+   <ul class="b" style="font-size:20px">
+    <li><b>X</b>: metres des d'una línia 500 km a l'oest del MC. X &lt; 500.000 → oest del MC.</li>
+    <li><b>Y</b> nord: metres des de l'equador. Catalunya ≈ 4,48 – 4,75 milions.</li>
+    <li><b>Y</b> sud: 10.000.000 − distància a l'equador.</li>
+   </ul>
+  </div>
+  <div style="display:grid;gap:10px">
+   <h3 style="font-size:23px">Detectiu: quines poden ser de Catalunya?</h3>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><p class="f" style="font-size:19px">A · 31N · 430.600 · 4.582.050</p><p class="ans">✓ Possible (Barcelona).</p></div>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><p class="f" style="font-size:19px">B · 31N · 1.230.000 · 4.582.050</p><p class="ans">✗ X massa gran: fora del fus.</p></div>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><p class="f" style="font-size:19px">C · 31N · 430.600 · 458.205</p><p class="ans">✗ Y = 458 km de l'equador: seria a l'Àfrica.</p></div>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><p class="f" style="font-size:19px">D · 31N · −70.000 · 4.582.050</p><p class="ans">✗ X negativa: no existeix (falso est).</p></div>
+   <div class="card reveal" onclick="this.classList.toggle('shown')"><p class="f" style="font-size:19px">P · 31N · X = 402.300. A quina distància del MC?</p><p class="ans">500.000 − 402.300 = <span class="res">97,7 km a l'oest</span></p></div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Valors falsos: X = 500.000 al MC; Y = 10.000.000 a l'equador sud.</li><li>Pregunta 10 del model: descartar coordenades impossibles i justificar.</li></ul></div>
+  <p>Repetiu el joc del "detectiu" de la 2.4: vot a mà alçada i justificació. L'important és el motiu de cada descart: X negativa o massa gran, Y amb un ordre de magnitud equivocat.</p>
+  <p>Deixeu clar per què existeixen les coordenades falses: perquè cap valor sigui negatiu dins el fus ni a l'hemisferi sud.</p>
+ </aside>
+</section>
+
+<!-- 16 PITAGORES I ESCALA -->
+<section class="slide" data-title="Distància i escala amb UTM">
+ <div class="top"><span class="tag t-utm">UTM</span><span>Càlcul</span><span class="key">★ Clau d'examen</span></div>
+ <h2>Distància amb Pitàgores i pas a escala</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+  <div>
+   <div class="formula">d = √(ΔX² + ΔY²)</div>
+   <div class="formula" style="margin-top:10px;border-color:var(--globe)">mapa = terreny / E</div>
+   <div class="card" style="margin-top:14px"><h3>Exemple resolt</h3>
+    <p class="f" style="font-size:18px">A (31N) X = 430.260 · Y = 4.581.744<br>B (31N) X = 431.460 · Y = 4.582.644</p>
+    <p>ΔX = 1.200 m · ΔY = 900 m → d = √(1.440.000 + 810.000) = <span class="res">1.500 m</span></p>
+    <p>A 1:25.000 → 1.500 / 25.000 = 0,06 m = <span class="res">6 cm</span></p>
+   </div>
+   <div class="warn" style="margin-top:12px;font-size:19px">Només si els dos punts són <b>al mateix fus</b>. Passa a les mateixes unitats abans de dividir (m → cm: × 100).</div>
+  </div>
+  <div class="card">
+   <h3>Calculadora</h3>
+   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <div><label for="x1">X A</label><input id="x1" type="number" value="430260"></div>
+    <div><label for="y1">Y A</label><input id="y1" type="number" value="4581744"></div>
+    <div><label for="x2">X B</label><input id="x2" type="number" value="431460"></div>
+    <div><label for="y2">Y B</label><input id="y2" type="number" value="4582644"></div>
+    <div style="grid-column:1/-1"><label for="esc">Escala 1:</label><input id="esc" type="number" value="25000"></div>
+   </div>
+   <div id="po" class="big" style="margin-top:14px;font-size:44px;color:var(--contact)" aria-live="polite"></div>
+   <div id="po2" style="font-size:18px;color:var(--muted);margin-top:6px"></div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Triangle rectangle: ΔX i ΔY catets, d hipotenusa.</li><li>Errors d'unitats en l'escala: escriure-ho sempre.</li><li>Relació amb la sortida a la Garriga.</li></ul></div>
+  <p>Dibuixeu el triangle sobre la quadrícula UTM: és l'activitat del campus. Remarqueu que la quadrícula és en metres i plana: per això Pitàgores funciona, cosa que no passa amb latitud i longitud.</p>
+  <p>L'escala és on més es perd punts: feu el pas d'unitats a la pissarra. Si teniu temps, pregunteu una distància de la sortida a la Garriga sobre el full 1:25.000.</p>
+ </aside>
+</section>
+
+<!-- 17 EPSG -->
+<section class="slide" data-title="Codis EPSG a QGIS">
+ <div class="top"><span class="tag t-scr">SCR i EPSG</span><span>Pas 7 · El SIG</span><span class="key">★ Clau d'examen</span></div>
+ <h2>El codi EPSG és el DNI d'un sistema de referència</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)">
+  <table>
+   <thead><tr><th>Codi</th><th>Sistema</th><th>Unitats</th><th>Quan el veuràs</th></tr></thead>
+   <tbody>
+    <tr><td class="f"><b>4326</b></td><td>WGS84 geogràfiques</td><td>graus</td><td>GPS, web, GeoJSON</td></tr>
+    <tr><td class="f"><b>4258</b></td><td>ETRS89 geogràfiques</td><td>graus</td><td>Dades oficials europees</td></tr>
+    <tr style="background:var(--contact-soft)"><td class="f"><b>25831</b></td><td>ETRS89 / UTM 31N</td><td>metres</td><td><b>Cartografia oficial de Catalunya</b></td></tr>
+    <tr><td class="f"><b>23031</b></td><td>ED50 / UTM 31N</td><td>metres</td><td>Cartografia antiga</td></tr>
+    <tr><td class="f"><b>3035</b></td><td>ETRS89 / LAEA Europa</td><td>metres</td><td>Estadística europea (equivalent)</td></tr>
+    <tr style="background:var(--vertex-soft)"><td class="f"><b>3857</b></td><td>Web Mercator</td><td>metres*</td><td>Google, OSM. <b>Mai per mesurar</b></td></tr>
+   </tbody>
+  </table>
+  <div style="display:grid;gap:12px">
+   <div class="card"><h3>Llegir el codi</h3><p><b class="f">258</b>·<b class="f">31</b> → ETRS89 · fus 31</p><p><b class="f">230</b>·<b class="f">31</b> → ED50 · fus 31</p><p style="color:var(--muted)">Madrid: 25830 · Galícia: 25829</p></div>
+   <div class="tip">QGIS reprojecta al vol per veure, però l'<b>anàlisi</b> (àrees, distàncies) s'ha de fer en el sistema adequat.</div>
+  </div>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Memoritzar 25831, 4326, 3857, 23031, 3035.</li><li>Truc: 258xx = ETRS89 UTM; 230xx = ED50 UTM; xx = fus.</li></ul></div>
+  <p>El truc de llegir el codi els estalvia memoritzar: 258 seguit del fus és ETRS89 UTM, 230 seguit del fus és ED50 UTM. Pregunteu quin codi faria servir una capa de Lugo (25829).</p>
+  <p>Remarqueu l'asterisc del 3857: té metres, però no són metres reals lluny de l'equador. És l'enllaç amb la làmina de Mercator.</p>
+ </aside>
+</section>
+
+<!-- 18 DIAGNOSTIC QGIS -->
+<section class="slide" data-title="Diagnòstic d'errors a QGIS">
+ <div class="top"><span class="tag t-scr">SCR i EPSG</span><span>Identificació aplicada</span><span class="key">★ Clau d'examen</span></div>
+ <h2>Tres errors típics a QGIS i com es diagnostiquen</h2>
+ <div class="c3" style="margin-top:6px">
+  <div class="card reveal" onclick="this.classList.toggle('shown')" style="border-top:6px solid var(--vertex)">
+   <h3>1 · La capa apareix prop de l'Àfrica, a (0, 0)</h3>
+   <p>Coordenades 2,17 / 41,39 llegides com a metres.</p>
+   <div class="ans"><p><b>Causa:</b> dades en graus (4326) amb SCR en metres assignat.</p><p><b>Solució:</b> <b>assignar</b> l'SCR correcte (4326/4258), no reprojectar.</p></div>
+  </div>
+  <div class="card reveal" onclick="this.classList.toggle('shown')" style="border-top:6px solid var(--tissot)">
+   <h3>2 · Dues capes del mateix carrer desplaçades ≈ 200 m</h3>
+   <p>Una del cadastre antic, l'altra una ortofoto actual.</p>
+   <div class="ans"><p><b>Causa:</b> una és ED50 (23031) i l'altra ETRS89 (25831).</p><p><b>Solució:</b> definir bé cada capa i transformar a 25831.</p></div>
+  </div>
+  <div class="card reveal" onclick="this.classList.toggle('shown')" style="border-top:6px solid var(--globe)">
+   <h3>3 · Un municipi de 101 km² en surt 180</h3>
+   <p>Capa en EPSG:3857 a uns 41° N.</p>
+   <div class="ans"><p><b>Causa:</b> Web Mercator amplia l'àrea × 1/cos² φ ≈ 1,78.</p><p><b>Solució:</b> reprojectar a 25831 o 3035 i recalcular.</p></div>
+  </div>
+ </div>
+ <div class="tip" style="margin-top:18px"><b>Assignar</b> un SCR diu a QGIS com interpretar uns números que ja tens. <b>Reprojectar</b> transforma els números a un altre sistema. Confondre-ho és l'error de fons dels casos 1 i 2.</div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Clicar cada targeta després que proposin la causa.</li><li>Distinció clau: assignar vs reprojectar.</li></ul></div>
+  <p>Presenteu cada símptoma i deixeu que el grup proposi la hipòtesi abans de mostrar la resposta. És exactament el tipus de raonament del tiquet de sortida de la 2.1: "dues capes no coincideixen per 200 m, quina és la primera hipòtesi?".</p>
+  <p>El cas 3 tanca el cercle amb Mercator: el mateix factor 1,78 de Barcelona.</p>
+ </aside>
+</section>
+
+<!-- 19 TRAMPES -->
+<section class="slide" data-title="Errors que resten punts">
+ <div class="top"><span>Abans de l'examen</span></div>
+ <h2>Vuit errors que resten punts cada any</h2>
+ <div class="cols">
+  <ul class="b" style="font-size:22px">
+   <li>Longitud <b>oest sense signe negatiu</b> a la fórmula del fus.</li>
+   <li><b>Arrodonir</b> en lloc de prendre la part entera abans del +1.</li>
+   <li>Calculadora en <b>radiants</b> quan es fa cos φ.</li>
+   <li>Factor d'àrea de Mercator = k, quan és <b>k²</b>.</li>
+  </ul>
+  <ul class="b" style="font-size:22px">
+   <li><b>H i h</b> al revés: el GNSS dona h; el mapa, H.</li>
+   <li>Coordenada UTM <b>sense fus ni hemisferi</b>.</li>
+   <li>Confondre <b>el·lipsoide</b> amb <b>datum</b>, o <b>sistema</b> amb <b>marc</b>.</li>
+   <li>Unitats a l'escala: <b>m, cm i km</b> barrejats.</li>
+  </ul>
+ </div>
+ <div class="warn" style="margin-top:8px">Si una resposta numèrica surt absurda (Groenlàndia més gran que el món, un fus 75, una distància de 0,02 m entre dos pobles), torna a mirar el signe i les unitats.</div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Llegir-los en veu alta i preguntar qui n'ha comès algun als exercicis.</li></ul></div>
+  <p>Aquesta làmina és per llegir-la ràpid. Demaneu que cadascú marqui els dos errors que creu que més probablement cometrà i que els revisi el dia de l'examen abans de lliurar.</p>
+ </aside>
+</section>
+
+<!-- 20 AUTOAVALUACIO -->
+<section class="slide" data-title="Autoavaluació">
+ <div class="top"><span>Comprova-ho tu</span></div>
+ <h2>Sis preguntes ràpides: clica per veure la resposta</h2>
+ <div class="c3" style="grid-template-rows:auto auto">
+  <div class="card reveal" onclick="this.classList.toggle('shown')"><p>1. Fus i meridià central de Bilbao (2,93° O)?</p><p class="ans">177,07/6 = 29,51 → <b>30</b> · MC <b>3° O</b></p></div>
+  <div class="card reveal" onclick="this.classList.toggle('shown')"><p>2. GNSS a Montserrat: h = 1.286 m. Altitud?</p><p class="ans">H = 1.286 − 50 ≈ <b>1.236 m</b></p></div>
+  <div class="card reveal" onclick="this.classList.toggle('shown')"><p>3. k i àrea de Mercator a 50° N?</p><p class="ans">k = 1/0,643 = <b>1,56</b> · àrea × <b>2,42</b></p></div>
+  <div class="card reveal" onclick="this.classList.toggle('shown')"><p>4. Quin EPSG per a una capa ED50 de Girona?</p><p class="ans"><b>23031</b> (i reprojectar a 25831)</p></div>
+  <div class="card reveal" onclick="this.classList.toggle('shown')"><p>5. ΔX = 3.000 m, ΔY = 4.000 m. Distància a 1:50.000?</p><p class="ans">d = 5.000 m → <b>10 cm</b></p></div>
+  <div class="card reveal" onclick="this.classList.toggle('shown')"><p>6. Mapa de densitat de població mundial: quina família?</p><p class="ans"><b>Equivalent</b> (Mollweide, Equal Earth)</p></div>
+ </div>
+ <div class="tip" style="margin-top:16px">Per repassar a casa: <a href="https://atlesprojeccions.netlify.app">atlesprojeccions</a> · <a href="https://cilindreicon.netlify.app">cilindreicon</a> · <a href="https://vertexproj.netlify.app">vertexproj</a> · <a href="https://projmodificades.netlify.app">projmodificades</a></div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>3 minuts per fer-les en paper, després corregir clicant.</li><li>Comptar encerts a mà alçada: termòmetre del grup.</li></ul></div>
+  <p>Deixeu tres minuts en silenci i corregiu clicant les targetes. Si molts fallen la 1 o la 3, torneu a la calculadora corresponent (làmines del fus i de Mercator) abans de tancar.</p>
+ </aside>
+</section>
+
+<!-- 21 TANCAMENT -->
+<section class="slide" data-title="Tancament">
+ <div style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center">
+  <div>
+   <h2 style="font-size:50px">Si saps fer aquestes cinc coses, l'examen està encarrilat</h2>
+   <p class="sub" style="margin-top:14px">Dijous 10 de desembre · calculadora en graus · escriu el procediment.</p>
+  </div>
+  <ol style="font-size:25px;padding-left:30px;margin:0;display:grid;gap:12px">
+   <li>Calcular <b>H = h − N</b> i explicar per què el GPS no coincideix amb el mapa.</li>
+   <li>Comparar <b>ED50 i ETRS89</b> i saber triar l'EPSG.</li>
+   <li>Triar i justificar una <b>projecció</b> per a un mapa.</li>
+   <li>Calcular <b>fus, zona i meridià central</b>.</li>
+   <li>Llegir i validar una <b>coordenada UTM</b>, i calcular una distància a escala.</li>
+  </ol>
+ </div>
+ <aside class="aside-notes">
+  <div class="xul"><ul><li>Tornar a la pregunta inicial: 31N · 430.260 · 4.581.744 → la Facultat.</li><li>Obrir torn de dubtes.</li></ul></div>
+  <p>Tanqueu tornant a la pregunta de la portada: què vol dir 31N, 430.260, 4.581.744? Fus 31, hemisferi nord, 69,7 km a l'oest del meridià central de 3° E, a 4.582 km de l'equador, en ETRS89: la Facultat. Si ho saben respondre, han recorregut tot el bloc.</p>
+  <p>Deixeu el temps que quedi per a dubtes individuals.</p>
+ </aside>
+</section>
+
+</div></div>
+
+<div id="bar" role="toolbar" aria-label="Controls de la presentació">
+ <button id="bPrev" type="button" aria-label="Anterior">◀</button>
+ <span id="count"></span>
+ <button id="bNext" type="button" aria-label="Següent">▶</button>
+ <button id="bOv" type="button" title="Vista general (O)">Índex</button>
+ <button id="bNotes" type="button" title="Notes al costat (N)">Notes</button>
+ <button id="bPres" type="button" title="Finestra del presentador (P)">Presentador</button>
+ <button id="bFs" type="button" title="Pantalla completa (F)">⛶</button>
+</div>
+<aside id="drawer" aria-label="Notes del presentador"><h3 id="dTitle"></h3><div id="dBody"></div></aside>
+<div id="overview" aria-label="Vista general de les làmines"></div>
+
+<script>
+{
+const S=[...document.querySelectorAll('.slide')],stage=document.getElementById('stage');
+let cur=0,pw=null;
+const fmt=(x,d)=>x.toLocaleString('ca-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${k})`;}
+addEventListener('resize',fit);fit();
+const notes=i=>{const a=S[i].querySelector('.aside-notes');return a?a.innerHTML:'<p>Sense notes.</p>';};
+function show(i){
+ cur=Math.max(0,Math.min(S.length-1,i));
+ S.forEach((s,j)=>s.classList.toggle('on',j===cur));
+ document.getElementById('count').textContent=`${cur+1} / ${S.length}`;
+ document.getElementById('dTitle').textContent=`${cur+1}. ${S[cur].dataset.title}`;
+ document.getElementById('dBody').innerHTML=notes(cur);
+ try{history.replaceState(null,'','#s'+(cur+1));}catch(e){}
+ renderOv();syncPres();
+}
+function renderOv(){
+ document.getElementById('overview').innerHTML=S.map((s,j)=>`<button type="button" data-i="${j}" class="${j===cur?'cur':''}"><b>${j+1}</b>${esc(s.dataset.title)}${s.querySelector('.key:not(.k2)')?' ★':''}</button>`).join('');
+}
+document.getElementById('overview').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;show(+b.dataset.i);togOv(false);});
+const togOv=v=>document.getElementById('overview').classList.toggle('open',v);
+const togNotes=()=>document.getElementById('drawer').classList.toggle('open');
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}}
+
+/* finestra del presentador */
+let t0=Date.now();
+function presHTML(){return `<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8"><title>Presentador · Repàs Bloc 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Space+Grotesk:wght@700&family=JetBrains+Mono:wght@600&display=swap">
+<style>body{margin:0;background:#0F171E;color:#E6EDF2;font:22px/1.5 "Source Sans 3",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;gap:16px;align-items:center;padding:14px 22px;border-bottom:1px solid #2B3A47}
+h1{font:700 28px "Space Grotesk",sans-serif;margin:0;flex:1}#n{font:600 22px "JetBrains Mono",monospace;color:#9AAAB6}#clk{font:600 30px "JetBrains Mono",monospace;color:#F0A35A}
+main{overflow:auto;padding:18px 26px}.xul{background:#3A2A1A;border-radius:12px;padding:12px 18px;margin-bottom:16px;font-size:24px}.xul ul{margin:4px 0;padding-left:24px}
+p{margin:0 0 14px}footer{display:flex;gap:10px;align-items:center;padding:12px 22px;border-top:1px solid #2B3A47}
+button{min-height:52px;padding:0 22px;border-radius:10px;border:1px solid #2B3A47;background:#17222C;color:inherit;font:600 20px "Source Sans 3",sans-serif;cursor:pointer}
+#nx{margin-left:auto;color:#9AAAB6;font-size:19px}</style></head><body>
+<header><h1 id="t"></h1><span id="n"></span><span id="clk">00:00</span></header><main id="b"></main>
+<footer><button id="p">◀ Anterior</button><button id="s">Següent ▶</button><button id="r">Reinicia rellotge</button><span id="nx"></span></footer></body></html>`;}
+function openPres(){
+ try{pw=window.open('','presentadorRepasBloc2','width=980,height=720');}catch(e){pw=null;}
+ if(!pw){togNotes();return;}
+ try{
+  if(!pw.document.getElementById('t')){pw.document.open();pw.document.write(presHTML());pw.document.close();}
+  pw.document.getElementById('p').onclick=()=>show(cur-1);
+  pw.document.getElementById('s').onclick=()=>show(cur+1);
+  pw.document.getElementById('r').onclick=()=>{t0=Date.now();};
+  pw.document.addEventListener('keydown',key);
+  syncPres();
+ }catch(e){pw=null;togNotes();}
+}
+function syncPres(){
+ if(!pw||pw.closed)return;
+ try{const d=pw.document;
+  d.getElementById('t').textContent=S[cur].dataset.title;
+  d.getElementById('n').textContent=`${cur+1} / ${S.length}`;
+  d.getElementById('b').innerHTML=notes(cur);
+  d.getElementById('nx').textContent=cur<S.length-1?'Següent: '+S[cur+1].dataset.title:'Última làmina';
+ }catch(e){}
+}
+setInterval(()=>{if(!pw||pw.closed)return;try{const s=Math.floor((Date.now()-t0)/1000);pw.document.getElementById('clk').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}catch(e){}},1000);
+
+function key(e){
+ const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;
+ const k=e.key;
+ if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();show(cur+1);}
+ else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();show(cur-1);}
+ else if(k==='Home')show(0);else if(k==='End')show(S.length-1);
+ else if(k==='p'||k==='P')openPres();
+ else if(k==='n'||k==='N')togNotes();
+ else if(k==='o'||k==='O')togOv(!document.getElementById('overview').classList.contains('open'));
+ else if(k==='f'||k==='F')fs();
+ else if(k==='Escape')togOv(false);
+}
+document.addEventListener('keydown',key);
+document.getElementById('bPrev').onclick=()=>show(cur-1);
+document.getElementById('bNext').onclick=()=>show(cur+1);
+document.getElementById('bOv').onclick=()=>togOv(true);
+document.getElementById('bNotes').onclick=togNotes;
+document.getElementById('bPres').onclick=openPres;
+document.getElementById('bFs').onclick=fs;
+
+/* Mercator */
+const lat=document.getElementById('lat'),tis=document.getElementById('tis');
+function drawT(){
+ const p=+lat.value,k=1/Math.cos(p*Math.PI/180),r0=16,r=Math.min(r0*k,90);
+ document.getElementById('latv').textContent=fmt(p,1)+'°';
+ document.getElementById('kv').textContent=fmt(k,2);
+ document.getElementById('av').textContent='× '+fmt(k*k,2);
+ tis.innerHTML=`<circle cx="95" cy="100" r="${r}" fill="var(--ask-soft)" stroke="var(--tissot)" stroke-width="3"/><circle cx="95" cy="100" r="${r0}" fill="none" stroke="var(--globe)" stroke-width="2.5" stroke-dasharray="4 4"/><text x="95" y="212" text-anchor="middle" style="font:600 14px 'Source Sans 3',sans-serif;fill:var(--muted)">blau: equador</text>`;
+}
+lat.addEventListener('input',drawT);
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>{lat.value=b.dataset.l;drawT();}));
+drawT();
+
+/* Fus */
+const L='CDEFGHJKLMNPQRSTUVWX',lon=document.getElementById('lon'),la2=document.getElementById('la2');
+function fus(){
+ const g=+lon.value,f=+la2.value,o=document.getElementById('fo'),o2=document.getElementById('fo2');
+ if(lon.value===''||la2.value===''||isNaN(g)||isNaN(f)||g<-180||g>180||f<-80||f>84){o.textContent='—';o2.textContent='Longitud entre −180 i 180, latitud entre −80 i 84.';return;}
+ let z=Math.floor((g+180)/6)+1;if(z>60)z=60;
+ const b=L[Math.min(19,Math.floor((f+80)/8))],mc=6*z-183;
+ o.textContent=z+b;
+ o2.textContent=`(${fmt(g,2)} + 180) / 6 = ${fmt((g+180)/6,2)} → ${z-1} + 1 = ${z} · meridià central ${Math.abs(mc)}° ${mc<0?'O':(mc>0?'E':'')} · hemisferi ${f<0?'sud':'nord'}`;
+}
+lon.addEventListener('input',fus);la2.addEventListener('input',fus);
+const C=[['Barcelona',2.17,41.39],['Lleida',0.62,41.62],['Bilbao',-2.93,43.26],['Sevilla',-5.98,37.39],['Valdivia',-73.25,-39.81],['Tòquio',139.69,35.69]];
+const cw=document.getElementById('cities');
+cw.innerHTML=C.map((c,i)=>`<button class="btn" type="button" data-i="${i}">${c[0]}</button>`).join('');
+cw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=C[+b.dataset.i];lon.value=c[1];la2.value=c[2];fus();});
+fus();
+
+/* Pitàgores */
+const ids=['x1','y1','x2','y2','esc'];
+function pit(){
+ const [x1,y1,x2,y2,E]=ids.map(i=>+document.getElementById(i).value);
+ const o=document.getElementById('po'),o2=document.getElementById('po2');
+ if(ids.some(i=>document.getElementById(i).value==='')||!(E>0)){o.textContent='—';o2.textContent='Omple totes les caselles.';return;}
+ const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),cm=d/E*100;
+ o.textContent=fmt(d,0)+' m';
+ o2.textContent=`ΔX = ${fmt(dx,0)} m · ΔY = ${fmt(dy,0)} m · al mapa 1:${fmt(E,0)} → ${fmt(cm,cm<10?2:1)} cm`;
+}
+ids.forEach(i=>document.getElementById(i).addEventListener('input',pit));
+pit();
+
+const h=parseInt((location.hash||'').replace('#s',''),10);
+show(isNaN(h)?0:h-1);
+let tx=null;stage.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+stage.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)show(cur+(dx<0?1:-1));tx=null;});
+}
+</script>
+</body>
+</html>
