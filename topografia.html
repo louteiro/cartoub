@@ -709,7 +709,7 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
     <div class="a" style="font-size:15px;line-height:1.45"><span class="mono">s = d / cos α = 250 / cos 8° = 252,46 m</span><br><span class="mono">h = s · sin α = 252,46 · 0,1392 = 35,14 ✓</span><br><span class="warn">No</span> s / sin α: donaria 1.814 m!</div></div>
   </div>
   <div style="display:flex;flex-direction:column;gap:12px">
-   <div class="card" style="padding:8px"><svg viewBox="0 0 560 330" style="width:100%;height:330px">
+   <div class="card" style="padding:6px 8px"><svg viewBox="20 78 540 246" style="width:100%;height:200px">
     <path d="M30 290 L120 280 L200 270 L320 230 L420 170 L530 150 L530 320 L30 320Z" fill="var(--earth)" opacity=".15"/>
     <line x1="80" y1="250" x2="490" y2="250" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 5"/>
     <line x1="80" y1="250" x2="490" y2="120" stroke="var(--sea)" stroke-width="3"/>
@@ -723,12 +723,33 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
     <text x="70" y="236" text-anchor="end" font-size="18" font-weight="700" fill="var(--ink)">A</text><text x="478" y="108" text-anchor="end" font-size="18" font-weight="700" fill="var(--ink)">B</text>
     <text x="40" y="306" font-size="15" class="mono" fill="var(--mute)">H_A = 120,00 m</text><text x="420" y="96" font-size="15" fill="var(--mute)">H_B = ?</text>
    </svg></div>
-   <div class="ro" style="font-size:19px">A la pràctica: H<sub>B</sub> = H<sub>A</sub> + i + h − m<small>i = alçada de l’instrument · m = alçada del prisma</small></div>
+   <div class="card" style="display:flex;gap:16px;align-items:center;padding:12px 16px;border-color:var(--sea)">
+    <svg viewBox="0 0 220 140" style="width:200px;height:128px;flex:none" aria-label="Triangle rectangle genèric">
+     <polygon points="20,118 190,118 190,22" fill="var(--sea2)"/>
+     <line x1="20" y1="118" x2="190" y2="118" stroke="var(--mute)" stroke-width="4"/>
+     <line x1="190" y1="118" x2="190" y2="22" stroke="var(--coral)" stroke-width="4"/>
+     <line x1="20" y1="118" x2="190" y2="22" stroke="var(--sea)" stroke-width="4"/>
+     <path d="M178 118 L178 106 L190 106" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+     <path d="M62 118 A42 42 0 0 0 57 98" fill="none" stroke="var(--ink)" stroke-width="2"/>
+     <text x="66" y="112" font-size="17" font-style="italic" fill="var(--ink)">α</text>
+     <text x="105" y="136" text-anchor="middle" font-size="13" font-weight="600" fill="var(--mute)">catet contigu</text>
+     <text x="183" y="74" text-anchor="end" font-size="13" font-weight="600" fill="var(--coral)">catet</text><text x="183" y="89" text-anchor="end" font-size="13" font-weight="600" fill="var(--coral)">oposat</text>
+     <text x="84" y="64" text-anchor="middle" font-size="13" font-weight="600" fill="var(--sea)" transform="rotate(-29 84 64)">hipotenusa</text>
+    </svg>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:17px">
+     <span class="lbl">Trigonometria del triangle rectangle (respecte a l’angle α)</span>
+     <span><b>sin α</b> = <span style="color:var(--coral)">oposat</span> / <span style="color:var(--sea)">hipotenusa</span> <span class="mono" style="color:var(--mute);font-size:14px">= h / s</span></span>
+     <span><b>cos α</b> = <span style="color:var(--mute)">contigu</span> / <span style="color:var(--sea)">hipotenusa</span> <span class="mono" style="color:var(--mute);font-size:14px">= d / s</span></span>
+     <span><b>tan α</b> = <span style="color:var(--coral)">oposat</span> / <span style="color:var(--mute)">contigu</span> <span class="mono" style="color:var(--mute);font-size:14px">= h / d</span></span>
+    </div>
+   </div>
+   <div class="ro" style="font-size:17px;padding:8px 14px">A la pràctica: H<sub>B</sub> = H<sub>A</sub> + i + h − m<small style="font-size:13px">i = alçada de l’instrument · m = alçada del prisma</small></div>
   </div>
  </div>
  <aside class="notes">
   <div class="x"><h4>Xuleta · 6 min</h4><ul>
    <li>3 min de càlcul individual. Calculadora en graus!</li>
+   <li><b>Recordatori de trigonometria</b> (requadre de la dreta): nombrar els costats <b>respecte a l’angle α</b>: hipotenusa = s, oposat = h, contigu = d. Regla: «què sé i què busco?» → la raó que lliga aquests dos costats. d i h → tangent · d i s → cosinus · s i h → sinus.</li>
    <li>h = 250 · tan 8° = 35,14 m → <b>H<sub>B</sub> = 155,14 m</b>.</li>
    <li>D’on surt s = 252,46 m? És la <b>hipotenusa del mateix triangle</b>: s = d / cos α = 250 / cos 8° = 252,46 m (o Pitàgores: √(250² + 35,14²)). Amb s · sin α tornem a obtenir 35,14 m: els dos camins coincideixen.</li>
    <li>Inclinada: h = s · sin α. Error típic: s / sin α (dona 1.814 m, absurd). Comprovar sempre si el resultat té sentit.</li>
