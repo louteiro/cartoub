@@ -1084,7 +1084,7 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
    <li>Resposta: la decideix la <b>pregunta</b>, és a dir, el geògraf.</li></ul></div>
   <div class="g"><h4>Guió</h4>
    <p>Aquí teniu la resposta. Atenció que l’escala és logarítmica: cada divisió és deu vegades més gran que l’anterior. Del mil·límetre del nivell als metres del mòbil hi ha quatre ordres de magnitud.</p>
-   <p>El més precís és l’anivellament, per sota del mil·límetre: s’usa per controlar preses o la subsidència. Després l’estació total, d’un a tres mil·límetres: obra civil i deformacions. El GNSS RTK i el dron amb punts de control estan en el rang de pocs centímetres, i per això es poden intercanviar segons el cas. El LiDAR aeri, uns 10 centímetres en vertical: models del terreny de tot el país. I el GPS del mòbil, uns metres: navegació.</p>
+   <p>El més precís és l’anivellament amb nivell, l’aparell que vam veure al bloc 3 (avui, nivell digital amb mira de codi de barres), per sota del mil·límetre: s’usa per controlar preses o la subsidència. Després l’estació total, d’un a tres mil·límetres: obra civil i deformacions. El GNSS RTK i el dron amb punts de control estan en el rang de pocs centímetres, i per això es poden intercanviar segons el cas. El LiDAR aeri, uns 10 centímetres en vertical: models del terreny de tot el país. I el GPS del mòbil, uns metres: navegació.</p>
    <p>I la pregunta més important de la sessió: qui decideix quina precisió cal? No l’aparell, sinó la pregunta. I qui formula la pregunta sou vosaltres, els geògrafs. Mesurar amb més precisió de la necessària és car i lent. Mesurar amb menys invalida el resultat. Escollir bé és la vostra feina.</p>
   </div>
  </aside>
@@ -1499,7 +1499,7 @@ function drawIns(){const W=560;let ts='';const x0=60,x1=530,y0=270,y1=390;
   <text x="${W-10}" y="414" text-anchor="end" font-size="12" fill="var(--mute)">esquema il·lustratiu (6 anys)</text>`}
 
 /* escala de precisió */
-const LAD=[['Nivell de precisió',0.1,1,'< 1 mm','Subsidència, preses, xarxa REDNAP'],['Estació total',1,3,'1–3 mm','Obra civil, deformacions'],['GNSS RTK (CatNet)',20,40,'2–4 cm','Cadastre, replanteig, línia de costa'],['Dron + punts de control',20,50,'2–5 cm','Volums, esllavissades, platges'],['LiDAR aeri (PNOA 3a)',100,150,'≈ 10 cm (Z)','MDT, inundabilitat, boscos'],['GPS del mòbil',3000,5000,'3–5 m','Navegació, rutes',1]];
+const LAD=[['Nivell digital (anivellament)',0.1,1,'< 1 mm','Subsidència, preses, xarxa REDNAP'],['Estació total',1,3,'1–3 mm','Obra civil, deformacions'],['GNSS RTK (CatNet)',20,40,'2–4 cm','Cadastre, replanteig, línia de costa'],['Dron + punts de control',20,50,'2–5 cm','Volums, esllavissades, platges'],['LiDAR aeri (PNOA 3a)',100,150,'≈ 10 cm (Z)','MDT, inundabilitat, boscos'],['GPS del mòbil',3000,5000,'3–5 m','Navegació, rutes',1]];
 const lp=v=>(Math.log10(v)+1)/5*100;
 $('#lad').innerHTML=LAD.map(([n,a,b,v,u,c],i)=>`<div class="lr${c?' c':''}" data-i="${i}"><b>${n}</b><div class="tr"><div class="bx" style="left:${lp(a)}%;width:${Math.max(1.6,lp(b)-lp(a))}%"></div></div><div><span class="v">${v}</span> <span class="u">· ${u}</span></div></div>`).join('');
 $('#lad').addEventListener('click',e=>{const r=e.target.closest('.lr');if(!r)return;$$('#lad .lr').forEach(x=>x.style.opacity=x===r?'1':'.4');setTimeout(()=>$$('#lad .lr').forEach(x=>x.style.opacity=''),2500)});
