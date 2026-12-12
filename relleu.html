@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.2 La representació del relleu</title>
+<meta name="claude:search" content="Presentació de classe universitària en català sobre la representació del relleu i la lectura de corbes de nivell. Diapositives fosques amb mapes interactius d'un territori fictici: ombrejat, tintes hipsomètriques, hatxures, equidistància, perfil topogràfic i càlcul de pendents, amb vista de presentador i notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: classe universitària clara i pausada que fa pensar; mateixa família visual que 3.1 Topografia.
+   IDEA: un sol territori fictici (generat en directe) es representa de 10 maneres diferents i després es llegeix i es mesura.
+   COLOUR: pissarra marina + cian/corall de la sèrie; mapes en paper càlid. Tema clar (T) per a projector.
+   TYPE: Space Grotesk títols, Inter text, JetBrains Mono xifres. LAYOUT: escenari 16:9 fix 1280×720 escalat. */
+:root{--bg:#0c1a1d;--bg2:#112529;--panel:rgba(255,255,255,.045);--line:rgba(150,215,222,.18);--ink:#e9f3f3;--mute:#93abae;--sea:#4cc3d9;--sea2:rgba(76,195,217,.15);--coral:#ff6f59;--coral2:rgba(255,111,89,.16);--grid:rgba(76,195,217,.07);--earth:#c9a46a;color-scheme:dark}
+html.light{--bg:#f5f9f9;--bg2:#e8f1f2;--panel:#ffffff;--line:rgba(12,40,46,.14);--ink:#0c1a1d;--mute:#4b6266;--sea:#0a7d93;--sea2:rgba(10,125,147,.1);--coral:#dc4529;--coral2:rgba(220,69,41,.1);--grid:rgba(10,125,147,.07);--earth:#9a6f2e;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#deck{position:fixed;inset:0;background:var(--bg)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/80px 80px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/80px 80px,radial-gradient(900px 500px at 85% 0%,var(--sea2),transparent 70%),var(--bg);overflow:hidden}
+.sf{position:absolute;bottom:18px;left:72px;right:72px;display:flex;justify-content:space-between;font:500 13px Inter,system-ui,sans-serif;color:var(--mute);pointer-events:none}
+.slide{position:absolute;inset:0;padding:62px 72px 62px;display:flex;flex-direction:column;gap:20px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .4s,transform .4s,visibility 0s .4s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .4s}
+.slide .notes{display:none}
+.kick{font:600 15px Inter,system-ui,sans-serif;color:var(--sea);display:flex;gap:10px;align-items:center}
+.kick b{font:600 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--bg);background:var(--sea);padding:2px 8px;border-radius:5px}
+.kick b.p{background:var(--coral);color:#fff}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:66px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:42px;font-weight:600;letter-spacing:-.015em}
+h3{font-size:23px;font-weight:600}
+p{margin:0}
+.lead{font-size:22px;color:var(--mute);max-width:900px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;flex:1;min-height:0;align-items:start}
+.c64{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.c46{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+.card h3{margin-bottom:8px}
+ul.l{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:20px}
+ul.l li{padding-left:26px;position:relative}
+ul.l li::before{content:"";position:absolute;left:4px;top:.55em;width:9px;height:9px;border-radius:50%;border:2px solid var(--sea)}
+.q{display:flex;gap:14px;align-items:flex-start;background:var(--coral2);border-radius:12px;padding:14px 18px;font-size:19px}
+.q i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--coral);color:#fff;font:700 18px 'Space Grotesk',system-ui,sans-serif;display:grid;place-items:center;font-style:normal}
+.warn{color:var(--coral);font-weight:600}.hl{color:var(--sea);font-weight:600}
+table.t{width:100%;border-collapse:collapse;font-size:18px}
+.t th{font:600 14px Inter,system-ui,sans-serif;color:var(--mute);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+.t td{padding:9px 12px;border-bottom:1px solid var(--line)}
+.t td.n{font-family:'JetBrains Mono',ui-monospace,monospace;text-align:right;white-space:nowrap}
+.chip{display:inline-block;font:600 13px Inter,system-ui,sans-serif;padding:2px 9px;border-radius:99px;background:var(--sea2);color:var(--sea);white-space:nowrap}
+.chip.c{background:var(--coral2);color:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--sea)}button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+button.on{background:var(--sea);color:var(--bg);border-color:var(--sea)}
+input[type=range]{width:100%;accent-color:var(--coral);height:30px}
+input[type=number]{font:600 22px 'JetBrains Mono',ui-monospace,monospace;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+label{font:500 14px Inter,system-ui,sans-serif;color:var(--mute);display:block;margin-bottom:4px}
+.ro{font:600 24px 'JetBrains Mono',ui-monospace,monospace;padding:12px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.ro small{display:block;font:500 15px Inter,system-ui,sans-serif;color:var(--mute);margin-top:4px}
+.ro.big{font-size:34px}
+.steps{font:500 18px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);line-height:1.8}.steps b{color:var(--ink)}
+svg text{font-family:Inter,sans-serif}
+.rev{cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .2s}
+.rev:hover{border-color:var(--sea)}
+.rev .a{display:none;color:var(--sea);font-size:17px;border-top:1px dashed var(--line);padding-top:8px}
+.rev.shown .a{display:block}.rev .h{font:500 13px Inter,system-ui,sans-serif;color:var(--mute)}.rev.shown .h{display:none}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.job{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;font-size:19px}
+.job .n{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--sea);display:grid;place-items:center;font:700 17px 'Space Grotesk',system-ui,sans-serif;color:var(--sea)}
+.opt{display:flex;gap:14px;align-items:center;font-size:24px;padding:16px 20px;text-align:left;width:100%;min-height:64px}
+.opt b{font:700 22px 'Space Grotesk',system-ui,sans-serif;width:38px;height:38px;border-radius:50%;background:var(--sea2);color:var(--sea);display:grid;place-items:center;flex:none}
+.opt.ok{background:var(--sea);color:var(--bg);border-color:var(--sea)}.opt.ok b{background:var(--bg);color:var(--sea)}
+.opt.no{opacity:.45}
+.dv{flex-direction:row!important;align-items:center;gap:56px!important}
+.dvn{font:700 300px/0.8 'Space Grotesk',system-ui,sans-serif;color:transparent;-webkit-text-stroke:3px var(--sea);flex:none;width:260px;text-align:center}
+.dvt{display:flex;flex-direction:column;gap:22px}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative;margin:14px 0 6px}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:22px;height:3px;background:linear-gradient(90deg,var(--sea),var(--coral))}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;cursor:pointer;padding:0 6px 12px;border-radius:12px}
+.stop:hover{background:var(--panel)}
+.stop .dot{width:46px;height:46px;border-radius:50%;background:var(--bg);border:3px solid var(--sea);display:grid;place-items:center;font:700 20px 'Space Grotesk',system-ui,sans-serif;color:var(--sea);margin-bottom:6px}
+.stop h3{font-size:21px}.stop p{font-size:15px;color:var(--mute)}.stop .mn{font:600 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--coral)}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;position:relative;padding-top:30px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:12px;height:3px;background:linear-gradient(90deg,var(--line),var(--sea),var(--coral))}
+.ev{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px}
+.ev::before{content:"";position:absolute;top:-24px;left:16px;width:14px;height:14px;border-radius:50%;background:var(--sea)}
+.ev.old::before{background:var(--mute)}.ev.key::before{background:var(--coral)}
+.ev .yr{font:700 17px 'JetBrains Mono',ui-monospace,monospace;color:var(--sea)}.ev.key .yr{color:var(--coral)}.ev.old .yr{color:var(--mute)}
+.ev h3{font-size:19px}.ev p{font-size:14.5px;color:var(--mute);line-height:1.4}
+.ev .pr{font:600 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--ink)}
+.trk{position:absolute;top:20px;right:72px;display:flex;gap:6px;z-index:3}
+.trk button{min-height:26px;padding:3px 10px;font:600 12px Inter,system-ui,sans-serif;border-radius:99px;color:var(--mute);background:transparent}
+.trk button.on{background:var(--sea);color:var(--bg);border-color:var(--sea)}.trk button.dn{color:var(--sea);border-color:var(--sea2)}
+/* escala de precisió */
+.lad{display:flex;flex-direction:column;gap:10px}
+.lr{display:grid;grid-template-columns:250px minmax(0,1fr) 230px;gap:14px;align-items:center;font-size:17px;cursor:pointer;padding:4px 6px;border-radius:10px}
+.lr:hover{background:var(--panel)}
+.lr .tr{position:relative;height:30px;border-radius:6px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/20% 100%}
+.lr .bx{position:absolute;top:4px;bottom:4px;border-radius:6px;background:var(--sea)}
+.lr.c .bx{background:var(--coral)}
+.lr .u{color:var(--mute);font-size:15px}.lr .v{font:600 15px 'JetBrains Mono',ui-monospace,monospace;color:var(--ink)}
+.axis{display:grid;grid-template-columns:250px minmax(0,1fr) 230px;gap:14px;font:500 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute)}
+.axis div{display:flex;justify-content:space-between}
+/* graella DoD */
+.dod{display:grid;grid-template-columns:repeat(6,72px);gap:4px}
+.dod button{height:62px;min-height:0;padding:0;border-radius:6px;font:600 15px 'JetBrains Mono',ui-monospace,monospace;color:transparent;border:1px solid var(--line)}
+.dod.show button{color:var(--ink)}
+.legal{font-size:12.5px;color:var(--mute);line-height:1.45}
+.pulse{animation:pu 2.2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pu{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+.sweep{animation:sw 5s ease-in-out infinite alternate;transform-origin:640px 40px}
+@keyframes sw{0%{transform:rotate(-24deg)}100%{transform:rotate(24deg)}}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}.pulse,.sweep{animation:none}}
+/* HUD */
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--coral);transition:width .3s;z-index:5}
+#hud{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;align-items:center;z-index:6;opacity:0;transition:opacity .3s}
+#hud.show,#hud:hover{opacity:1}
+#hud span{font:600 14px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);padding:0 6px}
+#toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--sea);color:var(--bg);font:600 15px Inter,system-ui,sans-serif;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#help{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:8}
+#help.on{display:grid}
+#help .card{background:var(--bg2);max-width:580px;width:92vw}
+#help table{width:100%;font-size:16px;border-collapse:collapse}#help td{padding:6px 4px;border-bottom:1px solid var(--line)}
+#help td:first-child{font-family:'JetBrains Mono',ui-monospace,monospace;color:var(--sea);white-space:nowrap;width:150px}
+/* Presentador */
+#pv{display:none;position:fixed;inset:0;background:var(--bg);color:var(--ink);grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto minmax(0,1fr);gap:14px;padding:14px}
+body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display:none}
+#pvTop{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#pvTop .ct{font:700 26px 'JetBrains Mono',ui-monospace,monospace;color:var(--sea)}
+#pvTop .ti{font:600 20px 'Space Grotesk',system-ui,sans-serif;flex:1;min-width:200px}
+#pvTop .tm{font:700 30px 'JetBrains Mono',ui-monospace,monospace}#pvTop .ck{font:500 18px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute)}
+#pvTop .bk{font:600 14px Inter,system-ui,sans-serif;color:var(--coral)}
+#pvL{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.mini{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/40px 40px,var(--bg);flex:none}
+.mini .ms{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;pointer-events:none}
+.mini.nx{width:62%;opacity:.85}
+.lbl{font:600 13px Inter,system-ui,sans-serif;color:var(--mute)}
+#pvN{overflow:auto;padding-right:6px;font-size:var(--nf,21px);line-height:1.55}
+#pvN .x{background:var(--sea2);border-radius:12px;padding:12px 18px;margin-bottom:14px}
+#pvN .x ul{margin:6px 0 0;padding-left:1.1em}#pvN .x li{margin:3px 0}
+#pvN h4{margin:0;font:700 14px Inter,system-ui,sans-serif;color:var(--sea)}
+#pvN .g h4{margin-bottom:6px}#pvN .g p{margin:0 0 .8em}
+#pvN .g p.dir,#pvN .dir{color:var(--coral);font-style:italic}
+@media (max-width:900px){#pv{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);overflow:auto}#pvL{flex-direction:row}#pvL .mini{width:50%}#pvL .lbl{display:none}}
+
+/* ---- 3.2 Relleu: afegits ---- */
+.map{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#f3efe4;aspect-ratio:8000/5500;flex:none}
+.map canvas,.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map .tag{position:absolute;left:10px;top:8px;font:600 13px Inter,system-ui,sans-serif;background:rgba(12,26,29,.72);color:#e9f3f3;padding:3px 9px;border-radius:6px}
+.map .tag.r{left:auto;right:10px}
+.cap{font-size:14px;color:var(--mute);margin-top:6px}
+.ctrl{display:flex;flex-direction:column;gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:36px;padding:6px 12px;font-size:14px}
+.pict svg{width:100%;height:92px;display:block}
+.pict{display:flex;flex-direction:column;gap:6px;padding:14px 16px}
+.pict h3{font-size:19px}.pict p{font-size:15px;color:var(--mute);line-height:1.4}
+.pict .yr{font:600 12px 'JetBrains Mono',ui-monospace,monospace;color:var(--coral)}
+.var{display:flex;flex-direction:column;gap:6px}
+.var .map{border-radius:10px}
+.var b{font:600 16px 'Space Grotesk',system-ui,sans-serif}.var span{font-size:13.5px;color:var(--mute)}
+.form{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.form svg{width:100%;aspect-ratio:1/1;max-height:190px;display:block;background:#f3efe4;border-radius:8px}
+.form h3{font-size:19px}.form p{font-size:15px;color:var(--mute);line-height:1.38}
+.form .rule{font:600 14px Inter,system-ui,sans-serif;color:var(--coral)}
+.leg{display:grid;gap:8px;font-size:16px}
+.leg div{display:flex;gap:10px;align-items:center}
+.leg i{flex:none;width:44px;height:0;border-top:2px solid #6b4a2b}
+.sw{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.sw span{flex:1}
+.swl{display:flex;justify-content:space-between;font:500 12px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute)}
+.opt-tag{font:600 12px Inter,system-ui,sans-serif;color:var(--coral);border:1px solid var(--coral);border-radius:99px;padding:1px 8px;margin-left:6px}
+.mde{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font:600 13px 'JetBrains Mono',ui-monospace,monospace}
+.mde span{display:grid;place-items:center;height:28px;border-radius:4px;color:#1c1c1c}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;flex:1}
+.big3 .card{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.big3 .num{font:700 84px/0.9 'Space Grotesk',system-ui,sans-serif;color:var(--sea)}
+input[type=checkbox]{accent-color:var(--coral);width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.chk{font:500 16px Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;cursor:pointer;margin:0}
+</style>
+</head>
+<body>
+<div id="deck"><div id="stage">
+
+<!-- ================= BLOC 0 · INICI ================= -->
+<section class="slide" data-block="0">
+ <div class="cols c46" style="align-items:center;height:100%">
+  <div style="display:flex;flex-direction:column;gap:22px">
+   <div class="kick"><b>Tema 3.2</b> Cartografia i Geoinformació</div>
+   <h1>La representació del relleu</h1>
+   <p class="lead">Com dibuixem en un full pla un territori que té tres dimensions? Dels primers dibuixos de muntanyes al model digital d’elevacions, i com es llegeix un mapa de corbes de nivell.</p>
+   <div class="row"><span class="chip">ombrejat</span><span class="chip">tintes hipsomètriques</span><span class="chip">MDE</span><span class="chip c">corbes de nivell</span><span class="chip c">pendent</span></div>
+  </div>
+  <div>
+   <div class="map" id="heroMap"><canvas id="heroCv" width="840" height="578"></canvas><svg id="heroOv" viewBox="0 0 8000 5500" preserveAspectRatio="none"></svg><span class="tag">El nostre territori de proves (fictici)</span></div>
+   <p class="cap">Ombrejat + tintes hipsomètriques + corbes de nivell, calculats tots d’un mateix MDE.</p>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 1 min</h4><ul>
+   <li>Situar: venim de topografia (3.1): mesurar punts i altituds. Ara: com <b>dibuixem</b> el relleu i com el <b>llegim</b>.</li>
+   <li>El mapa de la dreta és un territori inventat: ens acompanyarà tota la classe (fil conductor).</li>
+   <li>Avui no cal memoritzar noms de mètodes antics: el que compta és saber llegir corbes i calcular un pendent.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Bon dia. A la sessió anterior vam veure com es mesura el territori: angles, distàncies i altituds. Avui fem el pas següent: un cop tenim les altituds, com les dibuixem en un full pla perquè qualsevol persona entengui on hi ha una muntanya, una vall o un pendent fort?</p>
+   <p>El mapa que veieu a la dreta és un territori inventat que he generat per a aquesta classe. Té dos cims, un coll, una riera, una carena, un cingle i fins i tot una dolina. El veurem dibuixat de moltes maneres diferents, i al final de la classe el llegirem i en calcularem pendents. Així tindrem sempre el mateix fil: el mateix relleu, diferents maneres de representar-lo.</p>
+   <p>Una tranquil·litat: avui veurem molts mètodes històrics, però no us demanaré que els memoritzeu un per un. El que sí que heu de saber fer al final és llegir un mapa de corbes de nivell i calcular un pendent.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="0">
+ <div class="kick"><b class="p">Participa</b> Per parelles · 5 minuts</div>
+ <h2>Si haguéssiu de dibuixar aquest relleu en un full pla, com ho faríeu?</h2>
+ <div class="cols c64" style="align-items:center">
+  <svg id="p3d" viewBox="0 0 640 380" style="width:100%;height:380px"></svg>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card job"><span class="n">1</span><span>Com el dibuixaríeu en un full pla? Feu un esbós ràpid.</span></div>
+   <div class="card job"><span class="n">2</span><span>Què perdem quan passem de 3D a 2D?</span></div>
+   <div class="card job"><span class="n">3</span><span>On heu vist representat el relleu aquesta setmana? (mòbil, Google Maps, una app de muntanya, el temps a la TV…)</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 5 min</h4><ul>
+   <li>1 min sols + 2 min amb el company + 2 min posada en comú.</li>
+   <li>Respostes esperables: dibuixar muntanyetes, ombres, línies, colors. Apuntar-les a la pissarra: <b>seran els mètodes que veurem</b>.</li>
+   <li>Pregunta 2: perdem l’alçada i la sensació de volum; cal un codi per recuperar-les.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Comencem amb una activitat curta. Mireu aquest relleu: és el nostre territori vist en perspectiva, com si el miréssim des del sud. Penseu-hi un minut sols i després comenteu-ho amb qui teniu al costat.</p>
+   <p>Primera pregunta: si l’haguéssiu de dibuixar en un full, com ho faríeu? No hi ha una resposta correcta. Segona: què perdem quan passem de tres dimensions a dues? I tercera: on heu vist relleu representat aquesta setmana? Penseu en el mòbil, en una app de muntanya, en el mapa del temps.</p>
+   <p class="dir">Posada en comú: anotar a la pissarra les idees (muntanyetes, ombres, colors, línies). Si surt Wikiloc o Strava, preguntar com saben el desnivell.</p>
+   <p>Fixeu-vos que les vostres idees, dibuixar muntanyetes, fer ombres, pintar colors o dibuixar línies, són exactament els mètodes que la cartografia ha fet servir durant segles. Avui els posarem nom i veurem què guanya i què perd cadascun. I la resposta a la segona pregunta és clau: en passar a 2D perdem l’alçada, i per recuperar-la necessitem un codi que el lector entengui.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="0">
+ <div class="kick"><b>Mapa de la sessió</b> Cinc blocs, un mateix territori</div>
+ <h2>Del dibuix al càlcul: com representem i llegim el relleu</h2>
+ <div class="route">
+  <div class="stop" data-go-block="1"><span class="dot">1</span><h3>Relleu i MDE</h3><p>Què volem representar i d’on surten les dades</p><span class="mn">14 min</span></div>
+  <div class="stop" data-go-block="2"><span class="dot">2</span><h3>Mètodes</h3><p>Dels dibuixos a l’ombrejat i els colors</p><span class="mn">26 min</span></div>
+  <div class="stop" data-go-block="3"><span class="dot">3</span><h3>Corbes de nivell</h3><p>Cims, colls, valls i carenes</p><span class="mn">22 min</span></div>
+  <div class="stop" data-go-block="4"><span class="dot">4</span><h3>Pendent</h3><p>Del mapa a un número</p><span class="mn">18 min</span></div>
+  <div class="stop" data-go-block="5"><span class="dot">5</span><h3>Tancament</h3><p>Recursos i 3·2·1</p><span class="mn">5 min</span></div>
+ </div>
+ <div class="g4" style="flex:none">
+  <div class="card job"><span class="n">1</span><span>Conèixer els mètodes de representació, dels pictòrics als digitals</span></div>
+  <div class="card job"><span class="n">2</span><span>Entendre què és un MDE i d’on surten les dades</span></div>
+  <div class="card job"><span class="n">3</span><span>Llegir corbes: cims, colls, valls, carenes i depressions</span></div>
+  <div class="card job"><span class="n">4</span><span>Calcular pendents a partir d’un mapa i d’un MDE</span></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 1 min</h4><ul>
+   <li>Ensenyar el recorregut i els 4 objectius. Total ≈ 90 min.</li>
+   <li>Si va lent: <b>opcionals</b> la diapositiva de tècniques actuals (bloc 2) i la de fonts de dades (bloc 1). <b>No retallar</b> els blocs 3 i 4: són el que entra a l’examen.</li>
+   <li>Els blocs 3 i 4 són el nucli: llegir corbes i calcular pendents.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Aquest és el mapa de la sessió. Són cinc blocs i els veureu sempre a dalt a la dreta.</p>
+   <p>Primer, què és el relleu i què en volem representar, i d’on surten avui les dades d’altitud: el model digital d’elevacions. Segon, el bloc més visual: com s’ha dibuixat el relleu al llarg de la història, fins a l’ombrejat i els colors que veieu als mapes actuals. Tercer, el nucli de la classe: aprendre a llegir corbes de nivell. I quart, passar de mirar les corbes a calcular un número: el pendent.</p>
+   <p>Aquests són els quatre objectius. Els dos últims, llegir corbes i calcular pendents, són els que heu de saber fer sí o sí. Els dos primers us donen el context.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 1 · RELLEU I MDE ================= -->
+<section class="slide dv" data-block="1">
+ <div class="dvn">1</div>
+ <div class="dvt">
+  <div class="kick"><b>Bloc 1</b> El relleu i el MDE</div>
+  <h1 style="font-size:58px">Què volem representar?</h1>
+  <div class="q" style="max-width:820px;font-size:21px"><i>?</i><span>Del relleu, què ens interessa saber, a més de l’altitud?</span></div>
+ </div>
+ <aside class="notes"><div class="x"><h4>Xuleta · 30 s</h4><ul><li>Anunciar el bloc i la pregunta guia. Deixar que diguin alguna cosa (pendent, orientació…).</li></ul></div>
+  <div class="g"><h4>Guió</h4><p>Primer bloc. Abans de dibuixar res, hem de tenir clar què volem representar. I la pregunta: del relleu, què ens interessa saber a més de l’altitud? Penseu en algú que vol plantar vinya, o en algú que fa una pista d’esquí.</p></div></aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Definició</b> Per què el relleu és especial en cartografia</div>
+ <h2>El relleu: un element més… que ho condiciona tot</h2>
+ <div class="cols c64">
+  <div style="display:flex;flex-direction:column;gap:16px">
+   <div class="card"><p style="font-size:20px">Conjunt de formacions superficials irregulars que modifiquen la suposada superfície regular de la Terra.</p></div>
+   <div class="g2">
+    <div class="card"><h3>Difícil de dibuixar</h3><p style="font-size:16px;color:var(--mute)">És tridimensional i el paper és pla.</p></div>
+    <div class="card"><h3>Persistent</h3><p style="font-size:16px;color:var(--mute)">A escala humana, gairebé no canvia.</p></div>
+    <div class="card"><h3>Condiciona la vida</h3><p style="font-size:16px;color:var(--mute)">Pobles, conreus, carreteres, riscos…</p></div>
+    <div class="card"><h3>És el suport</h3><p style="font-size:16px;color:var(--mute)">Referència i orientació per a la resta de dades.</p></div>
+   </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+   <div class="card"><h3>Topògraf/a</h3><p style="font-size:18px">Mesura sobretot <span class="hl">altituds</span>.</p></div>
+   <div class="card"><h3>Cartògraf/a</h3><p style="font-size:18px">Ha de representar <span class="hl">quatre variables</span>: altitud, pendent, orientació i forma.</p></div>
+   <div class="q"><i>?</i><span>Penseu en la Garriga: el poble és al fons de la vall del Congost. Per què no és a dalt del turó?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Llegir la definició i passar ràpid per les quatre raons.</li>
+   <li>Idea força: topògraf = altitud; cartògraf = altitud + pendent + orientació + forma.</li>
+   <li>Pregunta de la Garriga (sortida de camp): pla, aigua, pas natural (vall del Congost) → el relleu condiciona on vivim.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>El relleu és el conjunt de formes irregulars que trenquen la superfície suposadament regular de la Terra. En teoria, en un mapa seria un element més, com els rius o les carreteres. A la pràctica, és especial per quatre raons.</p>
+   <p>És difícil de dibuixar, perquè té tres dimensions i el paper en té dues. És persistent: a l’escala d’una vida humana, una muntanya no es mou. Condiciona la vida: on hi ha pobles, conreus o carreteres depèn molt del relleu. I és el suport: ens orientem per les muntanyes i les valls, i sobre el relleu hi posem la resta d’informació.</p>
+   <p>Recordeu la sortida a la Garriga. On és el poble? Al fons de la vall del Congost, no a dalt dels turons. Per què? Perquè hi ha terreny pla, hi ha aigua i la vall és un pas natural entre el Vallès i Osona: per això hi passen la carretera i el tren. El relleu explica el poblament.</p>
+   <p>I una diferència important: a qui fa topografia li interessa sobretot mesurar altituds. A qui fa cartografia li interessa representar quatre variables. Les veiem ara.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Quatre variables</b> Totes surten del mateix MDE</div>
+ <h2>Altitud, pendent, orientació i forma</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:16px">
+   <p style="font-size:19px">El relleu combina quatre variables <b>relativament independents</b>. En un SIG, totes quatre es calculen automàticament a partir d’un mateix <span class="hl">model digital d’elevacions</span>.</p>
+   <div class="q"><i>?</i><span>Quina variable mirarà primer un <b>viticultor</b>? I qui decideix on posar una <b>pista d’esquí</b>?</span></div>
+   <div class="rev card"><span class="h">Clica per veure una resposta</span><span>Viticultor…</span><div class="a">Orientació (vessants solells, al sud) i pendent (mecanització). Pista d’esquí: pendent i orientació nord (la neu dura més). L’altitud ve després.</div></div>
+  </div>
+  <div class="g2" style="width:100%;max-width:560px;justify-self:end;gap:10px">
+   <div class="var"><div class="map"><canvas id="cvAlt" width="420" height="289"></canvas></div><b>Altitud</b><span>On és alt i on és baix (m)</span></div>
+   <div class="var"><div class="map"><canvas id="cvSlp" width="420" height="289"></canvas></div><b>Pendent</b><span>Com d’inclinat és (graus o %)</span></div>
+   <div class="var"><div class="map"><canvas id="cvAsp" width="420" height="289"></canvas></div><b>Orientació</b><span>Cap a on mira la vessant (N, S…)</span></div>
+   <div class="var"><div class="map"><canvas id="cvTpi" width="420" height="289"></canvas></div><b>Forma</b><span>Carenes (taronja) i valls (blau)</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Els quatre mapes són <b>el mateix territori</b>, calculat del mateix MDE.</li>
+   <li>Assenyalar en cada mapa el cim gran (a l’esquerra): alt · pendent fort als costats · totes les orientacions · forma convexa.</li>
+   <li>Pregunta: viticultor → orientació i pendent; pista d’esquí → pendent i orientació nord.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Les quatre variables del relleu són l’altitud, el pendent, l’orientació i la forma. Són relativament independents: dues vessants poden tenir la mateixa altitud i pendent però mirar una al nord i l’altra al sud, i això canvia completament la vegetació o els conreus.</p>
+   <p>Mireu els quatre mapes: són exactament el mateix territori. A dalt a l’esquerra, l’altitud: colors més clars i marrons on és alt. A dalt a la dreta, el pendent: com més vermell, més inclinat. Fixeu-vos en la franja vermella de l’esquerra: és un cingle. A baix a l’esquerra, l’orientació: cada color és una direcció cap a on mira la vessant. I a baix a la dreta, la forma: en taronja les zones convexes, que són carenes i cims, i en blau les còncaves, que són valls.</p>
+   <p>Abans, calcular un mapa de pendents a mà era una feina de setmanes. Avui, en un SIG com QGIS, tots quatre surten en segons d’un sol fitxer: el model digital d’elevacions. Hi tornarem d’aquí a dues diapositives.</p>
+   <p class="dir">Fer la pregunta del viticultor i la pista d’esquí i després clicar la targeta per mostrar la resposta.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b class="p">Participa</b> Per parelles · 4 minuts · ho revisarem al final del bloc 2</div>
+ <h2>Precisió o realisme? No es poden tenir tots dos alhora</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <p style="font-size:18px">Les tècniques amb més <b>precisió mètrica</b> tenen poc realisme visual, i les més <b>realistes</b> són les menys precises. A petita escala, a més, cal generalitzar.</p>
+   <div class="card"><h3 style="margin-bottom:10px">Situeu al gràfic:</h3><div class="row"><span class="chip">Dibuixos pictòrics</span><span class="chip">Blocs diagrama</span><span class="chip">Normals (hatxures)</span><span class="chip">Ombrejat</span><span class="chip c">Corbes de nivell</span><span class="chip c">Tintes hipsomètriques</span><span class="chip c">MDE en 3D</span></div></div>
+   <div class="row"><button id="prShow">Mostra una proposta</button><span class="cap" style="margin:0">Encara no els coneixeu tots: feu una aposta.</span></div>
+  </div>
+  <svg id="prChart" viewBox="0 0 560 420" style="width:100%;height:420px"></svg>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li>És una <b>predicció</b>: encara no coneixen els mètodes. Que apostin pel nom.</li>
+   <li>Votació a mà alçada o a la pissarra. No corregir gaire: <b>ho revisarem al final del bloc 2</b>.</li>
+   <li>Idea: corbes = molt precises però poc realistes; blocs diagrama = molt realistes però gens mesurables.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Aquí hi ha una tensió que travessa tot el tema. Les tècniques que permeten mesurar amb precisió, com les corbes de nivell, no s’assemblen gaire al que veiem: són línies. I les tècniques més realistes, com un dibuix en perspectiva, no serveixen per mesurar res. A més, com més petita és l’escala, més hem de simplificar.</p>
+   <p>Per parelles, intenteu situar aquests set mètodes al gràfic: a la dreta els més precisos, a dalt els més realistes. Encara no els coneixeu tots, i això és el que vull: que feu una aposta guiant-vos pel nom.</p>
+   <p class="dir">Deixar 2–3 minuts. Demanar dues o tres propostes. Clicar «Mostra una proposta» només al final, o deixar-ho per a la diapositiva de revisió del bloc 2.</p>
+   <p>Guardeu la vostra resposta: al final del bloc 2 tornarem a aquest gràfic i veurem si l’heu encertat.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>El relleu digital</b> Model digital d’elevacions</div>
+ <h2>El MDE: una graella on cada cel·la guarda una altitud</h2>
+ <div class="cols c64">
+  <div class="ctrl">
+   <div class="map" style="width:90%"><canvas id="cvMde" width="840" height="578"></canvas><span class="tag" id="mdeTag">Cel·la de 20 m</span></div>
+   <div class="row"><span class="cap" style="margin:0">Resolució:</span><div class="seg" id="mdeRes"><button data-r="20" class="on">20 m</button><button data-r="100">100 m</button><button data-r="400">400 m</button></div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card"><h3>Zoom al cim: les altituds (m)</h3><div class="mde" id="mdeGrid" style="margin-top:8px"></div></div>
+   <ul class="l" style="font-size:17px;gap:6px">
+    <li><b>MDT</b> (terreny): només el sòl. <b>MDS</b> (superfícies): inclou arbres i edificis.</li>
+    <li><b>Resolució</b> = mida de la cel·la. Més petita → més detall i més dades.</li>
+    <li><b>Captura</b>: LiDAR aeri, fotogrametria (tema 3.3) i radar des de satèl·lit.</li>
+   </ul>
+   <div class="q"><i>?</i><span>Amb cel·les de 30 m, veuríeu una dolina de 20 m d’amplada?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Un MDE és un ràster: una graella de números. Ensenyar la taula de valors del cim.</li>
+   <li>Clicar 20 → 100 → 400 m: el relleu «es pixela» i desapareix la dolina (a baix, al centre-dreta).</li>
+   <li>Pregunta: no; un objecte més petit que la cel·la no es veu. <b>Resolució ↔ escala</b>.</li>
+   <li>MDT vs MDS: el MDS té «bonys» als boscos i edificis.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Avui gairebé tot el relleu que veiem als mapes surt d’un mateix tipus de dades: el model digital d’elevacions, o MDE. És molt senzill: una graella de cel·les, com un full de càlcul, on cada cel·la guarda un número, l’altitud. A la dreta en teniu un tros: el zoom al cim del nostre territori, amb les altituds en metres. Fixeu-vos que el valor més alt és al centre.</p>
+   <p>Dos noms que heu de distingir: el MDT, model digital del terreny, només té el sòl. El MDS, model digital de superfícies, inclou també els arbres i els edificis. Si voleu saber l’alçada d’un bosc, resteu els dos.</p>
+   <p>La resolució és la mida de cada cel·la. Mireu què passa si la faig més gran.</p>
+   <p class="dir">Clicar 100 m i 400 m. Assenyalar com desapareixen la dolina i el cingle.</p>
+   <p>Amb cel·les de 400 metres, la dolina i el cingle han desaparegut. Això respon la pregunta: amb cel·les de 30 metres no veuríeu una dolina de 20. La resolució ha d’anar d’acord amb l’escala i amb el que volem estudiar.</p>
+   <p>I d’on surten aquestes altituds? Del LiDAR, un làser des d’un avió que vam veure a topografia; de la fotogrametria, que veurem al tema 3.3; i del radar des de satèl·lit.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b>Dades obertes</b> D’on surten les dades d’elevació <span class="opt-tag">opcional</span></div>
+ <h2>Avui els MDE es descarreguen gratuïtament</h2>
+ <table class="t">
+  <tr><th>Font</th><th>Producte</th><th>Abast</th><th style="text-align:right">Resolució</th></tr>
+  <tr><td><b>ICGC</b></td><td>Model d’elevacions del terreny (LiDAR)</td><td>Catalunya</td><td class="n">2 m i 5 m</td></tr>
+  <tr><td><b>CNIG / IGN</b></td><td>MDT02, MDT05, MDT25 (PNOA-LiDAR)</td><td>Espanya</td><td class="n">2 – 25 m</td></tr>
+  <tr><td><b>Copernicus</b></td><td>Copernicus DEM GLO-30</td><td>Món</td><td class="n">30 m</td></tr>
+  <tr><td><b>NASA</b></td><td>SRTM (missió de l’any 2000)</td><td>Món (60° N – 56° S)</td><td class="n">30 m</td></tr>
+ </table>
+ <div class="cols" style="flex:none;align-items:stretch">
+  <div class="card"><h3>Escala i resolució</h3><p style="font-size:18px">Un MDE de 30 m serveix per a un mapa regional. Per a un mapa 1:5 000 o per estudiar formes petites (dolines, terrasses) cal un MDT LiDAR d’1–2 m.</p></div>
+  <div class="q" style="align-self:center"><i>?</i><span>Voleu estudiar les terrasses de conreu de la vall del Congost. Quin MDE descarregaríeu?</span></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min · <span class="warn">opcional</span></h4><ul>
+   <li>Si va lent: dir només «ICGC per a Catalunya, 2 i 5 m, gratuït» i passar.</li>
+   <li>Pregunta: terrasses de pocs metres → ICGC 2 m (LiDAR). El de 30 m no les veuria.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Una bona notícia: avui la majoria de models d’elevacions són dades obertes. Per a Catalunya, l’ICGC en té un de 2 i un de 5 metres fets amb LiDAR. Per a tot l’Estat, el Centre de Descàrregues del CNIG. I per a tot el món, el de Copernicus i el SRTM, de 30 metres.</p>
+   <p>La regla és la mateixa que hem vist: la resolució ha d’anar d’acord amb l’escala. Si voleu estudiar les terrasses de conreu de la vall del Congost, que fan pocs metres d’amplada, necessiteu el MDT de 2 metres de l’ICGC. Amb el de 30 metres no les veuríeu.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 2 · MÈTODES ================= -->
+<section class="slide dv" data-block="2">
+ <div class="dvn">2</div>
+ <div class="dvt">
+  <div class="kick"><b>Bloc 2</b> Mètodes de representació</div>
+  <h1 style="font-size:58px">Com s’ha dibuixat el relleu</h1>
+  <div class="q" style="max-width:820px;font-size:21px"><i>?</i><span>Per què els mapes actuals combinen diversos mètodes alhora?</span></div>
+ </div>
+ <aside class="notes"><div class="x"><h4>Xuleta · 30 s</h4><ul><li>Recorregut històric ràpid. Fil: cada mètode guanya una cosa i en perd una altra.</li></ul></div>
+  <div class="g"><h4>Guió</h4><p>Segon bloc: els mètodes. Al llarg del temps s’han fet servir moltes maneres de representar el relleu, amb objectius i escales diferents. No us en quedeu amb tots els noms: quedeu-vos amb la idea que cada mètode guanya alguna cosa, precisió o realisme, i en perd una altra. I la pregunta del bloc: per què els mapes d’avui en combinen diversos alhora?</p></div></aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>a – f</b> Els mètodes figuratius</div>
+ <h2>Primer, dibuixar la muntanya</h2>
+ <div class="g3" style="flex:1;align-content:start">
+  <div class="card pict"><svg viewBox="0 0 160 90"><g fill="var(--earth)" opacity=".55"><path d="M30 38 L52 76 L30 76Z"/><path d="M64 28 L88 76 L64 76Z"/><path d="M100 36 L124 76 L100 76Z"/><path d="M134 44 L154 76 L134 76Z"/></g><path d="M8 76 L30 38 L52 76 M42 76 L64 28 L88 76 M76 76 L100 36 L124 76 M112 76 L134 44 L154 76" fill="none" stroke="var(--ink)" stroke-width="2"/></svg><span class="yr">a · segles XV–XVII</span><h3>Mètodes pictòrics</h3><p>Muntanyetes en escates o espina de peix, dents de serra. Molt subjectius.</p></div>
+  <div class="card pict"><svg viewBox="0 0 160 90"><path d="M10 64 l10 -20 l7 12 l9 -26 l8 18 l10 -22 l9 20 l11 -16 l9 18 l12 -12 l10 14 l12 -8 l13 14" fill="none" stroke="var(--ink)" stroke-width="2"/><g stroke="var(--earth)" stroke-width="1.6"><path d="M36 30 l-4 14 M40 36 l-2 12 M64 26 l-4 16 M68 32 l-2 14 M100 34 l-4 14 M104 40 l-2 10 M130 46 l-3 10"/></g><path d="M10 78 q40 -6 70 0 t70 0" fill="none" stroke="var(--sea)" stroke-width="1.6"/></svg><span class="yr">b · E. Raisz, 1931</span><h3>Signes fisiogràfics</h3><p>Símbols figuratius i simplificats de cada forma. Exigeixen molta habilitat artística.</p></div>
+  <div class="card pict"><svg viewBox="0 0 160 90" fill="none" stroke="var(--ink)" stroke-width="2"><path d="M14 80 Q80 4 146 80"/><path d="M32 80 Q80 24 128 80" opacity=".8"/><path d="M50 80 Q80 44 110 80" opacity=".6"/><path d="M66 80 Q80 62 94 80" opacity=".45"/><path d="M8 80 H152" stroke="var(--mute)"/></svg><span class="yr">c</span><h3>Signes tracogràfics</h3><p>Corbes que imiten les proporcions verticals i horitzontals de la muntanya.</p></div>
+  <div class="card pict"><svg viewBox="0 0 160 90"><path d="M20 40 L80 58 L80 86 L20 68Z" fill="var(--earth)" opacity=".45"/><path d="M80 58 L148 38 L148 66 L80 86Z" fill="var(--earth)" opacity=".7"/><path d="M20 40 Q40 30 52 18 Q66 30 80 26 Q104 10 118 22 Q134 26 148 38 L80 58Z" fill="var(--sea2)" stroke="var(--ink)" stroke-width="1.6"/><path d="M20 52 L80 70 L148 50 M20 60 L80 78 L148 58" fill="none" stroke="var(--bg)" stroke-width="1" opacity=".6"/></svg><span class="yr">d · W. M. Davis</span><h3>Blocs diagrama</h3><p>Un tall de l’escorça vist des de dalt i de biaix. Molt didàctics.</p></div>
+  <div class="card pict"><svg viewBox="0 0 160 90"><path d="M4 84 L36 50 L52 58 L84 12 L104 40 L120 30 L156 84Z" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><path d="M84 12 L78 44 L66 84 M84 12 L94 48 L98 84 M120 30 L118 56 M36 50 L40 84" fill="none" stroke="var(--mute)" stroke-width="1.3"/></svg><span class="yr">e</span><h3>Dibuixos en perspectiva</h3><p>Formes concretes molt detallades, en perspectiva. Bonics però no mesurables.</p></div>
+  <div class="card pict"><svg viewBox="0 0 160 90" fill="none"><path d="M12 72 Q46 30 80 36 T150 18" stroke="var(--coral)" stroke-width="3"/><path d="M60 40 L48 62 M100 32 L110 58 M130 24 L120 8" stroke="var(--coral)" stroke-width="2"/><path d="M14 14 Q56 58 96 64 T152 84" stroke="var(--sea)" stroke-width="2.2" stroke-dasharray="6 4"/></svg><span class="yr">f</span><h3>Línies estructurals</h3><p>L’esquelet: carenes (vermell) i fons de vall (blau). Base d’altres mètodes.</p></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Passada ràpida: no cal aturar-se en cada un. Fil: tots <b>dibuixen</b> la muntanya; cap permet <b>mesurar</b>.</li>
+   <li>Connectar amb l’activitat inicial: «qui va dibuixar muntanyetes? Mètode pictòric!».</li>
+   <li>Si es vol, ensenyar al PowerPoint original les imatges històriques (escates de peix, Raisz, Davis).</li>
+   <li>Línies estructurals (f) = el que faríem en un esquema de geomorfologia: carenes i valls.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Els primers mapes simplement dibuixaven les muntanyes. Els mètodes pictòrics, dels segles XV al XVII, posaven muntanyetes en filera, en forma d’escates o d’espina de peix, o com dents de serra. Qui de vosaltres va dibuixar muntanyetes a l’activitat inicial? Doncs heu fet cartografia del segle XVI.</p>
+   <p>Els signes fisiogràfics els va sistematitzar Erwin Raisz el 1931, a partir dels blocs diagrama del geomorfòleg William Morris Davis: cada forma té un símbol figuratiu. Queden molt bé, però requereixen molta habilitat artística.</p>
+   <p>Els signes tracogràfics fan servir corbes que imiten les proporcions de la muntanya. Els blocs diagrama talen un tros d’escorça i el veuen de biaix, i són molt útils a geomorfologia. Els dibuixos en perspectiva mostren una forma concreta amb molt de detall.</p>
+   <p>I finalment, les línies estructurals: només es dibuixa l’esquelet del relleu, les carenes i els fons de vall. És net i senzill, i serveix de base per a mètodes més sofisticats.</p>
+   <p>Fixeu-vos en el que tenen en comú: tots dibuixen la muntanya, però amb cap d’ells podeu saber l’altitud d’un punt ni mesurar un pendent. Per això calien mètodes nous.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>g – h</b> Normals o hatxures</div>
+ <h2>Ratlletes en la direcció del pendent</h2>
+ <div class="cols c64">
+  <div class="ctrl">
+   <div class="map" style="background:#f6f1e3"><svg id="hachSvg" viewBox="0 0 8000 5500" preserveAspectRatio="none"></svg><span class="tag" id="hachTag">Normals de pendent</span></div>
+   <div class="seg" id="hachMode"><button data-m="slope" class="on">h · Normals de pendent (Lehmann)</button><button data-m="shade">g · Normals d’ombra</button></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card"><h3>g · Normals d’ombra</h3><p style="font-size:17px">Línies curtes en la direcció de màxim pendent. El gruix simula la <b>il·luminació</b>: més gruix a les vessants a l’ombra.</p></div>
+   <div class="card"><h3>h · Normals de pendent</h3><p style="font-size:17px">El gruix representa el <b>pendent</b>: més gruix, més inclinat. Ho va proposar J. G. Lehmann el 1799.</p></div>
+   <div class="q"><i>?</i><span>On és el pendent més fort del nostre territori? Com ho sabeu?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Les ratlletes s’han calculat del MDE: segueixen la direcció per on baixaria l’aigua.</li>
+   <li>Canviar entre pendent i ombra. Amb ombra, les vessants SE (a l’ombra) es fan fosques.</li>
+   <li>Pregunta: el cingle de l’esquerra (franja de ratlles gruixudes). Primer mètode que <b>mesura</b> alguna cosa.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Al segle XVIII apareix una idea nova: dibuixar ratlletes curtes, les normals o hatxures, en la direcció de màxim pendent, és a dir, per on baixaria una bola o l’aigua. N’hi ha de dos tipus.</p>
+   <p>Les normals de pendent, proposades per Lehmann el 1799: com més inclinat és el terreny, més gruixuda és la ratlla. Mireu el mapa: aquestes ratlles les ha calculat l’ordinador a partir del nostre MDE.</p>
+   <p class="dir">Preguntar on és el pendent més fort. Resposta: la franja de l’esquerra, el cingle, on les ratlles són més gruixudes.</p>
+   <p>Ara canvio a normals d’ombra. Aquí el gruix ja no indica el pendent, sinó la llum: imaginem que la llum ve del nord-oest, i les vessants que queden a l’ombra es dibuixen amb ratlles més gruixudes. El relleu es veu més, però ja no podem llegir el pendent directament.</p>
+   <p>La novetat important és que les normals de pendent són el primer mètode que permet, més o menys, mesurar alguna cosa. I les normals d’ombra són l’avantpassat de l’ombrejat, que veiem ara.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b class="p">Participa</b> Mà alçada · 3 minuts · i) Ombrejat</div>
+ <h2>Serra o vall?</h2>
+ <div class="g2" style="flex:1;align-items:start">
+  <div><div class="map"><canvas id="cvS1" width="840" height="578"></canvas><span class="tag">Imatge 1</span></div></div>
+  <div><div class="map"><canvas id="cvS2" width="840" height="578"></canvas><span class="tag">Imatge 2</span></div></div>
+ </div>
+ <div class="row" style="justify-content:space-between">
+  <div class="q" style="flex:1"><i>?</i><span>On veieu les muntanyes a la imatge 1? I a la 2? <b>Pista:</b> les dues imatges són el mateix MDE. Fixeu-vos d’on sembla que ve la llum.</span></div>
+  <button id="srShow" style="margin-left:14px">Mostra d’on ve la llum</button>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li><b>L’ombrejat</b>: grisos que simulen la il·luminació del terreny. Derivat de les normals d’ombra.</li>
+   <li>Imatge 1: llum del NW (315°) → veiem bé els cims. Imatge 2: llum del SE (135°) → el relleu s’inverteix, els cims semblen clots.</li>
+   <li>Per això la convenció és <b>llum del NW</b>, encara que el sol mai no hi és, a l’hemisferi nord.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>L’ombrejat representa el relleu amb gradacions de gris que imiten com quedaria il·luminat el terreny. És un hereu de les normals d’ombra: l’objectiu és el mateix, però el resultat és molt més natural.</p>
+   <p>Mireu les dues imatges. Aixequeu la mà: qui veu els dos cims com a muntanyes a la imatge 1? I a la imatge 2?</p>
+   <p class="dir">Comptar mans. A la imatge 2 molts veuran clots o valls on hi ha cims.</p>
+   <p>Les dues imatges són exactament el mateix model d’elevacions. L’única diferència és d’on ve la llum. A la primera, la llum ve del nord-oest, de dalt a l’esquerra. A la segona, del sud-est, de baix a la dreta. El nostre cervell està acostumat a veure la llum que ve de dalt, i quan ve de baix, interpreta el relleu al revés: les serres semblen valls.</p>
+   <p>Per això la convenció cartogràfica és posar la llum al nord-oest. És curiós, perquè a l’hemisferi nord el sol mai no ve del nord-oest a migdia. Però visualment funciona, i és el que fan tots els mapes.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>i) Ombrejat digital</b> Hillshade, calculat del MDE</div>
+ <h2>Movem el sol: azimut i alçada de la llum</h2>
+ <div class="cols c64">
+  <div class="map"><canvas id="cvHill" width="840" height="578"></canvas><span class="tag" id="hillTag">Llum del NW · 315°</span></div>
+  <div class="ctrl">
+   <div><label for="hAz">Azimut de la llum: <b id="hAzV" class="mono">315°</b></label><input type="range" id="hAz" min="0" max="359" value="315"></div>
+   <div><label for="hAlt">Alçada solar: <b id="hAltV" class="mono">45°</b></label><input type="range" id="hAlt" min="5" max="85" value="45"></div>
+   <div><label>Exageració vertical</label><div class="seg" id="hVe"><button data-v="1">1×</button><button data-v="2.5" class="on">2,5×</button><button data-v="5">5×</button></div></div>
+   <label class="chk"><input type="checkbox" id="hMulti">Multidireccional (diverses fonts de llum)</label>
+   <div class="card" style="font-size:16px">Cada cel·la rep un gris segons el seu <b>pendent</b> i la seva <b>orientació</b> respecte a la llum. Per defecte: 315° (NW) i 45°.</div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Moure l’azimut fins a 135° (SE): reapareix l’efecte invers de la diapositiva anterior.</li>
+   <li>Alçada baixa (10–15°) = ombres llargues, molt dramàtic. Alt (80°) = gairebé pla.</li>
+   <li>Multidireccional: menys zones negres, es llegeixen totes les vessants.</li>
+   <li>A QGIS: Ràster ▸ Anàlisi ▸ Ombrejat (paràmetres: azimut, altitud, factor Z).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Avui l’ombrejat ja no el dibuixa ningú a mà: es calcula a partir del MDE. Cada cel·la rep un to de gris segons el seu pendent i cap a on mira respecte a la llum. Si mira cap a la llum, clara; si li dona l’esquena, fosca.</p>
+   <p>Hi ha tres paràmetres. L’azimut, d’on ve la llum: per defecte 315 graus, el nord-oest. L’alçada del sol: per defecte 45 graus. I l’exageració vertical, que multiplica les altituds per fer més visible el relleu.</p>
+   <p class="dir">Moure l’azimut lentament fins a 135° i preguntar què passa. Després baixar l’alçada a 10° i pujar-la a 80°.</p>
+   <p>Veieu que quan la llum ve del sud-est torna l’efecte de la serra que sembla una vall. Si baixo el sol, les ombres es fan llargues i molt contrastades. Si el pujo molt, el relleu gairebé desapareix.</p>
+   <p>I una tècnica actual: l’ombrejat multidireccional. Combina diverses fonts de llum, i així no queden vessants totalment negres. Es llegeix millor tot el territori. Ho podeu fer vosaltres a QGIS amb l’eina Ombrejat.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>j – k</b> Corbes de nivell i mapa hipsomètric</div>
+ <h2>Colors per a l’altitud: el mapa hipsomètric</h2>
+ <div class="cols c64">
+  <div class="ctrl">
+   <div class="map" style="width:90%"><canvas id="cvHyp" width="840" height="578"></canvas><svg id="hypOv" viewBox="0 0 8000 5500" preserveAspectRatio="none"></svg><span class="tag" id="hypTag">Convencional</span></div>
+   <div><div class="sw" id="hypSw"></div><div class="swl" id="hypSwl"></div></div>
+   <div class="seg" id="hypPal"><button data-p="conv" class="on">Convencional</button><button data-p="jet">Arc de Sant Martí</button><button data-p="vir">Perceptualment uniforme</button></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card" style="font-size:17px"><b>j · Corbes de nivell:</b> línies que uneixen punts de la mateixa altitud (bloc 3).<br><b>k · Mapa hipsomètric:</b> un color per a cada interval d’altitud, ordenats. És una derivació visual de les corbes.</div>
+   <ul class="l" style="font-size:17px;gap:8px">
+    <li>Pocs intervals: l’ull no distingeix més de <b>7–9 colors</b> d’una mateixa escala.</li>
+    <li>Ordre lògic: de verd (baix) a marró i blanc (alt). Sense inflexions.</li>
+    <li>Pensar en el <b>daltonisme</b> (≈ 8 % dels homes): evitar vermell-verd i l’arc de Sant Martí.</li>
+   </ul>
+   <label class="chk"><input type="checkbox" id="hypCb">Simula daltonisme (deuteranopia)</label>
+   <div class="q"><i>?</i><span>Activeu la simulació. Amb quina paleta encara podeu ordenar les altituds?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li>Corbes (j): només presentar-les; són el bloc 3.</li>
+   <li>Hipsomètric = mapa temàtic de categories d’altitud, 7 intervals.</li>
+   <li>Canviar a <b>arc de Sant Martí</b>: crea límits falsos (la franja groga sembla un canvi brusc) i no té un ordre clar.</li>
+   <li>Activar <b>daltonisme</b> (deuteranopia): l’arc de Sant Martí perd l’ordre; la uniforme el manté.</li>
+   <li>Eines: ColorBrewer, paletes de QGIS; QGIS té una vista prèvia que simula el daltonisme.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Les corbes de nivell, el mètode j, són línies que uneixen els punts que tenen la mateixa altitud. Les veieu fines damunt del mapa. Les treballarem a fons al bloc 3.</p>
+   <p>El mapa hipsomètric, o de tintes hipsomètriques, en surt directament: pintem de colors els espais entre corbes, un color per a cada interval d’altitud. És un mapa temàtic de categories. La gradació convencional va del verd a les zones baixes, al groc, al marró i al blanc als cims.</p>
+   <p>Hi ha tres regles. Pocs intervals, perquè l’ull no distingeix més de set o nou colors d’una mateixa escala. Un ordre lògic, sense salts. I pensar en el daltonisme.</p>
+   <p class="dir">Clicar «Arc de Sant Martí».</p>
+   <p>Aquesta paleta, l’arc de Sant Martí, és molt habitual, però és una mala elecció: la franja groga destaca com si hi hagués un canvi brusc, i no és evident si el vermell és més alt que el blau.</p>
+   <p class="dir">Activar «Simula daltonisme».</p>
+   <p>Ara veiem el mapa com el veuria un company amb deuteranopia, el tipus de daltonisme més freqüent; afecta prop d’un 8 % dels homes. Amb l’arc de Sant Martí, els verds i els vermells es confonen. Amb la paleta perceptualment uniforme, l’ordre es manté. Per triar paletes, feu servir ColorBrewer o les paletes de QGIS.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>l) Combinació de mètodes</b> El mapa topogràfic actual</div>
+ <h2>Realisme i precisió alhora: combinem capes</h2>
+ <div class="cols c64">
+  <div class="map"><canvas id="cvCombo" width="840" height="578"></canvas><svg id="comboOv" viewBox="0 0 8000 5500" preserveAspectRatio="none"></svg></div>
+  <div class="ctrl">
+   <label class="chk"><input type="checkbox" id="lyH" checked>Tintes hipsomètriques</label>
+   <label class="chk"><input type="checkbox" id="lyS" checked>Ombrejat</label>
+   <label class="chk"><input type="checkbox" id="lyC" checked>Corbes de nivell</label>
+   <div class="card" style="font-size:17px">Cada capa aporta una cosa: l’<b>ombrejat</b> dona volum (realisme), les <b>corbes</b> permeten mesurar (precisió) i les <b>tintes</b> situen l’altitud d’un cop d’ull.</div>
+   <div class="q"><i>?</i><span>Apagueu les capes una a una. Quina és la que més trobeu a faltar? Per què?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Respon la pregunta del bloc: <b>combinem perquè cap mètode sol dona precisió i realisme</b>.</li>
+   <li>Apagar l’ombrejat: el mapa es torna pla. Apagar les corbes: bonic però no es pot mesurar.</li>
+   <li>És el que fan l’ICGC (mapa topogràfic) i les apps de muntanya. Totes les capes surten del mateix MDE.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>I arribem a la resposta de la pregunta del bloc. Si cada mètode guanya una cosa i en perd una altra, la solució és combinar-los. Aquest és el nostre territori amb tres capes: tintes hipsomètriques, ombrejat i corbes de nivell.</p>
+   <p class="dir">Apagar les capes d’una en una i preguntar què es perd.</p>
+   <p>Si apago l’ombrejat, el mapa es torna pla: perdem la sensació de volum. Si apago les corbes, el mapa és molt bonic, però ja no puc mesurar cap altitud ni cap pendent. I si apago les tintes, perdo la lectura ràpida d’on és alt i on és baix.</p>
+   <p>Això és el que veieu als mapes topogràfics de l’ICGC o a les apps de muntanya del mòbil. I abans calia dibuixar cada capa a mà, amb anys de feina. Avui, amb un MDE i QGIS, les tres capes les podeu fer vosaltres en una tarda.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>Avui</b> Tècniques actuals <span class="opt-tag">opcional</span></div>
+ <h2>Del MDE a la pantalla: 3D, LiDAR i formes automàtiques</h2>
+ <div class="g4" style="flex:1;align-content:start">
+  <div class="card"><h3>Vistes 3D</h3><p style="font-size:16px;color:var(--mute);margin-top:6px">Visors web de l’ICGC i del CNIG, Google Earth: el relleu es pot girar i explorar.</p></div>
+  <div class="card"><h3>Ombrejat realista</h3><p style="font-size:16px;color:var(--mute);margin-top:6px">Traçat de raigs (Blender, rayshader), hereu de l’escola suïssa d’Eduard Imhof.</p></div>
+  <div class="card"><h3>Visualitzacions LiDAR</h3><p style="font-size:16px;color:var(--mute);margin-top:6px">Sky-view factor, relleu local: revelen microformes. Útils en geomorfologia i arqueologia.</p></div>
+  <div class="card"><h3>Formes automàtiques</h3><p style="font-size:16px;color:var(--mute);margin-top:6px">El SIG classifica carenes, valls i vessants, i calcula per on circula l’aigua (xarxa de drenatge).</p></div>
+ </div>
+ <div class="q"><i>?</i><span>Entreu al visor 3D de l’ICGC i busqueu la Garriga. Reconeixeu la vall del Congost i el Montseny al fons?</span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min · <span class="warn">opcional</span></h4><ul>
+   <li>Si va lent: saltar. Si hi ha temps: obrir en directe el visor 3D de l’ICGC sobre la Garriga.</li>
+   <li>Xarxa de drenatge: cada cel·la envia l’aigua a la veïna més baixa (algorisme D8).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Molt ràpid, què es fa avui amb el relleu. Hi ha visors web en 3D, com els de l’ICGC i el CNIG, on podeu girar el terreny. Hi ha ombrejats molt realistes fets amb tècniques de videojoc, que continuen la tradició de l’escola suïssa d’Eduard Imhof. Amb el LiDAR es fan visualitzacions que revelen formes de pocs metres, com antics camins o restes arqueològiques sota el bosc.</p>
+   <p>I el SIG pot classificar automàticament les formes del relleu, carenes, valls i vessants, i calcular per on circularia l’aigua: cada cel·la envia l’aigua a la veïna més baixa, i on s’acumula molta aigua hi ha un fons de vall.</p>
+   <p class="dir">Si hi ha temps, obrir el visor 3D de l’ICGC i anar a la Garriga.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>Tornem-hi</b> Revisem l’aposta del bloc 1</div>
+ <h2>Precisió o realisme: com ho havíeu situat?</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card"><p style="font-size:18px">Els mètodes <b>figuratius</b> (dibuixos, blocs, perspectiva) són realistes però no es poden mesurar. Les <b>corbes</b> són precises però poc intuïtives.</p></div>
+   <div class="card"><p style="font-size:18px">La <b>combinació</b> i el <b>MDE en 3D</b> són a dalt a la dreta: per això són l’estàndard actual.</p></div>
+   <div class="q"><i>?</i><span>Quin mètode havíeu situat més lluny? Per què?</span></div>
+  </div>
+  <svg id="prChart2" viewBox="0 0 560 420" style="width:100%;height:420px"></svg>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Comparar amb l’aposta. No hi ha una única resposta correcta: és una proposta raonada.</li>
+   <li>Tancar el bloc: <b>combinem mètodes perquè cap sol dona precisió i realisme</b>.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Tornem al gràfic del principi. Aquesta és una proposta, no l’única resposta possible. Els dibuixos pictòrics, els blocs diagrama i la perspectiva són realistes però no permeten mesurar. Les corbes de nivell són el contrari: molt precises, però cal aprendre a llegir-les. Les tintes hipsomètriques donen una idea de l’altitud però per intervals. L’ombrejat és molt realista però no dona números.</p>
+   <p>A dalt a la dreta, el MDE en 3D i la combinació de mètodes: precisos i realistes. Per això són l’estàndard actual.</p>
+   <p>Quin havíeu situat més lluny? I ara, el pas important: aprendre a llegir el mètode més precís, les corbes de nivell.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 3 · CORBES ================= -->
+<section class="slide dv" data-block="3">
+ <div class="dvn">3</div>
+ <div class="dvt">
+  <div class="kick"><b>Bloc 3</b> Interpretació del mapa topogràfic</div>
+  <h1 style="font-size:58px">Llegir corbes de nivell</h1>
+  <div class="q" style="max-width:820px;font-size:21px"><i>?</i><span>Només mirant línies, com sabem si un punt és un cim, un coll o el fons d’una vall?</span></div>
+ </div>
+ <aside class="notes"><div class="x"><h4>Xuleta · 30 s</h4><ul><li>Nucli de la classe. Anunciar que al final hi ha un repte de lectura per parelles.</li></ul></div>
+  <div class="g"><h4>Guió</h4><p>Tercer bloc, i el més important de la classe. Les corbes de nivell són el mètode més precís, però cal aprendre a llegir-les. La pregunta: només mirant línies, com podem saber si un punt és un cim, un coll o el fons d’una vall? Al final del bloc us posaré un repte per comprovar-ho.</p></div></aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b>Què és una corba de nivell</b> Talls horitzontals del relleu</div>
+ <h2>Una corba = el relleu tallat per un pla horitzontal</h2>
+ <div class="cols c64">
+  <svg id="planeSvg" viewBox="0 0 640 440" style="width:100%;height:440px"></svg>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card" style="font-size:18px">Línia imaginària que uneix punts de la <b>mateixa altitud</b>, mesurada respecte al mateix <b>datum</b>: a l’Estat espanyol, el nivell mitjà del mar a <b>Alacant</b>.</div>
+   <div class="card" style="font-size:17px">Abans s’interpolaven a mà a partir de punts acotats. Avui es generen del MDE.<br><span class="mono" style="font-size:14px;color:var(--sea)">QGIS: Ràster ▸ Extracció ▸ Corbes de nivell</span></div>
+   <div class="q"><i>?</i><span>Mireu el perfil: per què les corbes estan més juntes a l’esquerra?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>A dalt, el perfil del turó tallat per plans cada 25 m. A baix, el que veuríem des de dalt (el mapa).</li>
+   <li>Pregunta: a l’esquerra el turó és més dret → els talls queden a prop en planta → <b>corbes juntes = pendent fort</b>.</li>
+   <li>Datum: altituds respecte al nivell mitjà del mar a Alacant.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Una corba de nivell és una línia imaginària que uneix tots els punts que tenen la mateixa altitud. Aquesta altitud es mesura sempre respecte a un mateix origen, el datum altimètric. A l’Estat espanyol és el nivell mitjà del mar a Alacant: quan diem que un cim fa 1.700 metres, vol dir 1.700 metres per sobre del mar a Alacant.</p>
+   <p>La millor manera d’entendre-ho és imaginar que tallem el turó amb plans horitzontals, com si l’anéssim omplint d’aigua, cada 25 metres. Cada tall dibuixa una línia al voltant del turó. Si ho mirem des de dalt i ho projectem sobre el paper, obtenim les corbes de nivell. És el que veieu a la part de baix.</p>
+   <p>Ara fixeu-vos: per què a l’esquerra les corbes estan més juntes que a la dreta?</p>
+   <p class="dir">Esperar la resposta.</p>
+   <p>Perquè a l’esquerra el turó és més dret. En pujar 25 metres, avancem poc en horitzontal, i els talls queden molt a prop. A la dreta, el pendent és suau, i entre tall i tall hi ha molta distància. Aquesta és la regla d’or: corbes juntes, pendent fort; corbes separades, pendent suau.</p>
+   <p>Abans, les corbes es dibuixaven a mà interpolant entre punts acotats. Avui es calculen del MDE. A QGIS, amb l’eina Corbes de nivell.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b>Equidistància</b> Corbes mestres i ordinàries</div>
+ <h2>Cada quants metres dibuixem una corba?</h2>
+ <div class="cols c64">
+  <div class="ctrl">
+   <div class="map"><canvas id="cvEq" width="840" height="578"></canvas><svg id="eqOv" viewBox="0 0 8000 5500" preserveAspectRatio="none"></svg><span class="tag" id="eqTag">Equidistància 20 m</span></div>
+   <div class="row"><span class="cap" style="margin:0">Equidistància:</span><div class="seg" id="eqSel"><button data-e="5">5 m</button><button data-e="10">10 m</button><button data-e="20" class="on">20 m</button><button data-e="50">50 m</button></div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card" style="font-size:17px"><b>Equidistància</b>: diferència d’altitud constant entre dues corbes consecutives. Depèn de l’<b>escala</b> i del relleu.</div>
+   <table class="t"><tr><th>Escala</th><th style="text-align:right">Equidistància</th></tr>
+    <tr><td>1:5 000</td><td class="n">5 m</td></tr><tr><td>1:25 000</td><td class="n">10 m</td></tr><tr><td>1:50 000</td><td class="n">20 m</td></tr></table>
+   <div class="leg"><div><i style="border-top-width:3px"></i><span><b>Mestra</b>: cada 5 corbes, més gruixuda i amb etiqueta</span></div><div><i style="border-top-width:1px;opacity:.8"></i><span><b>Ordinària</b>: traç fi, sense etiqueta</span></div></div>
+   <div class="q"><i>?</i><span>Amb 5 m, què passa al cingle de l’esquerra?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li>Canviar 50 → 20 → 10 → 5 m. Amb 5 m el cingle es «satura» (taca negra); amb 50 m desapareixen detalls (la dolina).</li>
+   <li>Regla: equidistància petita → més detall, però satura les zones de pendent fort.</li>
+   <li>Mestres cada 5 corbes, gruixudes i etiquetades → serveixen per saber cap a on puja.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>L’equidistància és la diferència d’altitud entre dues corbes consecutives. Sempre és la mateixa en tot el mapa. I depèn de l’escala: en un mapa 1:5.000, cada 5 metres; a 1:25.000, cada 10; a 1:50.000, cada 20.</p>
+   <p class="dir">Clicar 50 m, després 10 m i 5 m.</p>
+   <p>Amb 50 metres, el mapa és net però perdem detalls: la dolina gairebé desapareix. Amb 5 metres veiem molt de detall, però mireu el cingle de l’esquerra: les corbes estan tan juntes que es converteixen en una taca. Per això cal triar bé l’equidistància segons l’escala i el relleu.</p>
+   <p>I quan hi ha moltes corbes, com les llegim? Distingim dues menes. Les corbes mestres, cada cinc corbes, per exemple cada 100 metres si l’equidistància és de 20: es dibuixen més gruixudes i amb l’altitud escrita. Les ordinàries, les del mig, són fines i sense etiqueta. Les mestres són les que ens diuen cap a on puja el terreny: sense etiquetes, un cim i un clot es dibuixarien igual.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b>Tipus de corbes</b> Intercalades i de depressió</div>
+ <h2>Quan les corbes normals no n’hi ha prou</h2>
+ <div class="cols c64">
+  <svg id="typesSvg" viewBox="0 0 600 400" style="width:100%;height:440px;background:#f3efe4;border-radius:12px"></svg>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="leg card">
+    <div><i style="border-top-width:3px"></i><span><b>Mestra</b> (cada 100 m)</span></div>
+    <div><i style="border-top-width:1px"></i><span><b>Ordinària</b> (cada 20 m)</span></div>
+    <div><i style="border-top:2px dashed #6b4a2b"></i><span><b>Intercalada</b> (10 m): zones planes, traç discontinu i parcial</span></div>
+    <div><i style="border-top:2px solid #b0452e"></i><span><b>Depressió</b>: traços cap a dins</span></div>
+   </div>
+   <div class="card" style="font-size:17px">Les <b>corbes de depressió</b> marquen clots tancats (dolines, cràters): l’altitud <b>baixa</b> cap a dins. Sense els traços, semblaria un turonet.</div>
+   <div class="q"><i>?</i><span>Al nostre territori hi ha una dolina. On és?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Intercalades: només on és pla i falta informació; discontínues i parcials.</li>
+   <li>Depressió: traços perpendiculars cap a dins → l’altitud baixa cap al centre.</li>
+   <li>Pregunta: la dolina és a baix, cap al centre-dreta del territori (es veurà al repte).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>A més de les mestres i les ordinàries, hi ha dos tipus especials.</p>
+   <p>Les corbes intercalades o auxiliars. On el terreny és molt pla, entre dues corbes ordinàries pot haver-hi molta distància i no sabem què passa al mig. Llavors s’afegeix una corba a mitja equidistància, per exemple a 10 metres, dibuixada discontínua i només en el tros on cal. Les veieu a la dreta del dibuix, a la zona planera.</p>
+   <p>I les corbes de depressió. Fixeu-vos en el cercle petit de la dreta. Si només veiéssim un cercle tancat, pensaríem que és un turonet. Però té unes ratlletes cap a dins: vol dir que l’altitud baixa cap al centre. És un clot tancat, una dolina o un cràter. Al nostre territori n’hi ha una: on és?</p>
+   <p class="dir">Deixar que la busquin al mapa de la diapositiva anterior o esperar al repte.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b>Formes del relleu</b> Quatre patrons per reconèixer</div>
+ <h2>V, U, coll i paret</h2>
+ <div class="g4" style="flex:1;align-items:start">
+  <div class="card form"><svg id="fV" viewBox="0 0 200 200"></svg><h3>Fons de vall (tàlveg)</h3><p class="rule">V amb el vèrtex aigües amunt</p><p>Els vèrtexs marquen per on passa l’aigua: la xarxa de drenatge.</p></div>
+  <div class="card form"><svg id="fU" viewBox="0 0 200 200"></svg><h3>Carena (interfluvi)</h3><p class="rule">U amb el vèrtex pendent avall</p><p>Els vèrtexs marquen la divisòria d’aigües.</p></div>
+  <div class="card form"><svg id="fC" viewBox="0 0 200 200"></svg><h3>Coll o port</h3><p class="rule">Dues corbes iguals enfrontades</p><p>Punt baix d’una carena, entre dos cims. Pas natural.</p></div>
+  <div class="card form"><svg id="fP" viewBox="0 0 200 200"></svg><h3>Paret o cingle</h3><p class="rule">Corbes molt juntes</p><p>Si es toquen o se superposen: paret vertical.</p></div>
+ </div>
+ <div class="q"><i>?</i><span>V i U semblen iguals! Quina és l’única manera de distingir-les? <b>Mireu les etiquetes</b>: cap a on puja?</span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 5 min</h4><ul>
+   <li>Truc: <b>la V d’una vall «apunta» cap amunt del riu</b>; la U d’una carena apunta cap avall.</li>
+   <li>V i U tenen la mateixa forma: només les etiquetes (altituds) diuen si és vall o carena.</li>
+   <li>Coll: dues corbes del mateix valor que no es toquen, enfrontades. Exemple: els colls que creuen carreteres.</li>
+   <li>Paret: corbes juntes = cingle (p. ex. els Cingles de Bertí, prop de la Garriga).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara, el més important del bloc: quatre patrons que heu de saber reconèixer.</p>
+   <p>Primer, el fons de vall o tàlveg. Les corbes fan una V tancada, i el vèrtex de la V apunta aigües amunt, cap a la capçalera. Els vèrtexs coincideixen amb la línia per on passa l’aigua, que és la blava del dibuix.</p>
+   <p>Segon, la carena o interfluvi. Les corbes fan una U més oberta, i el vèrtex apunta pendent avall. Els vèrtexs coincideixen amb la divisòria d’aigües, la línia discontínua.</p>
+   <p>Fixeu-vos que la V i la U tenen gairebé la mateixa forma. Com les distingiu? Només mirant les altituds de les corbes: si les altituds pugen cap al vèrtex, és una vall que remunta; si baixen cap al vèrtex, és una carena que baixa. Per això són tan importants les etiquetes de les corbes mestres.</p>
+   <p>Tercer, el coll o port: dues corbes del mateix valor, enfrontades, que no es toquen. És el punt més baix d’una carena entre dos cims, i per això molts camins i carreteres hi passen.</p>
+   <p>I quart, la paret o cingle: corbes molt juntes. Si arriben a tocar-se, és una paret vertical. A prop de la Garriga en teniu un exemple: els Cingles de Bertí.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b class="p">Participa</b> Per parelles · 5 minuts</div>
+ <h2>Repte: llegeix el mapa</h2>
+ <div class="cols c64">
+  <div class="map" style="background:#f6f1e3"><svg id="rdOv" viewBox="0 0 8000 5500" preserveAspectRatio="none"></svg><span class="tag">Equidistància 20 m · mestres cada 100 m</span></div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <p style="font-size:17px">Què és cada punt? <b>Cim · coll · fons de vall · carena · depressió</b>. Justifiqueu-ho amb la forma de les corbes.</p>
+   <div class="rev card" style="padding:10px 16px"><span><b class="mono">A</b> <span class="h">clica per veure-ho</span></span><div class="a">Fons de vall: V amb el vèrtex cap al nord (aigües amunt).</div></div>
+   <div class="rev card" style="padding:10px 16px"><span><b class="mono">B</b> <span class="h">clica per veure-ho</span></span><div class="a">Coll: entre els dos cims, corbes iguals enfrontades.</div></div>
+   <div class="rev card" style="padding:10px 16px"><span><b class="mono">C</b> <span class="h">clica per veure-ho</span></span><div class="a">Cim: corbes tancades i altituds que pugen cap al centre.</div></div>
+   <div class="rev card" style="padding:10px 16px"><span><b class="mono">D</b> <span class="h">clica per veure-ho</span></span><div class="a">Depressió tancada (dolina): traços cap a dins.</div></div>
+   <div class="rev card" style="padding:10px 16px"><span><b class="mono">E</b> <span class="h">clica per veure-ho</span></span><div class="a">Carena: U amb el vèrtex pendent avall (cap al SE).</div></div>
+   <div class="q" style="font-size:16px"><i>+</i><span><b>Bonus:</b> si plou al punt B, cap a on va l’aigua?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 5 min</h4><ul>
+   <li>3 min per parelles, 2 min de correcció clicant les targetes.</li>
+   <li>A vall · B coll · C cim · D depressió · E carena.</li>
+   <li>Bonus: des del coll, l’aigua pot anar cap als dos costats; cap al sud baixa per la vall A. L’aigua sempre baixa <b>perpendicular a les corbes</b>.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara us toca a vosaltres. Aquest és el nostre territori, però només amb corbes de nivell, com en un mapa topogràfic. Equidistància de 20 metres i corbes mestres cada 100. Per parelles, digueu què és cada punt, de la A a la E: un cim, un coll, un fons de vall, una carena o una depressió. I justifiqueu-ho amb la forma de les corbes.</p>
+   <p class="dir">Deixar 3 minuts. Passejar per l’aula. Corregir clicant una targeta cada vegada, preguntant primer a una parella.</p>
+   <p>A és un fons de vall: les corbes fan una V que apunta cap al nord, aigües amunt. B és un coll: és entre els dos cims i les corbes s’enfronten. C és un cim: corbes tancades i les altituds pugen cap al centre. D és la dolina: un cercle tancat amb traços cap a dins. I E és una carena: les corbes fan una U que apunta cap avall, cap al sud-est.</p>
+   <p>I el bonus: si plou al coll B, cap a on va l’aigua? Pot anar cap als dos costats del coll, però cap al sud baixa directament per la vall A. Recordeu: l’aigua sempre baixa per la línia de màxim pendent, perpendicular a les corbes.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 4 · PENDENT ================= -->
+<section class="slide dv" data-block="4">
+ <div class="dvn">4</div>
+ <div class="dvt">
+  <div class="kick"><b>Bloc 4</b> El pendent</div>
+  <h1 style="font-size:58px">Del mapa a un número</h1>
+  <div class="q" style="max-width:820px;font-size:21px"><i>?</i><span>Com passem de «les corbes estan juntes» a dir «aquest camí fa un 20 %»?</span></div>
+ </div>
+ <aside class="notes"><div class="x"><h4>Xuleta · 30 s</h4><ul><li>Connectar: ja sabem que corbes juntes = pendent fort. Ara ho quantifiquem.</li></ul></div>
+  <div class="g"><h4>Guió</h4><p>Últim bloc de contingut. Ja sabem llegir que, on les corbes estan juntes, el pendent és fort. Però per dissenyar una carretera, una rampa o per saber si un camp es pot llaurar amb tractor, necessitem un número. La pregunta: com passem de «les corbes estan juntes» a dir «aquest camí fa un 20 %»?</p></div></aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b>Pendent</b> Graus o percentatge</div>
+ <h2>El pendent: quant pugem per cada metre que avancem</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card" style="font-size:17px">Grau d’inclinació del terreny respecte de l’horitzontal.<br><b>Percentatge:</b> metres que pugem per cada 100 m en horitzontal.<br><b>Graus:</b> angle amb l’horitzontal.</div>
+   <div class="g2">
+    <div class="card"><svg viewBox="0 0 200 90" style="width:100%;height:80px"><g fill="none" stroke="#6b4a2b" stroke-width="2"><path d="M20 15 Q100 25 180 10"/><path d="M20 30 Q100 40 180 25"/><path d="M20 45 Q100 55 180 40"/><path d="M20 60 Q100 70 180 55"/><path d="M20 75 Q100 85 180 70"/></g></svg><p style="font-size:15px"><b>Corbes juntes</b> → pendent fort</p></div>
+    <div class="card"><svg viewBox="0 0 200 90" style="width:100%;height:80px"><g fill="none" stroke="#6b4a2b" stroke-width="2"><path d="M20 15 Q100 25 180 10"/><path d="M20 48 Q100 58 180 43"/><path d="M20 80 Q100 90 180 75"/></g></svg><p style="font-size:15px"><b>Corbes separades</b> → pendent suau</p></div>
+   </div>
+   <div class="q"><i>?</i><span>Un pendent del 100 %… és una paret vertical? Moveu el control i comproveu-ho.</span></div>
+  </div>
+  <div class="ctrl">
+   <svg id="slSvg" viewBox="0 0 600 340" style="width:100%;height:340px"></svg>
+   <div><label for="slR">Pendent</label><input type="range" id="slR" min="0" max="300" value="10"></div>
+   <div class="row"><div class="ro" style="flex:1"><span id="slP">10 %</span><small>percentatge</small></div><div class="ro" style="flex:1"><span id="slD">5,7°</span><small>graus</small></div></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>% = metres que pugem per cada 100 en horitzontal. Graus = angle.</li>
+   <li>Moure el control fins a 100 % → <b>45°</b>, no 90°. Una paret vertical → % infinit.</li>
+   <li>Referències: carrer molt dret ≈ 15–20 %; rampa accessible ≤ 8–10 %; pista negra d’esquí ≈ 50–70 %.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>El pendent és la inclinació del terreny respecte de l’horitzontal. Es pot expressar de dues maneres. En percentatge: quants metres pugem per cada 100 metres que avancem en horitzontal. Un 10 % vol dir que en 100 metres pugem 10. O en graus: l’angle que fa el terreny amb l’horitzontal.</p>
+   <p>I la relació amb les corbes ja la sabem: corbes juntes, en poca distància pugem molt, pendent fort. Corbes separades, pendent suau.</p>
+   <p>Una pregunta trampa: un pendent del 100 % és una paret vertical?</p>
+   <p class="dir">Deixar que responguin i moure el control fins a 100 %.</p>
+   <p>No! Un 100 % vol dir que pugem 100 metres per cada 100 que avancem: el mateix en vertical que en horitzontal. Això fa un angle de 45 graus. Una paret vertical tindria un pendent infinit en percentatge. Aquest és un error molt típic a l’examen.</p>
+   <p>Per fer-vos una idea: un carrer molt dret fa un 15 o 20 %. Una rampa per a cadira de rodes no hauria de passar del 8 o 10 %. I una pista negra d’esquí pot arribar al 60 o 70 %.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b>Càlcul</b> Exemple pas a pas</div>
+ <h2>Calcular el pendent a partir d’un mapa</h2>
+ <div class="cols">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card"><h3>Dades</h3><p style="font-size:18px">Dos punts a <b>400 m</b> i <b>450 m</b> d’altitud. Sobre el mapa 1:25 000 els separen <b>2 cm</b>.</p></div>
+   <div class="steps card">
+    <div>1. Δh = 450 − 400 = <b>50 m</b></div>
+    <div>2. d = 2 cm × 25 000 = 50 000 cm = <b>500 m</b></div>
+    <div>3. Pendent (%) = Δh / d × 100 = 50 / 500 × 100 = <b>10 %</b></div>
+    <div>4. Pendent (°) = arctan (Δh / d) = arctan (0,1) ≈ <b>5,7°</b></div>
+   </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card" style="font-size:18px"><b class="warn">Atenció:</b> la distància <b>d</b> es mesura sobre el mapa i es passa a metres amb l’<b>escala</b>. Δh i d, sempre en les mateixes unitats.</div>
+   <div class="card" style="font-size:18px"><b>En un SIG</b>, l’eina <span class="mono">Pendent (Slope)</span> calcula el pendent de cada cel·la del MDE (el mapa vermell del bloc 1).</div>
+   <div class="card" style="font-size:18px"><b>Al camp</b>: clinòmetre, brúixola-clinòmetre o una app del mòbil.</div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Fer-ho a la pissarra pas a pas. Error típic: oblidar passar els cm del mapa a metres reals.</li>
+   <li>Calculadora en mode <b>DEG</b> per a l’arctangent.</li>
+   <li>Connectar: el mapa de pendents del bloc 1 fa aquest càlcul per a cada cel·la.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Fem un exemple pas a pas. Tenim dos punts, un a 400 metres i l’altre a 450, i sobre un mapa 1:25.000 els separen 2 centímetres.</p>
+   <p>Primer pas, la diferència d’altitud: 450 menys 400, 50 metres. Segon pas, la distància real: 2 centímetres per 25.000 són 50.000 centímetres, és a dir, 500 metres. Aquest és el pas on més s’equivoca la gent: cal passar la distància del mapa a metres reals amb l’escala.</p>
+   <p>Tercer pas, el pendent en percentatge: 50 entre 500, per 100, dona un 10 %. I quart, en graus: l’arctangent de 50 entre 500, és a dir, de 0,1, que són 5,7 graus. Comproveu que la calculadora estigui en graus, en mode DEG.</p>
+   <p>Això mateix és el que fa un SIG amb l’eina Pendent, però per a cada cel·la del MDE: és el mapa de pendents que vam veure al bloc 1. I al camp, es mesura amb un clinòmetre o amb el mòbil, com veurem d’aquí a un moment.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b class="p">Participa</b> Individual i compareu · 6 minuts</div>
+ <h2>Calcula-ho tu: pendent mitjà entre P i Q</h2>
+ <div class="cols c64">
+  <div class="map" style="background:#f6f1e3"><svg id="pqOv" viewBox="0 0 8000 5500" preserveAspectRatio="none"></svg></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="steps card">
+    <div>1. Δh a partir de les cotes</div>
+    <div>2. Distància P–Q amb la barra d’escala</div>
+    <div>3. Pendent en %</div>
+    <div>4. Pendent en graus</div>
+   </div>
+   <div class="rev card"><span class="h">Clica per veure la solució</span><span><b>Solució</b></span><div class="a" id="pqSol"></div></div>
+   <div class="q" style="font-size:17px"><i>?</i><span>Compareu-ho amb el company. Qui s’hi acosta més? Per què no surt exactament igual?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 6 min</h4><ul>
+   <li>4 min individual + 2 min de correcció. Que mesurin P–Q amb un regle sobre la barra d’escala de la pantalla (o a ull).</li>
+   <li>La solució es calcula del MDE; és normal un error de ±10 % en la distància mesurada a ull.</li>
+   <li>Per què no surt igual: error de mesura de la distància i el pendent <b>no és constant</b> entre P i Q (és un pendent mitjà).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara feu-ho vosaltres. Teniu el punt P, a la vall, i el punt Q, al cim, amb les seves cotes. Calculeu el pendent mitjà entre tots dos. Primer la diferència d’altitud. Després la distància amb la barra d’escala: mireu quants trossos d’escala hi caben. Després el percentatge, i al final els graus.</p>
+   <p class="dir">Deixar 4 minuts. Demanar resultats a dues o tres persones i clicar la solució.</p>
+   <p>Per què no ens surt a tots exactament igual? Per dues raons. Primer, perquè la distància la mesurem a ull o amb un regle, i hi ha error. I segon, i més important: el que calculem és un pendent mitjà. Entre P i Q el terreny no té un pendent constant: hi ha trossos més drets i trossos més suaus. Per veure-ho necessitem el perfil topogràfic, que és la diapositiva següent.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b>Perfil topogràfic</b> Extret del MDE</div>
+ <h2>Tallem el territori per una línia: el perfil</h2>
+ <div class="cols c46">
+  <div class="ctrl">
+   <div class="map"><canvas id="cvPf" width="840" height="578"></canvas><svg id="pfOv" viewBox="0 0 8000 5500" preserveAspectRatio="none"></svg></div>
+   <p class="cap">QGIS: <span class="mono">Perfil d’elevació</span> (o el complement Profile Tool). Es dibuixa la línia A–A′ i el perfil surt del MDE.</p>
+  </div>
+  <div class="ctrl">
+   <svg id="pfSvg" viewBox="0 0 640 330" style="width:100%;height:330px"></svg>
+   <div class="row"><span class="cap" style="margin:0">Exageració vertical:</span><div class="seg" id="pfVe"><button data-v="1" class="on">1×</button><button data-v="3">3×</button><button data-v="6">6×</button></div></div>
+   <div class="q" style="font-size:17px"><i>?</i><span>Mateixes dades, tres perfils. Quin «diu la veritat»? Per què es fa servir l’exageració?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Assenyalar al perfil: el cingle (esquerra), el flanc del cim, la vall (riera) i la carena (dreta).</li>
+   <li>1× = proporcions reals: el relleu sembla pla. 6× = sembla els Alps.</li>
+   <li>Regla: <b>sempre indicar l’exageració vertical</b>. Es treballa més al tema 3.3.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>El perfil topogràfic és com tallar el territori per una línia i mirar-ne el tall de costat. Abans es feia a mà, punt a punt sobre les corbes. Avui, en un SIG, dibuixem la línia A–A′ i el perfil surt directament del MDE.</p>
+   <p>Seguim la línia d’esquerra a dreta: primer el cingle, que és el salt brusc; després pugem pel flanc del cim gran; baixem a la riera; i tornem a pujar a la carena de la dreta.</p>
+   <p class="dir">Canviar entre 1×, 3× i 6×.</p>
+   <p>Ara, compte. Amb exageració 1×, les proporcions són reals, i el relleu sembla gairebé pla. Amb 6×, sembla que siguin els Alps. Quin diu la veritat? Tots tres, amb les mateixes dades. L’exageració es fa servir perquè el relleu es vegi millor, però canvia la sensació de pendent. Per això un perfil sempre ha d’indicar quina exageració vertical té. Ho treballarem més al tema següent.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b>Al camp</b> El clinòmetre</div>
+ <h2>Mesurar l’alçada d’un turó amb un angle</h2>
+ <div class="cols c64">
+  <div class="ctrl">
+   <svg id="clSvg" viewBox="0 0 640 330" style="width:100%;height:330px"></svg>
+   <div class="g3">
+    <div><label for="clA">Angle α: <b id="clAV" class="mono">35°</b></label><input type="range" id="clA" min="5" max="60" value="35"></div>
+    <div><label for="clD">Distància (m)</label><input type="number" id="clD" value="120" min="1"></div>
+    <div><label for="clZ">La meva altitud (m)</label><input type="number" id="clZ" value="232"></div>
+   </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card" style="font-size:17px">Arc graduat + visor + plomada. Mesura l’<b>angle d’elevació</b> (o de descens) cap a un objecte, respecte a l’horitzontal.</div>
+   <div class="steps card" id="clSteps"></div>
+   <div class="q" style="font-size:17px"><i>?</i><span>Què hem de saber, a més de l’angle, per calcular l’altitud del turó?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Exemple: som a 232 m, el turó és a 120 m (mapa), α = 35°. h = 120 × tan 35° = 84 m → turó a 316 m.</li>
+   <li>Pregunta: cal la distància horitzontal (del mapa) i la nostra altitud.</li>
+   <li>Mateixa trigonometria que la nivelació trigonomètrica de topografia (3.1).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Al camp, el pendent i les alçades es poden mesurar amb un clinòmetre: un arc graduat, un visor i una plomada. Mirem un objecte pel visor i el clinòmetre ens diu l’angle que fa la nostra visual amb l’horitzontal.</p>
+   <p>Fem l’exemple. Som a 232 metres d’altitud. Al mapa veiem que el turó és a uns 120 metres de distància. Mirem el cim i el clinòmetre marca 35 graus. L’alçada del turó respecte a nosaltres és la distància per la tangent de l’angle: 120 per tangent de 35, que són 84 metres. I l’altitud del turó és la nostra més aquesta alçada: 232 més 84, 316 metres.</p>
+   <p>Per tant, a més de l’angle, què necessitem? La distància horitzontal, que traiem del mapa, i la nostra altitud. És la mateixa trigonometria que vam fer servir a topografia per a la nivelació trigonomètrica.</p>
+   <p class="dir">Moure l’angle per ensenyar com canvia el resultat.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b class="p">Repte</b> Per grups de 3 · fins a la propera sessió</div>
+ <h2>Mesura un pendent amb el mòbil</h2>
+ <div class="cols">
+  <div class="steps card" style="font-size:19px;line-height:2">
+   <div>1. Instal·leu una app d’<b>inclinòmetre</b> o feu servir el nivell del mòbil.</div>
+   <div>2. Mesureu el pendent d’una rampa, un carrer o unes escales del campus.</div>
+   <div>3. Comproveu-ho amb el mapa: Δh i d al visor de l’<b>ICGC</b>.</div>
+   <div>4. Porteu la foto i els dos valors (° i %).</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card" style="font-size:18px"><b>Clinòmetre → mòbil:</b> el mateix principi, amb l’acceleròmetre del telèfon. Error típic: ± 1–2°.</div>
+   <div class="card" style="font-size:18px"><b>Alternativa:</b> si teniu fotos de la sortida a la Garriga, calculeu el pendent d’un dels carrers o camins que vam pujar amb el visor de l’ICGC.</div>
+   <div class="q"><i>?</i><span>Per què el valor del mòbil pot diferir del mapa?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Explicar el repte i que el porten la propera sessió. No és obligatori: serveix per practicar.</li>
+   <li>Per què difereix: el mòbil mesura un tram curt; el mapa dona un pendent mitjà; resolució del MDE; error de l’app.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Us deixo un repte per a la propera sessió, per grups de tres. El mòbil té un acceleròmetre, i amb una app d’inclinòmetre funciona exactament com un clinòmetre. Mesureu el pendent d’una rampa, d’un carrer o d’unes escales del campus. Després comproveu-ho al visor de l’ICGC: busqueu l’altitud dels dos extrems i la distància, i calculeu el pendent com hem fet avui.</p>
+   <p>Si ho preferiu, podeu fer-ho amb un carrer o un camí de la Garriga, de la sortida de camp.</p>
+   <p>I penseu per què els dos valors no coincideixen: el mòbil mesura un tram molt curt, mentre que el mapa dona un pendent mitjà entre dos punts; a més, el MDE té una resolució limitada i l’app té un error d’un o dos graus.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 5 · TANCAMENT ================= -->
+<section class="slide" data-block="5">
+ <div class="kick"><b>Recursos</b> Per practicar a casa</div>
+ <h2>Tot el que hem fet avui, ho podeu fer amb dades obertes</h2>
+ <div class="cols">
+  <table class="t">
+   <tr><th>Recurs</th><th>Per a què</th></tr>
+   <tr><td><b>ICGC</b><br><span class="mono" style="font-size:13px;color:var(--mute)">icgc.cat</span></td><td>MDT de Catalunya, ortofotos, mapes i visor 3D</td></tr>
+   <tr><td><b>CNIG</b><br><span class="mono" style="font-size:13px;color:var(--mute)">centrodedescargas.cnig.es</span></td><td>MDT, LiDAR, MTN25 / MTN50</td></tr>
+   <tr><td><b>Copernicus DEM</b><br><span class="mono" style="font-size:13px;color:var(--mute)">dataspace.copernicus.eu</span></td><td>MDE global de 30 m</td></tr>
+   <tr><td><b>QGIS</b><br><span class="mono" style="font-size:13px;color:var(--mute)">qgis.org</span></td><td>Ombrejat, pendent, orientació, corbes, 3D</td></tr>
+  </table>
+  <div class="card"><h3 style="margin-bottom:10px">Exercici proposat</h3>
+   <div class="steps" style="font-size:17px;line-height:1.9">
+    <div>1. Descarrega el MDT de 5 m de la Garriga (o de Montserrat).</div>
+    <div>2. A QGIS: ombrejat, mapa de pendents i corbes cada 10 m.</div>
+    <div>3. Combina tintes + ombrejat i compara-ho amb el mapa topogràfic 1:25 000.</div>
+   </div></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 1 min</h4><ul>
+   <li>Ensenyar les fonts. L’exercici és voluntari, però és exactament el que faran a les pràctiques.</li>
+   <li>Proposar la Garriga per lligar-ho amb la sortida.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Tot el que hem vist avui ho podeu fer vosaltres amb dades obertes i programari lliure. L’ICGC per a Catalunya, el CNIG per a l’Estat, Copernicus per a tot el món, i QGIS per processar-ho.</p>
+   <p>Us proposo un exercici: descarregueu el MDT de 5 metres de la zona de la Garriga, on vam fer la sortida. A QGIS, feu l’ombrejat, el mapa de pendents i les corbes de nivell cada 10 metres. Combineu-ho i compareu-ho amb el mapa topogràfic de l’ICGC. Veureu la vall del Congost i els cingles com els hem vist avui al nostre territori de proves.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="5">
+ <div class="kick"><b class="p">Participa</b> Abans de marxar · 3 minuts</div>
+ <h2>3 · 2 · 1</h2>
+ <div class="big3">
+  <div class="card"><span class="num">3</span><h3>mètodes de representació del relleu que recordes</h3></div>
+  <div class="card"><span class="num">2</span><h3>formes que sabries identificar en un mapa de corbes</h3></div>
+  <div class="card"><span class="num">1</span><h3>dubte o pregunta que t’emportes</h3></div>
+ </div>
+ <p class="cap" style="font-size:16px">Respon de manera anònima al formulari del Campus Virtual o en un post-it a la sortida.</p>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Repassar la pregunta del bloc 2: combinem mètodes perquè cap sol dona precisió i realisme.</li>
+   <li>Recollir els post-its: els dubtes serveixen per començar la propera sessió (fotogrametria, 3.3).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Per acabar, un minut de reflexió. Escriviu tres mètodes de representació del relleu que recordeu, dues formes que sabríeu identificar en un mapa de corbes, i un dubte que us emporteu.</p>
+   <p>Recapitulem el fil: hem vist que el relleu té quatre variables que surten d’un mateix MDE; que cada mètode de representació guanya en precisió o en realisme, i que per això els combinem; que les corbes de nivell es llegeixen amb quatre patrons, V, U, coll i paret; i que el pendent es calcula com a diferència d’altitud entre distància.</p>
+   <p>La propera sessió veurem la fotogrametria, que és una de les maneres d’obtenir aquests models d’elevacions. Gràcies.</p>
+  </div>
+ </aside>
+</section>
+<div class="sf"><span>Cartografia i Geoinformació · UB</span><span id="sfn"></span></div>
+</div></div>
+
+<div id="bar"></div>
+<div id="hud"><button id="bPrev" aria-label="Anterior">◀</button><span id="cnt"></span><button id="bNext" aria-label="Següent">▶</button><button id="bPres">Presentador (P)</button><button id="bFull">Pantalla completa</button><button id="bHelp">?</button></div>
+<div id="toast"></div>
+
+<div id="help"><div class="card"><h3 style="margin-bottom:12px">Dreceres</h3><table>
+ <tr><td>→ Espai AvPàg</td><td>Següent (funciona amb el comandament)</td></tr>
+ <tr><td>← RePàg</td><td>Anterior</td></tr>
+ <tr><td>Inici / Fi</td><td>Primera / última</td></tr>
+ <tr><td>P</td><td>Obrir la finestra del presentador (sincronitzada)</td></tr>
+ <tr><td>S</td><td>Vista presentador en aquesta mateixa finestra</td></tr>
+ <tr><td>F</td><td>Pantalla completa</td></tr>
+ <tr><td>T</td><td>Tema clar / fosc (clar per a projectors amb molta llum)</td></tr>
+ <tr><td>?</td><td>Aquesta ajuda</td></tr></table>
+ <p style="font-size:14px;color:var(--mute);margin-top:12px">Per a la tauleta o el portàtil: obre aquest mateix fitxer amb <span class="mono">#presenter</span> al final de l’adreça i tindràs el guió navegable per separat (es sincronitza si és al mateix navegador).</p>
+ <div class="row" style="margin-top:12px"><button id="hClose">Tanca</button></div></div></div>
+
+<div id="pv">
+ <div id="pvTop"><span class="ct" id="pvCt">1/1</span><span class="ti" id="pvTi"></span><span class="bk" id="pvBk"></span>
+  <span class="tm" id="pvTm">00:00</span><button id="pvTg">Inicia</button><button id="pvRs">↺</button><span class="ck" id="pvCk"></span>
+  <button id="pvPrev">◀</button><button id="pvNext">▶</button><button id="pvFm">A−</button><button id="pvFp">A+</button><button id="pvTh">Tema</button><button id="pvX">Surt (S)</button></div>
+ <div id="pvL"><span class="lbl">Ara</span><div class="mini" id="pvCur"></div><span class="lbl">Següent</span><div class="mini nx" id="pvNx"></div></div>
+ <div id="pvN"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('#stage .slide'),N=slides.length;
+const isPresWin=location.hash==='#presenter';
+const opener=(()=>{try{return window.opener&&!window.opener.closed?window.opener:null}catch(e){return null}})();
+const DK='relleu32';
+let cur=0,popup=null,bc=null;
+try{bc=new BroadcastChannel(DK+'-deck')}catch(e){}
+const RAD=Math.PI/180;
+const nf=(v,d)=>v.toLocaleString('ca-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const BL=['','Relleu i MDE','Mètodes','Corbes de nivell','Pendent','Tancament'];
+const MIN=['','14 min','26 min','22 min','18 min','5 min'];
+
+/* escalat */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+/* rastrejador de blocs */
+const trk=document.createElement('div');trk.className='trk';
+trk.innerHTML=BL.slice(1).map((n,i)=>`<button data-go-block="${i+1}">${i+1} ${n}</button>`).join('');
+$('#stage').appendChild(trk);
+function updTrk(){const b=+(slides[cur].dataset.block||0);trk.style.display=b===0?'none':'flex';
+ [...trk.children].forEach((x,i)=>{x.classList.toggle('on',i+1===b);x.classList.toggle('dn',i+1<b)})}
+function goBlock(b){const k=slides.findIndex(s=>+s.dataset.block===b);if(k>=0)show(k)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go-block]');if(t&&!t.closest('.mini'))goBlock(+t.dataset.goBlock)});
+
+/* navegació i sincronia */
+let timerOn=false,t0=0,acc=0;
+function send(i){const m={deck:DK,t:'go',i};
+ try{if(popup&&!popup.closed)popup.postMessage(m,'*')}catch(e){}
+ try{if(opener)opener.postMessage(m,'*')}catch(e){}
+ try{bc&&bc.postMessage(m)}catch(e){}}
+function show(i,remote){
+ i=Math.max(0,Math.min(N-1,i|0));cur=i;
+ slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+ $('#bar').style.width=((i+1)/N*100)+'%';updTrk();$('#cnt').textContent=`${i+1} / ${N}`;$('#sfn').textContent=`3.2 · Relleu i corbes de nivell · ${i+1}/${N}`;
+ if(!isPresWin){try{history.replaceState(null,'','#s'+(i+1))}catch(e){}}
+ if(document.body.classList.contains('pres'))renderPV();
+ if(!remote)send(i);
+ if(!timerOn&&i>0&&document.body.classList.contains('pres'))startTimer();
+}
+const next=()=>show(cur+1),prev=()=>show(cur-1);
+function onMsg(d){if(!d||d.deck!==DK)return;if(d.t==='go'&&d.i!==cur)show(d.i,true);if(d.t==='hello')send(cur)}
+addEventListener('message',e=>onMsg(e.data));
+if(bc)bc.onmessage=e=>onMsg(e.data);
+
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2800)}
+const help=()=>$('#help').classList.toggle('on');
+
+/* tema */
+function toggleTheme(){const h=document.documentElement;const l=!h.classList.contains('light');h.classList.toggle('light',l);try{localStorage.setItem(DK+'theme',l?'light':'dark')}catch(e){}drawP3d();if(document.body.classList.contains('pres'))renderPV()}
+try{if(localStorage.getItem(DK+'theme')==='light')document.documentElement.classList.add('light')}catch(e){}
+
+/* presentador */
+function openPresenter(){
+ let w=null;
+ try{w=window.open(location.href.split('#')[0]+'#presenter',DK+'pres','width=1280,height=800')}catch(e){}
+ if(w){popup=w;toast('Finestra del presentador oberta. Arrossega-la a la pantalla del portàtil.');setTimeout(()=>send(cur),800)}
+ else{togglePV();toast('Aquest entorn no permet finestres noves: vista presentador aquí (S per sortir).')}
+}
+function togglePV(){document.body.classList.toggle('pres');if(document.body.classList.contains('pres'))renderPV()}
+function scaleMini(box){const ms=box.querySelector('.ms');if(ms)ms.style.transform=`scale(${box.clientWidth/1280})`}
+function mini(box,i){box.innerHTML='';if(i>=N){box.innerHTML='<div style="display:grid;place-items:center;height:100%;color:var(--mute);font:600 18px Inter,system-ui,sans-serif">Final de la presentació</div>';return}
+ const c=slides[i].cloneNode(true);c.classList.add('on');c.querySelectorAll('.notes').forEach(n=>n.remove());c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+ const oc=[...slides[i].querySelectorAll('canvas')],cc=[...c.querySelectorAll('canvas')];
+ cc.forEach((k,j)=>{try{k.getContext('2d').drawImage(oc[j],0,0)}catch(e){}});
+ const ms=document.createElement('div');ms.className='ms';ms.appendChild(c);box.appendChild(ms);scaleMini(box)}
+function renderPV(){
+ $('#pvCt').textContent=`${cur+1}/${N}`;
+ $('#pvTi').textContent=slides[cur].querySelector('h1,h2').textContent;
+ const b=+(slides[cur].dataset.block||0);$('#pvBk').textContent=b?`Bloc ${b} · ${BL[b]} · ${MIN[b]}`:'Inici';
+ mini($('#pvCur'),cur);mini($('#pvNx'),cur+1);
+ const n=slides[cur].querySelector('.notes');$('#pvN').innerHTML=n?n.innerHTML:'';$('#pvN').scrollTop=0;
+}
+if(window.ResizeObserver){const roM=new ResizeObserver(es=>es.forEach(e=>scaleMini(e.target)));roM.observe($('#pvCur'));roM.observe($('#pvNx'))}
+function startTimer(){if(timerOn)return;timerOn=true;t0=Date.now();$('#pvTg').textContent='Pausa'}
+function pauseTimer(){if(!timerOn)return;acc+=Date.now()-t0;timerOn=false;$('#pvTg').textContent='Continua'}
+setInterval(()=>{const ms=acc+(timerOn?Date.now()-t0:0),s=Math.floor(ms/1000);
+ $('#pvTm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ const d=new Date();$('#pvCk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},500);
+let fz=21;try{fz=+localStorage.getItem(DK+'nf')||21}catch(e){}
+function setNf(v){fz=Math.max(14,Math.min(40,v));document.documentElement.style.setProperty('--nf',fz+'px');try{localStorage.setItem(DK+'nf',fz)}catch(e){}}
+setNf(fz);
+
+/* tecles i botons */
+addEventListener('keydown',e=>{
+ if(e.target.matches('input[type=number],textarea'))return;
+ const k=e.key;
+ if(e.target.matches('input[type=range]')&&k.startsWith('Arrow'))return;
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='Home')show(0);else if(k==='End')show(N-1);
+ else if(k==='p'||k==='P'){if(!isPresWin)openPresenter()}
+ else if(k==='s'||k==='S'){if(!isPresWin)togglePV()}
+ else if(k==='f'||k==='F')full();
+ else if(k==='t'||k==='T')toggleTheme();
+ else if(k==='?'||k==='h'||k==='H')help();
+ else if(k==='Escape')$('#help').classList.remove('on');
+});
+function full(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#bPrev').onclick=prev;$('#bNext').onclick=next;$('#bPres').onclick=openPresenter;$('#bFull').onclick=full;$('#bHelp').onclick=help;$('#hClose').onclick=help;
+$('#pvPrev').onclick=prev;$('#pvNext').onclick=next;$('#pvX').onclick=()=>{if(isPresWin){try{window.close()}catch(e){}}else togglePV()};
+$('#pvTg').onclick=()=>timerOn?pauseTimer():startTimer();$('#pvRs').onclick=()=>{acc=0;t0=Date.now();if(!timerOn)$('#pvTg').textContent='Inicia'};
+$('#pvFm').onclick=()=>setNf(fz-2);$('#pvFp').onclick=()=>setNf(fz+2);$('#pvTh').onclick=toggleTheme;
+let hudT;addEventListener('mousemove',()=>{$('#hud').classList.add('show');clearTimeout(hudT);hudT=setTimeout(()=>$('#hud').classList.remove('show'),2500)});
+$$('.rev').forEach(r=>r.addEventListener('click',()=>r.classList.toggle('shown')));
+function segSel(id,fn){const box=$(id);box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...box.children].forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset)})}
+
+/* =================== EL TERRITORI DE PROVES =================== */
+const MW=8000,MH=5500;
+const g2=(x,y,cx,cy,sx,sy)=>{const a=(x-cx)/sx,b=(y-cy)/sy;return Math.exp(-(a*a+b*b)/2)};
+const TH=Math.atan2(1400,1000),CT=Math.cos(TH),ST=Math.sin(TH);
+const hh=(i,j)=>{let n=(i*374761393+j*668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295*2-1};
+function vn(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+ return (hh(i,j)*(1-u)+hh(i+1,j)*u)*(1-v)+(hh(i,j+1)*(1-u)+hh(i+1,j+1)*u)*v}
+function Zf(x,y){
+ let z=150+0.035*(MH-y);
+ z+=360*g2(x,y,2300,1700,950,950);                      // Puig Gran
+ z+=300*g2(x,y,5300,1400,850,800);                      // Puig Petit
+ {const u=(x-6300)*CT+(y-2800)*ST,v=-(x-6300)*ST+(y-2800)*CT;z+=150*Math.exp(-(u*u/1960000+v*v/230400)/2)} // carena SE
+ {const xv=3900+250*Math.sin(y/900),sv=Math.max(0,Math.min(1,(y-1700)/1200));z-=110*sv*Math.exp(-((x-xv)**2)/(2*280*280))} // riera
+ z-=50*g2(x,y,5600,4300,200,200);                       // dolina
+ z+=90*(0.5+0.5*Math.tanh((x-900)/60))*Math.exp(-((y-2600)**2)/(2*1100*1100)); // cingle
+ z+=12*Math.sin(x/530+y/770)*Math.sin(y/410-x/900);
+ z+=8*vn(x/650,y/650)+4*vn(x/320+17,y/320+5)+2*vn(x/160+3,y/160+11);
+ {const r=Math.hypot(x-2300,y-1700),a=Math.atan2(y-1700,x-2300),m=Math.max(0,Math.min(1,(r-300)/400))*Math.exp(-(((r-1100)/700)**2));z+=11*m*Math.sin(9*a+r/600+2*vn(x/900,y/900))}
+ {const r=Math.hypot(x-5300,y-1400),a=Math.atan2(y-1400,x-5300),m=Math.max(0,Math.min(1,(r-300)/400))*Math.exp(-(((r-1000)/650)**2));z+=9*m*Math.sin(8*a+1+r/700+2*vn(x/900+9,y/900))}
+ return z}
+const grids={};
+function grid(cell){if(grids[cell])return grids[cell];
+ const w=Math.round(MW/cell)+1,h=Math.round(MH/cell)+1,Z=new Float32Array(w*h),sx=MW/(w-1),sy=MH/(h-1);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)Z[j*w+i]=Zf(i*sx,j*sy);
+ return grids[cell]={Z,w,h,sx,sy}}
+const G=grid(40);
+let ZMIN=1e9,ZMAX=-1e9;for(const v of G.Z){if(v<ZMIN)ZMIN=v;if(v>ZMAX)ZMAX=v}
+ZMIN=Math.floor(ZMIN/50)*50;ZMAX=Math.ceil(ZMAX/50)*50;
+function gradAt(g,i,j){const{Z,w,h,sx,sy}=g,i0=Math.max(0,i-1),i1=Math.min(w-1,i+1),j0=Math.max(0,j-1),j1=Math.min(h-1,j+1);
+ return[(Z[j*w+i1]-Z[j*w+i0])/((i1-i0)*sx),(Z[j1*w+i]-Z[j0*w+i])/((j1-j0)*sy)]}
+function hsv(gx,gy,az,alt,ve){const nx=-ve*gx,ny=ve*gy,n=Math.hypot(nx,ny,1),A=az*RAD,E=alt*RAD;
+ return Math.max(0,(nx*Math.sin(A)*Math.cos(E)+ny*Math.cos(A)*Math.cos(E)+Math.sin(E))/n)}
+function shadeAt(gx,gy,o){if(o.multi){let s=0;const W=[[225,.25],[270,.25],[315,.3],[360,.2]];for(const[a,w]of W)s+=w*hsv(gx,gy,a,o.alt,o.ve);return Math.min(1,s*1.08)}return hsv(gx,gy,o.az,o.alt,o.ve)}
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const PAL={conv:['#3f7d4a','#74a65a','#b5cc78','#ece0a0','#d8b073','#b07c51','#e9e2d8'],
+ jet:['#00008f','#0050ff','#00d4ff','#7dff7a','#ffe600','#ff4800','#800000'],
+ vir:['#440154','#443983','#31688e','#21918c','#35b779','#90d743','#fde725']};
+const PALN={conv:'Convencional',jet:'Arc de Sant Martí',vir:'Perceptualment uniforme'};
+const NC=7;
+const cls=z=>Math.max(0,Math.min(NC-1,Math.floor((z-ZMIN)/(ZMAX-ZMIN)*NC)));
+function deut(c){const[r,g,b]=c;return[.367*r+.861*g-.228*b,.280*r+.673*g+.047*b,-.012*r+.043*g+.969*b].map(v=>Math.max(0,Math.min(255,v)))}
+function hsl(h,s,l){const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return[f(0)*255,f(8)*255,f(4)*255]}
+let TPI=null;
+function tpiGrid(){if(TPI)return TPI;const{Z,w,h}=G,I=new Float64Array((w+1)*(h+1));
+ for(let j=0;j<h;j++){let r=0;for(let i=0;i<w;i++){r+=Z[j*w+i];I[(j+1)*(w+1)+i+1]=I[j*(w+1)+i+1]+r}}
+ const R=6;TPI=new Float32Array(w*h);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const i0=Math.max(0,i-R),i1=Math.min(w-1,i+R),j0=Math.max(0,j-R),j1=Math.min(h-1,j+R);
+  const s=I[(j1+1)*(w+1)+i1+1]-I[j0*(w+1)+i1+1]-I[(j1+1)*(w+1)+i0]+I[j0*(w+1)+i0];TPI[j*w+i]=Z[j*w+i]-s/((i1-i0+1)*(j1-j0+1))}
+ return TPI}
+const SLP=[[0,[250,248,240]],[5,[248,228,160]],[12,[240,170,90]],[22,[214,90,60]],[35,[120,30,40]]];
+function slopeCol(d){for(let k=1;k<SLP.length;k++){if(d<=SLP[k][0]){const[a,ca]=SLP[k-1],[b,cb]=SLP[k],t=(d-a)/(b-a);return ca.map((v,n)=>v+(cb[n]-v)*t)}}return SLP[SLP.length-1][1]}
+/* render genèric: o={mode:'shade'|'hyps'|'combo'|'slope'|'aspect'|'tpi'|'paper', cell, az,alt,ve,multi, pal, cb, H,S (capes), pixel} */
+function render(cv,o){
+ o=Object.assign({mode:'shade',cell:20,az:315,alt:45,ve:2.5,multi:false,pal:'conv',cb:false,H:true,S:true},o);
+ const g=grid(o.cell),{Z,w,h}=g,img=new ImageData(w,h),D=img.data,P=PAL[o.pal].map(hex);
+ const T=o.mode==='tpi'?tpiGrid():null;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const k=j*w+i,z=Z[k];let c;const[gx,gy]=gradAt(g,i,j);
+  if(o.mode==='shade'){const s=shadeAt(gx,gy,o);const v=28+227*Math.min(1,s*1.05);c=[v,v,v*0.98]}
+  else if(o.mode==='hyps'){c=P[cls(z)]}
+  else if(o.mode==='combo'){const s=shadeAt(gx,gy,o);c=o.H?P[cls(z)].slice():[236,232,222];if(o.S){const m=0.30+0.85*s;c=c.map(v=>Math.min(255,v*m))}}
+  else if(o.mode==='slope'){c=slopeCol(Math.atan(Math.hypot(gx,gy))*180/Math.PI)}
+  else if(o.mode==='aspect'){const sl=Math.hypot(gx,gy);if(sl<0.015)c=[200,200,200];else{const asp=(Math.atan2(-gx,gy)*180/Math.PI+360)%360;c=hsl(asp,.5,.5+.12*Math.min(1,sl/0.2))}}
+  else if(o.mode==='tpi'){const t=Math.max(-1,Math.min(1,T[k]/25));c=t>0?[245-t*20,240-t*120,230-t*200]:[245+t*170,240+t*100,230+t*20]}
+  else c=[243,239,228];
+  if(o.cb)c=deut(c);
+  D[k*4]=c[0];D[k*4+1]=c[1];D[k*4+2]=c[2];D[k*4+3]=255}
+ const off=document.createElement('canvas');off.width=w;off.height=h;off.getContext('2d').putImageData(img,0,0);
+ const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=!o.pixel;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(off,0,0,cv.width,cv.height)}
+
+/* corbes de nivell: marching squares */
+function segs(g,lev){const{Z,w,h,sx,sy}=g,out=[];
+ for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){
+  const a=Z[j*w+i],b=Z[j*w+i+1],c=Z[(j+1)*w+i+1],d=Z[(j+1)*w+i];
+  const k=(a>lev?8:0)|(b>lev?4:0)|(c>lev?2:0)|(d>lev?1:0);if(k===0||k===15)continue;
+  const t=(p,q)=>(lev-p)/(q-p);
+  const T=[(i+t(a,b))*sx,j*sy],R=[(i+1)*sx,(j+t(b,c))*sy],B=[(i+t(d,c))*sx,(j+1)*sy],L=[i*sx,(j+t(a,d))*sy];
+  const add=(p,q)=>out.push([p[0],p[1],q[0],q[1]]);
+  switch(k){case 1:case 14:add(L,B);break;case 2:case 13:add(B,R);break;case 3:case 12:add(L,R);break;case 4:case 11:add(T,R);break;case 6:case 9:add(T,B);break;case 7:case 8:add(L,T);break;
+   case 5:case 10:{const hi=(a+b+c+d)/4>lev;if((k===5)===hi){add(L,T);add(B,R)}else{add(T,R);add(L,B)}break}}}
+ return out}
+const pth=S=>S.map(s=>`M${s[0].toFixed(0)} ${s[1].toFixed(0)}L${s[2].toFixed(0)} ${s[3].toFixed(0)}`).join('');
+const pthF=S=>S.map(s=>`M${s[0].toFixed(1)} ${s[1].toFixed(1)}L${s[2].toFixed(1)} ${s[3].toFixed(1)}`).join('');
+/* dolina: traços de depressió per als nivells que queden tancats dins l'anell */
+const DOL=[5600,4300];
+function dolLevels(eq){const zc=Zf(DOL[0],DOL[1]);let ring=1e9;for(let a=0;a<360;a+=10)ring=Math.min(ring,Zf(DOL[0]+420*Math.cos(a*RAD),DOL[1]+420*Math.sin(a*RAD)));
+ const L=[];for(let l=Math.ceil(zc/eq)*eq;l<ring;l+=eq)L.push(l);return L}
+function ticks(S,cx,cy,len,every){let p='';S.forEach((s,n)=>{if(n%every)return;const mx=(s[0]+s[2])/2,my=(s[1]+s[3])/2;let dx=s[3]-s[1],dy=-(s[2]-s[0]);const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;if(dx*(cx-mx)+dy*(cy-my)<0){dx=-dx;dy=-dy}p+=`M${mx.toFixed(0)} ${my.toFixed(0)}l${(dx*len).toFixed(0)} ${(dy*len).toFixed(0)}`});return p}
+/* capa de corbes en metres (viewBox 0 0 8000 5500) */
+function contourLayer(eq,o){o=Object.assign({col:'#5b3d22',op:0.85,w:0.8,mw:1.9,labels:false,dol:true,g:G},o);
+ let ord='',mst='',lab='',dep='';const dl=o.dol?dolLevels(eq):[];
+ for(let l=Math.ceil(ZMIN/eq)*eq;l<=ZMAX;l+=eq){const S=segs(o.g,l);if(!S.length)continue;
+  const isM=l%(eq*5)===0;if(isM)mst+=pth(S);else ord+=pth(S);
+  if(dl.includes(l)){const D=S.filter(s=>Math.hypot(s[0]-DOL[0],s[1]-DOL[1])<420);dep+=ticks(D,DOL[0],DOL[1],55,2)}
+  if(o.labels&&isM)lab+=labelsFor(S,l)}
+ return `<g fill="none" stroke="${o.col}" stroke-linejoin="round" opacity="${o.op}"><path d="${ord}" stroke-width="${o.w}" vector-effect="non-scaling-stroke"/><path d="${mst}" stroke-width="${o.mw}" vector-effect="non-scaling-stroke"/></g>`+
+  (dep?`<path d="${dep}" stroke="${o.col}" stroke-width="${o.w+0.4}" vector-effect="non-scaling-stroke" fill="none" opacity="${o.op}"/>`:'')+lab}
+const LANCH=[[1000,4700],[2500,3700],[4500,700],[7200,3800],[3300,5100],[6600,700],[1500,800],[7400,5200]];
+function labelsFor(S,l){let out='';const used=[];
+ for(const[ax,ay]of LANCH){let best=null,bd=520;for(const s of S){const mx=(s[0]+s[2])/2,my=(s[1]+s[3])/2,d=Math.hypot(mx-ax,my-ay);if(d<bd){bd=d;best=[mx,my]}}
+  if(best&&!used.some(u=>Math.hypot(u[0]-best[0],u[1]-best[1])<900)){used.push(best);
+   out+=`<text x="${best[0].toFixed(0)}" y="${(best[1]+50).toFixed(0)}" text-anchor="middle" font-size="150" font-weight="600" fill="#5b3d22" stroke="#f6f1e3" stroke-width="45" paint-order="stroke">${l}</text>`}}
+ return out}
+/* punts notables */
+function argmaxNear(cx,cy,r){let best=[cx,cy],bz=-1e9;for(let y=cy-r;y<=cy+r;y+=20)for(let x=cx-r;x<=cx+r;x+=20){const z=Zf(x,y);if(z>bz){bz=z;best=[x,y]}}return best}
+const PA=argmaxNear(2300,1650,400),PB=argmaxNear(5300,1400,400);
+const COL=(()=>{let best=null,bz=1e9;for(let t=0;t<=1;t+=0.01){const x=PA[0]+(PB[0]-PA[0])*t,y=PA[1]+(PB[1]-PA[1])*t,z=Zf(x,y);if(z<bz){bz=z;best=[x,y]}}
+ /* afinar: màxim perpendicular */let p=best,pz=-1e9;const dx=PB[0]-PA[0],dy=PB[1]-PA[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;for(let s=-500;s<=500;s+=10){const x=best[0]+nx*s,y=best[1]+ny*s,z=Zf(x,y);if(z<pz)continue;pz=z;p=[x,y]}
+ /* ara mínim al llarg de la carena en aquesta línia */return p})();
+const VAL=[3900+250*Math.sin(3300/900),3300],RID=[6300-300*CT,2800-300*ST];
+function mark(x,y,t,col){col=col||'#b0452e';return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="75" fill="${col}" stroke="#fff" stroke-width="22"/><text x="${(x+120).toFixed(0)}" y="${(y-80).toFixed(0)}" font-size="230" font-weight="700" fill="${col}" stroke="#f6f1e3" stroke-width="50" paint-order="stroke">${t}</text>`}
+function scaleBar(x,y,km,step){let s='';const n=km*1000/step;for(let k=0;k<n;k++)s+=`<rect x="${x+k*step}" y="${y}" width="${step}" height="70" fill="${k%2?'#f6f1e3':'#3a2a1c'}" stroke="#3a2a1c" stroke-width="12"/>`;
+ for(let k=0;k<=n;k++)s+=`<text x="${x+k*step}" y="${y-40}" text-anchor="middle" font-size="130" fill="#3a2a1c">${k*step>=1000?nf(k*step/1000,k*step%1000?1:0)+' km':k*step+(k===0?'':' m')}</text>`;return s}
+
+/* ---------- dibuixos ---------- */
+function drawHero(){render($('#heroCv'),{mode:'combo'});$('#heroOv').innerHTML=contourLayer(20,{op:.45,w:.6,mw:1.2})}
+function drawP3d(){const s=$('#p3d');if(!s)return;const g=grid(80),{Z,w,h}=g;let out='';const W=600,ox=20,ve=0.36;
+ for(let j=0;j<h;j+=2){const by=210+j*(150/h);let pts=[];for(let i=0;i<w;i++){pts.push([ox+i*W/(w-1),by-(Z[j*w+i]-ZMIN)*ve+60])}
+  const d='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+  out+=`<path d="${d}L${ox+W} 380L${ox} 380Z" fill="var(--bg)" stroke="none"/><path d="${d}" fill="none" stroke="var(--sea)" stroke-width="1.6" opacity="${(0.35+0.65*j/h).toFixed(2)}"/>`}
+ s.innerHTML=out}
+function drawVars(){render($('#cvAlt'),{mode:'hyps'});render($('#cvSlp'),{mode:'slope'});render($('#cvAsp'),{mode:'aspect'});render($('#cvTpi'),{mode:'tpi',cell:40})}
+/* precisió vs realisme */
+const PR=[['Dibuixos pictòrics',1.5,4.2],['Blocs diagrama',2.6,7.4],['Normals (hatxures)',4.6,5.2],['Ombrejat',3.6,8.6],['Corbes de nivell',8.6,2.3],['Tintes hipsomètriques',6.4,3.8],['MDE en 3D / combinació',8.4,8.8]];
+function drawPR(svg,showPts){const X=v=>70+v*46,Y=v=>370-v*34;
+ let s=`<rect x="70" y="30" width="460" height="340" rx="10" fill="var(--panel)" stroke="var(--line)"/>
+ <line x1="300" y1="30" x2="300" y2="370" stroke="var(--line)" stroke-dasharray="4 6"/><line x1="70" y1="200" x2="530" y2="200" stroke="var(--line)" stroke-dasharray="4 6"/>
+ <path d="M70 370 H540" stroke="var(--mute)" stroke-width="2" marker-end="url(#ar)"/><path d="M70 370 V20" stroke="var(--mute)" stroke-width="2"/>
+ <text x="530" y="400" text-anchor="end" font-size="16" font-weight="600" fill="var(--ink)">Precisió mètrica →</text>
+ <text transform="translate(40 370) rotate(-90)" font-size="16" font-weight="600" fill="var(--ink)">Realisme visual →</text>
+ <text x="80" y="54" font-size="13" fill="var(--mute)">realista però no mesurable</text><text x="520" y="360" text-anchor="end" font-size="13" fill="var(--mute)">precís però poc intuïtiu</text>`;
+ if(showPts)PR.forEach(([n,x,y],k)=>{const last=k===PR.length-1,ax=X(x)>400?'end':'start',dx=X(x)>400?-14:14;
+  const ly=last?Y(y)+30:Y(y)+5;s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${last?11:8}" fill="${last?'var(--coral)':'var(--sea)'}"/><text x="${X(x)+(last?0:dx)}" y="${ly}" text-anchor="${ax}" font-size="15" font-weight="600" fill="var(--ink)">${n}</text>`});
+ svg.innerHTML=s}
+/* MDE */
+let mdeCell=20;
+function drawMde(){render($('#cvMde'),{mode:'combo',cell:mdeCell,pixel:mdeCell>20});$('#mdeTag').textContent=`Cel·la de ${mdeCell} m`;
+ const P=PAL.conv;let h='';for(let r=-2;r<=2;r++)for(let c=-3;c<=3;c++){const z=Zf(PA[0]+c*100,PA[1]+r*100);h+=`<span style="background:${P[cls(z)]}">${Math.round(z)}</span>`}$('#mdeGrid').innerHTML=h}
+/* hatxures */
+let hachMode='slope';
+function drawHach(){const g=grid(40),{w,h,sx,sy}=g;let p='';const step=4,L=120;
+ for(let j=1;j<h-1;j+=step)for(let i=1+((j/step)%2?1:0);i<w-1;i+=step){const[gx,gy]=gradAt(g,i,j),sl=Math.hypot(gx,gy);if(sl<0.055)continue;
+  const ux=-gx/sl,uy=-gy/sl,x=i*sx,y=j*sy;let wd;
+  if(hachMode==='slope')wd=0.3+Math.min(1,(sl-0.05)/0.35)*5;else wd=0.3+Math.pow(1-hsv(gx,gy,315,45,3),1.3)*6;
+  p+=`<path d="M${(x-ux*L/2).toFixed(0)} ${(y-uy*L/2).toFixed(0)}l${(ux*L).toFixed(0)} ${(uy*L).toFixed(0)}" stroke-width="${wd.toFixed(2)}"/>`}
+ $('#hachSvg').innerHTML=`<g stroke="#3a2a1c" stroke-linecap="round" vector-effect="non-scaling-stroke" fill="none">${p}</g>`;
+ $('#hachSvg').querySelectorAll('path').forEach(e=>e.setAttribute('vector-effect','non-scaling-stroke'));
+ $('#hachTag').textContent=hachMode==='slope'?'Normals de pendent':'Normals d’ombra'}
+/* serra o vall */
+function drawSerra(){render($('#cvS1'),{mode:'shade',az:315,alt:40,ve:4});render($('#cvS2'),{mode:'shade',az:135,alt:40,ve:4})}
+/* ombrejat */
+const HO={az:315,alt:45,ve:2.5,multi:false};
+const dirN=a=>['N','NE','E','SE','S','SW','W','NW'][Math.round(a/45)%8];
+function drawHill(){render($('#cvHill'),Object.assign({mode:'shade'},HO));$('#hAzV').textContent=HO.az+'°';$('#hAltV').textContent=HO.alt+'°';
+ $('#hillTag').textContent=HO.multi?'Multidireccional':`Llum del ${dirN(HO.az)} · ${HO.az}°`}
+/* hipsomètric */
+const HY={pal:'conv',cb:false};
+function drawHyp(){render($('#cvHyp'),{mode:'hyps',pal:HY.pal,cb:HY.cb});$('#hypTag').textContent=PALN[HY.pal]+(HY.cb?' · deuteranopia':'');
+ $('#hypSw').innerHTML=PAL[HY.pal].map(c=>{const v=HY.cb?deut(hex(c)):hex(c);return `<span style="background:rgb(${v.map(Math.round).join(',')})"></span>`}).join('');
+ const st=(ZMAX-ZMIN)/NC;$('#hypSwl').innerHTML=Array.from({length:NC+1},(_,k)=>`<span>${Math.round(ZMIN+k*st)}</span>`).join('')}
+/* combinació */
+function drawCombo(){const H=$('#lyH').checked,S=$('#lyS').checked,C=$('#lyC').checked;
+ render($('#cvCombo'),H||S?{mode:'combo',H,S}:{mode:'paper'});$('#comboOv').innerHTML=C?contourLayer(20,{op:.7}):''}
+/* pla horitzontal */
+function drawPlane(){const s=$('#planeSvg');const b=200,X0=40,X1=600,hx=x=>{const c=230,sg=x<c?55:170;return 165*Math.exp(-(((x-c)/sg)**2))};
+ let prof='M'+X0+' '+b;for(let x=X0;x<=X1;x+=4)prof+=` L${x} ${(b-hx(x)).toFixed(1)}`;prof+=` L${X1} ${b}`;
+ let o=`<text x="${X0}" y="22" font-size="15" font-weight="600" fill="var(--mute)">PERFIL (vist de costat)</text><path d="${prof}Z" fill="var(--sea2)" stroke="var(--sea)" stroke-width="2.5"/>`;
+ const lv=[25,50,75,100,125,150],py=318,ry=0.32;
+ o+=`<text x="${X0}" y="${py-108}" font-size="15" font-weight="600" fill="var(--mute)">MAPA (vist des de dalt)</text><rect x="${X0}" y="${py-95}" width="${X1-X0}" height="190" rx="8" fill="#f3efe4" opacity=".95"/>`;
+ lv.forEach((L,k)=>{let xl=null,xr=null;for(let x=X0;x<=X1;x+=1){const v=hx(x);if(v>=L){if(xl===null)xl=x;xr=x}}if(xl===null)return;const y=b-L;
+  o+=`<line x1="${X0-10}" y1="${y}" x2="${X1}" y2="${y}" stroke="var(--coral)" stroke-width="1" stroke-dasharray="5 5" opacity=".7"/><text x="${X1+6}" y="${y+4}" font-size="12" fill="var(--coral)" font-family="JetBrains Mono">${L} m</text>
+  <line x1="${xl}" y1="${y}" x2="${xl}" y2="${py}" stroke="var(--mute)" stroke-width=".8" stroke-dasharray="2 4" opacity=".6"/><line x1="${xr}" y1="${y}" x2="${xr}" y2="${py}" stroke="var(--mute)" stroke-width=".8" stroke-dasharray="2 4" opacity=".6"/>
+  <circle cx="${xl}" cy="${y}" r="3.5" fill="var(--coral)"/><circle cx="${xr}" cy="${y}" r="3.5" fill="var(--coral)"/>`;
+  const cx=(xl+xr)/2,rx=(xr-xl)/2;o+=`<ellipse cx="${cx}" cy="${py}" rx="${rx}" ry="${Math.min(88,rx*ry+18-k*2)}" fill="none" stroke="#5b3d22" stroke-width="${L%50?1.2:2.4}"/>`});
+ o+=`<text x="120" y="${py+108}" font-size="14" fill="var(--coral)" font-weight="600">← juntes: pendent fort</text><text x="470" y="${py+108}" font-size="14" fill="var(--sea)" font-weight="600" text-anchor="middle">separades: suau →</text>`;
+ s.innerHTML=o}
+/* equidistància */
+let EQ=20;
+function drawEq(){$('#eqOv').innerHTML=contourLayer(EQ,{op:.9,w:.7,mw:1.8,labels:EQ>=20});$('#eqTag').textContent=`Equidistància ${EQ} m · mestres cada ${EQ*5} m`}
+/* tipus de corbes (esquema) */
+function drawTypes(){const Wd=600,Ht=400,cell=4,w=Wd/cell+1,h=Ht/cell+1,Z=new Float32Array(w*h);
+ const f=(x,y)=>20+280*g2(x,y,165,200,72,80)+100/(1+Math.exp((Math.hypot(x-450,y-215)-140)/18))+0.08*(x-450)*(Math.hypot(x-450,y-215)<190?1:0.3)-40*g2(x,y,480,230,25,25);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)Z[j*w+i]=f(i*cell,j*cell);
+ const g={Z,w,h,sx:cell,sy:cell};let ord='',mst='',int='',dep='',lab='';
+ for(let l=20;l<=340;l+=20){const S=segs(g,l);if(l%100===0){mst+=pthF(S);const top=S.reduce((a,s)=>s[1]<a[1]?s:a,[0,1e9]);if(top[1]<1e9)lab+=`<text x="${top[0].toFixed(0)}" y="${(top[1]+4).toFixed(0)}" font-size="12" font-weight="700" fill="#5b3d22" stroke="#f3efe4" stroke-width="4" paint-order="stroke" text-anchor="middle">${l}</text>`}else ord+=pthF(S)}
+ for(let l=30;l<=330;l+=20){const S=segs(g,l).filter(s=>{const mx=(s[0]+s[2])/2,my=(s[1]+s[3])/2;const gx=(f(mx+3,my)-f(mx-3,my))/6,gy=(f(mx,my+3)-f(mx,my-3))/6;return Math.hypot(gx,gy)<0.3&&mx>300&&Math.hypot(mx-480,my-230)>50});int+=pthF(S)}
+ const zc=f(480,230);let ring=1e9;for(let a=0;a<360;a+=10)ring=Math.min(ring,f(480+55*Math.cos(a*RAD),230+55*Math.sin(a*RAD)));
+ for(let l=Math.ceil(zc/20)*20;l<ring;l+=20){const S=segs(g,l).filter(s=>Math.hypot(s[0]-480,s[1]-230)<55);dep+=pthF(S);dep+=ticks(S,480,230,6,1)}
+ $('#typesSvg').innerHTML=`<g fill="none" stroke="#6b4a2b"><path d="${ord}" stroke-width="1.1"/><path d="${mst}" stroke-width="2.6"/><path d="${int}" stroke-width="1.8" stroke-dasharray="7 5"/></g><path d="${dep}" fill="none" stroke="#b0452e" stroke-width="2"/>${lab}
+ <text x="165" y="206" text-anchor="middle" font-size="14" fill="#3a2a1c">▲</text><text x="480" y="276" text-anchor="middle" font-size="13" font-weight="600" fill="#b0452e">dolina</text>`}
+/* formes */
+function formSvg(id,f,o){const n=60,Z=new Float32Array(n*n),c=200/(n-1);for(let j=0;j<n;j++)for(let i=0;i<n;i++)Z[j*n+i]=f(i/(n-1),j/(n-1));
+ const g={Z,w:n,h:n,sx:c,sy:c};let p='',lab='';
+ for(let l=o.l0;l<=o.l1;l+=o.eq){const S=segs(g,l);p+=pthF(S);if(o.lab&&S.length&&((l-o.l0)/o.eq)%2===0){const pick=o.lab(S);if(pick)lab+=`<text x="${pick[0].toFixed(0)}" y="${(pick[1]+4).toFixed(0)}" font-size="12" font-weight="700" fill="#5b3d22" stroke="#f3efe4" stroke-width="4" paint-order="stroke" text-anchor="middle">${l}</text>`}}
+ $(id).innerHTML=`<path d="${p}" fill="none" stroke="#6b4a2b" stroke-width="1.6"/>${o.extra||''}${lab}`}
+const edgeL=S=>{const s=S.reduce((a,s)=>s[0]<a[0]?s:a,[1e9,0]);return s[0]<1e9?[s[0]+14,s[1]]:null};
+function drawForms(){
+ formSvg('#fV',(x,y)=>400-160*y+140*Math.sqrt((x-.5)**2+0.003),{l0:260,l1:420,eq:20,lab:edgeL,
+  extra:`<path d="M100 20 L100 190" stroke="#2f7fb0" stroke-width="3" stroke-dasharray="7 4"/><path d="M92 170 L100 190 L108 170" fill="none" stroke="#2f7fb0" stroke-width="3"/>`});
+ formSvg('#fU',(x,y)=>400-160*y-140*Math.sqrt((x-.5)**2+0.012),{l0:200,l1:400,eq:20,lab:edgeL,
+  extra:`<path d="M100 12 L100 190" stroke="#b0452e" stroke-width="2.5" stroke-dasharray="3 5"/>`});
+ formSvg('#fC',(x,y)=>200+150*g2(x,y,.18,.5,.2,.22)+150*g2(x,y,.82,.5,.2,.22)-30*Math.abs(y-.5),{l0:200,l1:340,eq:20,
+  extra:`<g stroke="#b0452e" stroke-width="3.5"><path d="M92 92 L108 108 M108 92 L92 108"/></g><text x="100" y="128" text-anchor="middle" font-size="13" font-weight="700" fill="#b0452e">coll</text><text x="36" y="104" text-anchor="middle" font-size="13" fill="#3a2a1c">▲</text><text x="164" y="104" text-anchor="middle" font-size="13" fill="#3a2a1c">▲</text>`});
+ formSvg('#fP',(x,y)=>300+110*Math.tanh((x-.48-0.08*Math.sin(y*5))/0.03)+80*x,{l0:200,l1:480,eq:20,
+  extra:`<text x="150" y="190" font-size="12" font-weight="600" fill="#b0452e">cingle</text>`})}
+/* repte de lectura */
+function drawRead(){let o=contourLayer(20,{op:1,w:.9,mw:2.1,labels:true});
+ o+=mark(VAL[0],VAL[1],'A')+mark(COL[0],COL[1],'B')+mark(PA[0],PA[1],'C')+mark(DOL[0],DOL[1],'D')+mark(RID[0],RID[1],'E');
+ o+=`<g transform="translate(7550 650)"><path d="M0 -330 L-110 0 L0 -70 L110 0Z" fill="#3a2a1c"/><text y="140" text-anchor="middle" font-size="190" font-weight="700" fill="#3a2a1c">N</text></g>`;
+ $('#rdOv').innerHTML=o}
+/* calcula-ho tu */
+const PP=[2300,3350],PQ=PA;
+function drawPQ(){const zp=Math.round(Zf(PP[0],PP[1])),zq=Math.round(Zf(PQ[0],PQ[1])),d=Math.hypot(PQ[0]-PP[0],PQ[1]-PP[1]),dh=zq-zp,pc=dh/d*100,dg=Math.atan(dh/d)/RAD;
+ let o=contourLayer(20,{op:.95,w:.8,mw:2,labels:false});
+ o+=`<line x1="${PP[0]}" y1="${PP[1]}" x2="${PQ[0]}" y2="${PQ[1]}" stroke="#b0452e" stroke-width="2.5" stroke-dasharray="10 8" vector-effect="non-scaling-stroke"/>`;
+ o+=mark(PP[0],PP[1],`P · ${zp} m`)+mark(PQ[0],PQ[1],`Q · ${zq} m`);
+ o+=`<rect x="4300" y="4650" width="3500" height="680" rx="60" fill="#f6f1e3" opacity=".92"/>`+scaleBar(4500,5050,2,500);
+ $('#pqOv').innerHTML=o;
+ $('#pqSol').innerHTML=`<div class="steps" style="font-size:16px;line-height:1.7"><div>Δh = ${zq} − ${zp} = <b>${dh} m</b></div><div>d ≈ <b>${nf(Math.round(d/10)*10,0)} m</b></div><div>${dh} / ${nf(Math.round(d/10)*10,0)} × 100 ≈ <b>${nf(pc,1)} %</b></div><div>arctan(${nf(dh/d,3)}) ≈ <b>${nf(dg,1)}°</b></div></div>`}
+/* perfil */
+const A1=[300,2000],A2=[7700,3000];let pfVe=3;
+function drawPf(){render($('#cvPf'),{mode:'combo'});
+ $('#pfOv').innerHTML=contourLayer(20,{op:.5,w:.6,mw:1.3})+`<line x1="${A1[0]}" y1="${A1[1]}" x2="${A2[0]}" y2="${A2[1]}" stroke="#b0452e" stroke-width="3" vector-effect="non-scaling-stroke"/>`+
+  `<text x="${A1[0]+60}" y="${A1[1]-120}" font-size="240" font-weight="700" fill="#b0452e" stroke="#fff" stroke-width="40" paint-order="stroke">A</text><text x="${A2[0]-340}" y="${A2[1]-120}" font-size="240" font-weight="700" fill="#b0452e" stroke="#fff" stroke-width="40" paint-order="stroke">A′</text>`;
+ drawPfProf()}
+function drawPfProf(){const L=Math.hypot(A2[0]-A1[0],A2[1]-A1[1]),x0=60,x1=620,W=x1-x0,sc=W/L,base=290,n=280;let pts=[];
+ for(let k=0;k<=n;k++){const t=k/n,z=Zf(A1[0]+(A2[0]-A1[0])*t,A1[1]+(A2[1]-A1[1])*t);pts.push([x0+t*W,base-(z-ZMIN+20)*sc*pfVe])}
+ const d='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+ let o=`<line x1="${x0}" y1="${base}" x2="${x1}" y2="${base}" stroke="var(--mute)"/><path d="${d}L${x1} ${base}L${x0} ${base}Z" fill="var(--sea2)" stroke="var(--sea)" stroke-width="2.5"/>`;
+ o+=`<text x="${x0}" y="${base+24}" font-size="15" font-weight="700" fill="var(--coral)">A</text><text x="${x1}" y="${base+24}" text-anchor="end" font-size="15" font-weight="700" fill="var(--coral)">A′</text>`;
+ o+=`<text x="${x0}" y="22" font-size="14" fill="var(--mute)">Exageració vertical ${pfVe}× · horitzontal ${nf(L/1000,1)} km</text>`;
+ const tk=pfVe===1?200:pfVe===3?100:50;for(let z=Math.ceil(ZMIN/tk)*tk;z<=ZMAX;z+=tk){const y=base-(z-ZMIN+20)*sc*pfVe;if(y<34)break;o+=`<line x1="${x0-6}" y1="${y}" x2="${x0}" y2="${y}" stroke="var(--mute)"/><text x="${x0-10}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)" font-family="JetBrains Mono">${z}</text>`}
+ $('#pfSvg').innerHTML=o}
+/* pendent: triangle */
+function drawSl(){const p=+$('#slR').value,deg=Math.atan(p/100)/RAD,svg=$('#slSvg');const ox=60,oy=300,maxW=480,maxH=260;
+ let wd=maxW,ht=wd*p/100;if(ht>maxH){ht=maxH;wd=ht*100/Math.max(p,0.01)}
+ svg.innerHTML=`<path d="M${ox} ${oy} L${ox+wd} ${oy} L${ox+wd} ${oy-ht}Z" fill="var(--sea2)" stroke="var(--sea)" stroke-width="2.5"/>
+ <path d="M${ox+60} ${oy} A60 60 0 0 0 ${(ox+60*Math.cos(deg*RAD)).toFixed(1)} ${(oy-60*Math.sin(deg*RAD)).toFixed(1)}" fill="none" stroke="var(--coral)" stroke-width="3"/>
+ <text x="${ox+70}" y="${oy-12}" font-size="17" font-weight="700" fill="var(--coral)">${nf(deg,1)}°</text>
+ <text x="${ox+wd/2}" y="${oy+26}" text-anchor="middle" font-size="15" fill="var(--mute)">d (horitzontal) = 100</text>
+ <text x="${ox+wd+10}" y="${oy-ht/2}" font-size="15" fill="var(--mute)">Δh = ${p}</text>
+ ${p>=100?`<path d="M${ox} ${oy} L${ox+Math.min(wd,ht)} ${oy-Math.min(wd,ht)}" stroke="var(--coral)" stroke-dasharray="4 4" stroke-width="1.5"/>`:''}`;
+ $('#slP').textContent=p+' %';$('#slD').textContent=nf(deg,1)+'°'}
+/* clinòmetre */
+function drawCl(){const a=+$('#clA').value,d=Math.max(1,+$('#clD').value||120),z0=+$('#clZ').value||0,h=d*Math.tan(a*RAD);$('#clAV').textContent=a+'°';
+ const ox=70,oy=270,sx=440/d,hh=Math.min(230,h*sx);const tx=ox+440;
+ $('#clSvg').innerHTML=`<path d="M20 ${oy+12} L${tx-230} ${oy+12} C${tx-110} ${oy+12} ${tx-70} ${oy-36-hh} ${tx} ${oy-36-hh} C${tx+60} ${oy-36-hh} ${tx+90} ${oy+12} ${tx+200} ${oy+12} L630 ${oy+12} L630 330 L20 330Z" fill="var(--earth)" opacity=".35"/>
+ <circle cx="${ox}" cy="${oy-40}" r="9" fill="var(--ink)"/><path d="M${ox} ${oy-31} L${ox} ${oy-2} M${ox} ${oy-2} L${ox-9} ${oy+12} M${ox} ${oy-2} L${ox+9} ${oy+12} M${ox} ${oy-22} L${ox+14} ${oy-36}" stroke="var(--ink)" stroke-width="3" fill="none"/>
+ <line x1="${ox+14}" y1="${oy-36}" x2="${tx}" y2="${oy-36}" stroke="var(--mute)" stroke-dasharray="6 5"/>
+ <line x1="${ox+14}" y1="${oy-36}" x2="${tx}" y2="${oy-36-hh}" stroke="var(--coral)" stroke-width="2.5"/>
+ <line x1="${tx}" y1="${oy-36}" x2="${tx}" y2="${oy-36-hh}" stroke="var(--sea)" stroke-width="2.5" stroke-dasharray="4 3"/>
+ <path d="M${ox+84} ${oy-36} A70 70 0 0 0 ${(ox+14+70*Math.cos(Math.atan2(hh,tx-ox-14))).toFixed(1)} ${(oy-36-70*Math.sin(Math.atan2(hh,tx-ox-14))).toFixed(1)}" fill="none" stroke="var(--coral)" stroke-width="2"/>
+ <text x="${ox+92}" y="${oy-44}" font-size="16" font-weight="700" fill="var(--coral)">α = ${a}°</text>
+ <text x="${(ox+tx)/2}" y="${oy-14}" text-anchor="middle" font-size="14" fill="var(--mute)">d = ${d} m (del mapa)</text>
+ <text x="${tx+10}" y="${oy-36-hh/2}" font-size="15" font-weight="600" fill="var(--sea)">h = ${nf(h,0)} m</text>`;
+ $('#clSteps').innerHTML=`<div>h = d × tan α = ${d} × tan ${a}° = <b>${nf(h,0)} m</b></div><div>Altitud = ${z0} + ${nf(h,0)} = <b>${nf(z0+h,0)} m</b></div>`}
+
+/* ---------- connexions ---------- */
+$('#prShow').onclick=()=>drawPR($('#prChart'),true);
+let srOn=false;$('#srShow').onclick=()=>{srOn=!srOn;$$('#cvS1,#cvS2').forEach((c,k)=>{c.parentNode.querySelector('.tag').textContent=srOn?(k?'Imatge 2 · llum del SE (135°)':'Imatge 1 · llum del NW (315°)'):'Imatge '+(k+1)})};
+segSel('#mdeRes',d=>{mdeCell=+d.r;drawMde()});
+segSel('#hachMode',d=>{hachMode=d.m;drawHach()});
+$('#hAz').oninput=e=>{HO.az=+e.target.value;drawHill()};$('#hAlt').oninput=e=>{HO.alt=+e.target.value;drawHill()};
+segSel('#hVe',d=>{HO.ve=+d.v;drawHill()});$('#hMulti').onchange=e=>{HO.multi=e.target.checked;drawHill()};
+segSel('#hypPal',d=>{HY.pal=d.p;drawHyp()});$('#hypCb').onchange=e=>{HY.cb=e.target.checked;drawHyp()};
+$$('#lyH,#lyS,#lyC').forEach(c=>c.onchange=drawCombo);
+segSel('#eqSel',d=>{EQ=+d.e;drawEq()});
+segSel('#pfVe',d=>{pfVe=+d.v;drawPfProf()});
+$('#slR').oninput=drawSl;$('#clA').oninput=drawCl;$('#clD').oninput=drawCl;$('#clZ').oninput=drawCl;
+
+function drawAll(){drawHero();drawP3d();drawVars();drawPR($('#prChart'),false);drawPR($('#prChart2'),true);drawMde();drawHach();drawSerra();drawHill();drawHyp();
+ $('#hypOv').innerHTML=contourLayer(50,{op:.35,w:.5,mw:.9,dol:false});drawCombo();drawPlane();drawEq();drawTypes();drawForms();drawRead();drawPQ();drawPf();drawSl();drawCl()}
+drawAll();
+
+/* inici */
+const m=location.hash.match(/^#s(\d+)$/);
+if(isPresWin){document.body.classList.add('pres');$('#pvX').textContent='Tanca';show(0,true);if(opener)try{opener.postMessage({deck:DK,t:'hello'},'*')}catch(e){};try{bc&&bc.postMessage({deck:DK,t:'hello'})}catch(e){}}
+else show(m?(+m[1]-1):0,true);
+if(!isPresWin)setTimeout(()=>toast('P: finestra del presentador · F: pantalla completa · ?: ajuda'),600);
+}
+</script>
+</body>
+</html>
