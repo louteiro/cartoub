@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pràctica QGIS · La mateixa dada, tres camins (WMS, SHP, GPKG)</title>
+<meta name="claude:search" content="Presentació de classe interactiva en català per a una pràctica de QGIS de 45 minuts: WMS, Shapefile i GeoPackage. Mostra on es guarda el sistema de referència (.prj i gpkg_spatial_ref_sys), la diferència entre assignar i reprojectar, les malles ED50 a ETRS89, els tres nords i les àrees segons la projecció. Diapositives fosques amb mapes de Catalunya, vista de presentador i fragments de codi Python per a la consola de QGIS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mateixa família visual que 3.1 Topografia. Pràctica de 45 min: WMS, Shapefile i GeoPackage connectats amb geodèsia, projeccions, UTM i topografia.
+   Dades: ICGC Divisions administratives (CC BY 4.0); contorns Natural Earth; xifres calculades amb PROJ 9 (pyproj). */
+/* VOICE: classe universitària clara i pausada que fa pensar; mateixa família visual que les sessions 2.x (geodèsia, UTM, SRC).
+   IDEA: la presentació es comporta com la pantalla d'una estació total / controlador GNSS: graella, lectures, punts mesurats.
+   PICTURE: perfil del terreny escombrat per un làser, amb estació, satèl·lits i núvol de punts; interactius de càlcul a cada bloc.
+   COLOUR: fons pissarra marina (#0c1a1d), cian per a la graella i les mesures, corall per als punts i les alertes. Tema clar (T) per a projector.
+   TYPE: Space Grotesk títols, Inter text, JetBrains Mono per a lectures i coordenades. LAYOUT: escenari 16:9 fix de 1280×720 escalat. */
+:root{--bg:#0c1a1d;--bg2:#112529;--panel:rgba(255,255,255,.045);--line:rgba(150,215,222,.18);--ink:#e9f3f3;--mute:#93abae;--sea:#4cc3d9;--sea2:rgba(76,195,217,.15);--coral:#ff6f59;--coral2:rgba(255,111,89,.16);--grid:rgba(76,195,217,.07);--earth:#c9a46a;color-scheme:dark}
+html.light{--bg:#f5f9f9;--bg2:#e8f1f2;--panel:#ffffff;--line:rgba(12,40,46,.14);--ink:#0c1a1d;--mute:#4b6266;--sea:#0a7d93;--sea2:rgba(10,125,147,.1);--coral:#dc4529;--coral2:rgba(220,69,41,.1);--grid:rgba(10,125,147,.07);--earth:#9a6f2e;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#deck{position:fixed;inset:0;background:var(--bg)}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/80px 80px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/80px 80px,radial-gradient(900px 500px at 85% 0%,var(--sea2),transparent 70%),var(--bg);overflow:hidden}
+.sf{position:absolute;bottom:18px;left:72px;right:72px;display:flex;justify-content:space-between;font:500 13px Inter,system-ui,sans-serif;color:var(--mute);pointer-events:none}
+.slide{position:absolute;inset:0;padding:62px 72px 62px;display:flex;flex-direction:column;gap:20px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .4s,transform .4s,visibility 0s .4s}
+.slide.on{opacity:1;visibility:visible;transform:none;transition:opacity .4s,transform .4s}
+.slide .notes{display:none}
+.kick{font:600 15px Inter,system-ui,sans-serif;color:var(--sea);display:flex;gap:10px;align-items:center}
+.kick b{font:600 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--bg);background:var(--sea);padding:2px 8px;border-radius:5px}
+.kick b.p{background:var(--coral);color:#fff}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h1{font-size:66px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:42px;font-weight:600;letter-spacing:-.015em}
+h3{font-size:23px;font-weight:600}
+p{margin:0}
+.lead{font-size:22px;color:var(--mute);max-width:900px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;flex:1;min-height:0;align-items:start}
+.c64{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.c46{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px}
+.card h3{margin-bottom:8px}
+ul.l{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:20px}
+ul.l li{padding-left:26px;position:relative}
+ul.l li::before{content:"";position:absolute;left:4px;top:.55em;width:9px;height:9px;border-radius:50%;border:2px solid var(--sea)}
+.q{display:flex;gap:14px;align-items:flex-start;background:var(--coral2);border-radius:12px;padding:14px 18px;font-size:19px}
+.q i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--coral);color:#fff;font:700 18px 'Space Grotesk',system-ui,sans-serif;display:grid;place-items:center;font-style:normal}
+.warn{color:var(--coral);font-weight:600}.hl{color:var(--sea);font-weight:600}
+table.t{width:100%;border-collapse:collapse;font-size:18px}
+.t th{font:600 14px Inter,system-ui,sans-serif;color:var(--mute);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+.t td{padding:9px 12px;border-bottom:1px solid var(--line)}
+.t td.n{font-family:'JetBrains Mono',ui-monospace,monospace;text-align:right;white-space:nowrap}
+.chip{display:inline-block;font:600 13px Inter,system-ui,sans-serif;padding:2px 9px;border-radius:99px;background:var(--sea2);color:var(--sea);white-space:nowrap}
+.chip.c{background:var(--coral2);color:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 15px Inter,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--sea)}button:focus-visible,input:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+button.on{background:var(--sea);color:var(--bg);border-color:var(--sea)}
+input[type=range]{width:100%;accent-color:var(--coral);height:30px}
+input[type=number]{font:600 22px 'JetBrains Mono',ui-monospace,monospace;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+label{font:500 14px Inter,system-ui,sans-serif;color:var(--mute);display:block;margin-bottom:4px}
+.ro{font:600 24px 'JetBrains Mono',ui-monospace,monospace;padding:12px 18px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.ro small{display:block;font:500 15px Inter,system-ui,sans-serif;color:var(--mute);margin-top:4px}
+.ro.big{font-size:34px}
+.steps{font:500 18px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);line-height:1.8}.steps b{color:var(--ink)}
+svg text{font-family:Inter,sans-serif}
+.rev{cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:border-color .2s}
+.rev:hover{border-color:var(--sea)}
+.rev .a{display:none;color:var(--sea);font-size:17px;border-top:1px dashed var(--line);padding-top:8px}
+.rev.shown .a{display:block}.rev .h{font:500 13px Inter,system-ui,sans-serif;color:var(--mute)}.rev.shown .h{display:none}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.job{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;font-size:19px}
+.job .n{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--sea);display:grid;place-items:center;font:700 17px 'Space Grotesk',system-ui,sans-serif;color:var(--sea)}
+.opt{display:flex;gap:14px;align-items:center;font-size:24px;padding:16px 20px;text-align:left;width:100%;min-height:64px}
+.opt b{font:700 22px 'Space Grotesk',system-ui,sans-serif;width:38px;height:38px;border-radius:50%;background:var(--sea2);color:var(--sea);display:grid;place-items:center;flex:none}
+.opt.ok{background:var(--sea);color:var(--bg);border-color:var(--sea)}.opt.ok b{background:var(--bg);color:var(--sea)}
+.opt.no{opacity:.45}
+.dv{flex-direction:row!important;align-items:center;gap:56px!important}
+.dvn{font:700 300px/0.8 'Space Grotesk',system-ui,sans-serif;color:transparent;-webkit-text-stroke:3px var(--sea);flex:none;width:260px;text-align:center}
+.dvt{display:flex;flex-direction:column;gap:22px}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative;margin:14px 0 6px}
+.route::before{content:"";position:absolute;left:8%;right:8%;top:22px;height:3px;background:linear-gradient(90deg,var(--sea),var(--coral))}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;cursor:pointer;padding:0 6px 12px;border-radius:12px}
+.stop:hover{background:var(--panel)}
+.stop .dot{width:46px;height:46px;border-radius:50%;background:var(--bg);border:3px solid var(--sea);display:grid;place-items:center;font:700 20px 'Space Grotesk',system-ui,sans-serif;color:var(--sea);margin-bottom:6px}
+.stop h3{font-size:21px}.stop p{font-size:15px;color:var(--mute)}.stop .mn{font:600 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--coral)}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;position:relative;padding-top:30px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:12px;height:3px;background:linear-gradient(90deg,var(--line),var(--sea),var(--coral))}
+.ev{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px}
+.ev::before{content:"";position:absolute;top:-24px;left:16px;width:14px;height:14px;border-radius:50%;background:var(--sea)}
+.ev.old::before{background:var(--mute)}.ev.key::before{background:var(--coral)}
+.ev .yr{font:700 17px 'JetBrains Mono',ui-monospace,monospace;color:var(--sea)}.ev.key .yr{color:var(--coral)}.ev.old .yr{color:var(--mute)}
+.ev h3{font-size:19px}.ev p{font-size:14.5px;color:var(--mute);line-height:1.4}
+.ev .pr{font:600 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--ink)}
+.trk{position:absolute;top:20px;right:72px;display:flex;gap:6px;z-index:3}
+.trk button{min-height:26px;padding:3px 10px;font:600 12px Inter,system-ui,sans-serif;border-radius:99px;color:var(--mute);background:transparent}
+.trk button.on{background:var(--sea);color:var(--bg);border-color:var(--sea)}.trk button.dn{color:var(--sea);border-color:var(--sea2)}
+/* escala de precisió */
+.lad{display:flex;flex-direction:column;gap:10px}
+.lr{display:grid;grid-template-columns:250px minmax(0,1fr) 230px;gap:14px;align-items:center;font-size:17px;cursor:pointer;padding:4px 6px;border-radius:10px}
+.lr:hover{background:var(--panel)}
+.lr .tr{position:relative;height:30px;border-radius:6px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/20% 100%}
+.lr .bx{position:absolute;top:4px;bottom:4px;border-radius:6px;background:var(--sea)}
+.lr.c .bx{background:var(--coral)}
+.lr .u{color:var(--mute);font-size:15px}.lr .v{font:600 15px 'JetBrains Mono',ui-monospace,monospace;color:var(--ink)}
+.axis{display:grid;grid-template-columns:250px minmax(0,1fr) 230px;gap:14px;font:500 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute)}
+.axis div{display:flex;justify-content:space-between}
+/* graella DoD */
+.dod{display:grid;grid-template-columns:repeat(6,72px);gap:4px}
+.dod button{height:62px;min-height:0;padding:0;border-radius:6px;font:600 15px 'JetBrains Mono',ui-monospace,monospace;color:transparent;border:1px solid var(--line)}
+.dod.show button{color:var(--ink)}
+.legal{font-size:12.5px;color:var(--mute);line-height:1.45}
+.pulse{animation:pu 2.2s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pu{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+.sweep{animation:sw 5s ease-in-out infinite alternate;transform-origin:640px 40px}
+@keyframes sw{0%{transform:rotate(-24deg)}100%{transform:rotate(24deg)}}
+@media (prefers-reduced-motion:reduce){.slide{transition:none}.pulse,.sweep{animation:none}}
+/* HUD */
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--coral);transition:width .3s;z-index:5}
+#hud{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;align-items:center;z-index:6;opacity:0;transition:opacity .3s}
+#hud.show,#hud:hover{opacity:1}
+#hud span{font:600 14px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute);padding:0 6px}
+#toast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);background:var(--sea);color:var(--bg);font:600 15px Inter,system-ui,sans-serif;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .3s;z-index:9;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#help{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:8}
+#help.on{display:grid}
+#help .card{background:var(--bg2);max-width:580px;width:92vw}
+#help table{width:100%;font-size:16px;border-collapse:collapse}#help td{padding:6px 4px;border-bottom:1px solid var(--line)}
+#help td:first-child{font-family:'JetBrains Mono',ui-monospace,monospace;color:var(--sea);white-space:nowrap;width:150px}
+/* Presentador */
+#pv{display:none;position:fixed;inset:0;background:var(--bg);color:var(--ink);grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto minmax(0,1fr);gap:14px;padding:14px}
+body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display:none}
+#pvTop{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#pvTop .ct{font:700 26px 'JetBrains Mono',ui-monospace,monospace;color:var(--sea)}
+#pvTop .ti{font:600 20px 'Space Grotesk',system-ui,sans-serif;flex:1;min-width:200px}
+#pvTop .tm{font:700 30px 'JetBrains Mono',ui-monospace,monospace}#pvTop .ck{font:500 18px 'JetBrains Mono',ui-monospace,monospace;color:var(--mute)}
+#pvTop .bk{font:600 14px Inter,system-ui,sans-serif;color:var(--coral)}
+#pvL{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.mini{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/40px 40px,var(--bg);flex:none}
+.mini .ms{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;pointer-events:none}
+.mini.nx{width:62%;opacity:.85}
+.lbl{font:600 13px Inter,system-ui,sans-serif;color:var(--mute)}
+#pvN{overflow:auto;padding-right:6px;font-size:var(--nf,21px);line-height:1.55}
+#pvN .x{background:var(--sea2);border-radius:12px;padding:12px 18px;margin-bottom:14px}
+#pvN .x ul{margin:6px 0 0;padding-left:1.1em}#pvN .x li{margin:3px 0}
+#pvN h4{margin:0;font:700 14px Inter,system-ui,sans-serif;color:var(--sea)}
+#pvN .g h4{margin-bottom:6px}#pvN .g p{margin:0 0 .8em}
+#pvN .g p.dir,#pvN .dir{color:var(--coral);font-style:italic}
+@media (max-width:900px){#pv{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);overflow:auto}#pvL{flex-direction:row}#pvL .mini{width:50%}#pvL .lbl{display:none}}
+/* ---- pràctica QGIS: afegits ---- */
+.code{position:relative;background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:12px;padding:34px 16px 12px;font:500 13.5px/1.5 'JetBrains Mono',ui-monospace,monospace;white-space:pre;overflow:auto;margin:0;color:var(--ink);tab-size:4}
+html.light .code{background:#eef5f6}
+.code .k{color:#c792ea;font-weight:600}.code .s{color:#9fd67a}.code .c{color:var(--mute);font-style:italic}.code .f{color:var(--sea)}
+html.light .code .k{color:#7b3fb0}html.light .code .s{color:#2f7d1f}
+.code .cp{position:absolute;top:5px;right:8px;min-height:26px;padding:2px 10px;font:600 12px Inter,system-ui,sans-serif;border-radius:8px}
+.code .lg{position:absolute;top:9px;left:16px;font:600 11px Inter,system-ui,sans-serif;color:var(--bg);background:#f2c14e;padding:1px 7px;border-radius:5px}
+.qg{border-left:5px solid var(--coral)}
+.qg h3{display:flex;gap:10px;align-items:center}
+.qg ol{margin:6px 0 0;padding-left:1.25em;display:grid;gap:7px;font-size:18px}
+.path{font:600 14px 'JetBrains Mono',ui-monospace,monospace;background:var(--sea2);color:var(--sea);padding:1px 7px;border-radius:6px;white-space:nowrap}
+.tiny{font-size:14px;color:var(--mute)}
+.link{display:inline-flex;gap:6px;align-items:center;font:600 13px Inter,system-ui,sans-serif;color:var(--earth);border:1px solid var(--earth);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:36px;padding:6px 12px;font-size:14.5px}
+.url{font:500 13.5px/1.5 'JetBrains Mono',ui-monospace,monospace;word-break:break-all;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--mute)}
+.url b{color:var(--coral)}.url i{color:var(--sea);font-style:normal;font-weight:600}
+.files{display:grid;gap:8px}
+.fi{display:grid;grid-template-columns:150px minmax(0,1fr) 86px;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:16px;text-align:left;min-height:0}
+.fi .nm{font:600 15px 'JetBrains Mono',ui-monospace,monospace;color:var(--sea)}
+.fi .st{font:600 12px Inter,system-ui,sans-serif;text-align:center;border-radius:99px;padding:2px 8px;background:var(--sea2);color:var(--sea)}
+.fi.off{opacity:.5;text-decoration:line-through}.fi.off .st{background:var(--coral2);color:var(--coral);text-decoration:none}
+.verdict{font:600 18px Inter,system-ui,sans-serif;padding:12px 16px;border-radius:12px;background:var(--sea2);color:var(--ink)}
+.verdict.bad{background:var(--coral2)}
+.tbl{display:grid;gap:6px}
+.tb{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font:600 15px 'JetBrains Mono',ui-monospace,monospace;color:var(--ink);text-align:left;min-height:0}
+.tb.sys{color:var(--earth)}.tb.on{border-color:var(--sea);background:var(--sea2)}
+.wkt{font:500 16px/1.75 'JetBrains Mono',ui-monospace,monospace;word-break:break-all;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+html.light .wkt{background:#eef5f6}
+.wkt span[data-w]{cursor:pointer;border-bottom:2px solid transparent;border-radius:3px;padding:0 1px}
+.wkt span[data-w]:hover{background:var(--sea2)}
+.wkt span[data-w].on{background:var(--coral2);border-bottom-color:var(--coral);color:var(--ink)}
+.wkt .w1{color:var(--earth)}.wkt .w2{color:var(--sea)}
+.mt{width:100%;border-collapse:collapse;font:500 13px 'JetBrains Mono',ui-monospace,monospace}
+.mt caption{text-align:left;font:700 14px 'JetBrains Mono',ui-monospace,monospace;color:var(--earth);padding-bottom:4px}
+.mt th{color:var(--mute);font-weight:600;text-align:left;padding:3px 8px;border-bottom:1px solid var(--line)}
+.mt td{padding:3px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mt .hot{color:var(--coral);font-weight:700}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;position:relative}
+.pp{position:relative;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 16px;min-height:150px;border-radius:14px}
+.pp:not(:last-child)::after{content:"➜";position:absolute;right:-24px;top:50%;transform:translateY(-50%);color:var(--sea);font-size:20px}
+.pp .n{font:700 13px 'JetBrains Mono',ui-monospace,monospace;color:var(--coral)}
+.pp h3{font-size:20px}.pp p{font-size:15px;color:var(--mute)}
+.pp.on{border-color:var(--coral);background:var(--coral2)}
+.rd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:16px;align-items:baseline}
+.rd dt{color:var(--mute);font-size:14px}.rd dd{margin:0;font:600 17px 'JetBrains Mono',ui-monospace,monospace}
+.errbar{height:16px;border-radius:8px;background:var(--line);position:relative;overflow:hidden}
+.errbar i{position:absolute;left:0;top:0;bottom:0;background:var(--coral);border-radius:8px;transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.ar tr{cursor:pointer}.ar tr.on td{background:var(--sea2)}
+
+.pp.on{color:var(--ink)}
+.code::before{content:attr(data-t);position:absolute;top:9px;left:74px;right:80px;font:500 12px Inter,system-ui,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div id="deck"><div id="stage">
+<!-- ================= BLOC 0 ================= -->
+<section class="slide" data-block="0">
+ <div class="cols c64" style="align-items:center;height:100%">
+  <div style="display:flex;flex-direction:column;gap:22px">
+   <div class="kick"><b>Pràctica QGIS</b> Temes 2 i 3 aplicats</div>
+   <h1>La mateixa dada, tres camins: WMS, Shapefile i GeoPackage</h1>
+   <p class="lead">Obrirem els límits de Catalunya de tres maneres i buscarem dins dels fitxers el que vam estudiar a classe: el datum, la projecció, el fus, els nords i les malles de transformació.</p>
+   <div class="row"><span class="chip">WMS</span><span class="chip">.shp + .prj</span><span class="chip">.gpkg</span><span class="chip">EPSG:25831</span><span class="chip c">ED50 → ETRS89</span><span class="chip c">Python</span></div>
+  </div>
+  <svg id="hero" viewBox="0 0 520 520" style="width:100%;height:520px" aria-label="Catalunya en UTM amb la quadrícula i els meridians"></svg>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 1 min</h4><ul>
+   <li>Sessió de 45 min amb QGIS obert. Les targetes amb vora corall («A QGIS») són per fer-les.</li>
+   <li>Dades: ICGC, Divisions administratives v2r2 (CC BY 4.0). Tenir els zip SHP i GPKG en una carpeta compartida.</li>
+   <li>Idea força: un fitxer geogràfic són números + un SRC que diu què volen dir aquests números.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Avui no hi ha teoria nova. Agafarem el que hem vist a geodèsia, projeccions, UTM i topografia, i ho buscarem dins dels fitxers que farem servir tota la carrera.</p>
+   <p>Ho farem amb una sola dada: els límits municipals i comarcals de Catalunya de l’ICGC. La veurem per Internet amb un WMS, la descarregarem en Shapefile i la descarregarem en GeoPackage.</p>
+   <p class="dir">El dibuix: Catalunya en UTM 31. La quadrícula és vertical, però els meridians s’inclinen. Ho entendrem al bloc 4.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="0">
+ <div class="kick"><b>Mapa de la sessió</b> 45 minuts, una pregunta</div>
+ <h2>Un fitxer són números. Qui diu què volen dir?</h2>
+ <div class="route">
+  <div class="stop" data-go-block="1"><span class="dot">1</span><h3>Veure o tenir</h3><p>WMS, SHP i GPKG</p><span class="mn">10 min</span></div>
+  <div class="stop" data-go-block="2"><span class="dot">2</span><h3>On viu el SRC</h3><p>.prj i taules del GPKG</p><span class="mn">9 min</span></div>
+  <div class="stop" data-go-block="3"><span class="dot">3</span><h3>On canvia</h3><p>Assignar, reprojectar, malles</p><span class="mn">14 min</span></div>
+  <div class="stop" data-go-block="4"><span class="dot">4</span><h3>Nords i fusos</h3><p>Convergència i àrees</p><span class="mn">6 min</span></div>
+  <div class="stop" data-go-block="5"><span class="dot">5</span><h3>Diagnòstic</h3><p>Què ha passat aquí?</p><span class="mn">4 min</span></div>
+ </div>
+ <div class="g4" style="margin-top:4px">
+  <div class="card"><span class="link">2.1 Geodèsia</span><p style="font-size:16px;margin-top:8px">El·lipsoide GRS80, datum <b>ETRS89</b> (i l’antic ED50).</p><p class="tiny">→ el trobarem escrit al .prj</p></div>
+  <div class="card"><span class="link">2.2 Projeccions</span><p style="font-size:16px;margin-top:8px">Conforme o equivalent: cap projecció ho conserva tot.</p><p class="tiny">→ àrees diferents segons el SRC</p></div>
+  <div class="card"><span class="link">2.4 UTM</span><p style="font-size:16px;margin-top:8px">Fus 31, meridià central 3° E, k₀ = 0,9996, X₀ = 500 km.</p><p class="tiny">→ paràmetres del fitxer</p></div>
+  <div class="card"><span class="link">3.1 Topografia</span><p style="font-size:16px;margin-top:8px">Punts coneguts, precisió, <b>H = h − N</b>.</p><p class="tiny">→ malles de transformació</p></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 1 min</h4><ul>
+   <li>Si va lent: el bloc 4 es pot fer només amb la diapositiva dels nords, i la de les àrees com a deures.</li>
+   <li>Cada bloc acaba amb una targeta «A QGIS». El codi Python és opcional: es pot copiar a la consola de QGIS (Ctrl+Alt+P).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>La pregunta d’avui: un fitxer geogràfic, per dins, només són números. 430.343 i 4.581.787, per exemple. Qui diu que això és la Facultat i no un punt al mig de l’Atlàntic? El sistema de referència, l’SRC.</p>
+   <p>Tot el que vam estudiar al tema 2 i al 3.1 és aquí: l’el·lipsoide i el datum, la projecció, el fus UTM i la idea que sempre mesurem respecte a punts coneguts. Avui ho trobarem escrit dins dels fitxers i veurem a quin menú de QGIS es canvia.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 1 ================= -->
+<section class="slide" data-block="1">
+ <div class="kick"><b>WMS</b> Web Map Service</div>
+ <h2>El WMS dibuixa al servidor, en el SRC que li demanes</h2>
+ <div class="cols c64">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <p style="font-size:19px">Cada cop que et mous, QGIS envia una petició <b>GetMap</b>: quina capa, <b>en quin SRC</b>, quina finestra (BBOX) i de quina mida. Tria el SRC:</p>
+   <div class="seg" id="wmsCrs"><button data-c="25831" class="on">EPSG:25831 · UTM 31</button><button data-c="3857">EPSG:3857 · Web Mercator</button><button data-c="4326">EPSG:4326 · lat/lon</button></div>
+   <div class="url" id="wmsUrl"></div>
+   <div class="verdict" id="wmsMsg"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <div class="card" style="padding:10px;display:grid;place-items:center;height:400px;width:400px;align-self:center;position:relative;overflow:hidden">
+    <img id="wmsImg" alt="Ortofoto de l’ICGC de l’entorn de la Facultat" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:none">
+    <div id="wmsOff" class="tiny" style="text-align:center;padding:20px">Vista prèvia en directe de l’ICGC (cal Internet).<br>Si no apareix, aquest entorn bloqueja les imatges externes: obre la presentació des de GitHub o des del fitxer.</div>
+   </div>
+   <p class="tiny">Finestra de 600 × 600 m al voltant de la Facultat de Geografia i Història. Font: ICGC, ortofoto vigent.</p>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>El SRC d’un WMS no és dins de cap fitxer: <b>és un paràmetre de la petició</b> (CRS=…).</li>
+   <li>El servidor publica a GetCapabilities la llista de SRC que sap dibuixar. Si el del projecte no hi és, QGIS reprojecta la imatge → es veu borrosa.</li>
+   <li>Trampa de 4326 en WMS 1.3.0: l’ordre dels eixos és <b>latitud, longitud</b>.</li>
+   <li>Enllaç amb 2.2: Web Mercator és la projecció de Google Maps; serveix per veure, no per mesurar.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Un WMS no us dona dades: us dona una imatge. Mireu la petició que fa QGIS cada vegada que moveu el mapa. Hi ha la capa, la mida de la imatge, la finestra, i un paràmetre que ens interessa molt: CRS. El servidor dibuixa la imatge en el sistema que li demanem.</p>
+   <p class="dir">Clicar 3857: la finestra és la mateixa, però els números del BBOX canvien del tot.</p>
+   <p>Si demano Web Mercator, la zona és la mateixa però els números són uns altres: són metres de Web Mercator, que no són metres reals. I si demano 4326, latitud i longitud, fixeu-vos en l’ordre: primer la latitud. És una trampa clàssica del WMS 1.3.0.</p>
+   <p>Així doncs, en un WMS l’SRC no és dins de cap fitxer: és a la pregunta que fem al servidor.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b class="p">A QGIS</b> 4 min</div>
+ <h2>Connecta’t al WMS de l’ICGC</h2>
+ <div class="cols">
+  <div class="card qg"><h3>Fes-ho</h3><ol>
+   <li><span class="path">Proyecto ▸ Propiedades ▸ SRC</span> → <b>25831</b>. Comprova-ho a baix a la dreta.</li>
+   <li>Navegador ▸ <span class="path">WMS/WMTS ▸ Nueva conexión…</span><br><span class="tiny mono">https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms</span><br>Arrossega <b>ortofoto_color_vigent</b> al mapa.</li>
+   <li><span class="path">Ctrl+L ▸ WMS/WMTS</span> → nova connexió a <span class="tiny mono">…/divisions-administratives/wms</span> → afegeix les <b>comarques</b>.</li>
+   <li>Clic dret a les comarques: hi ha <i>Abrir tabla de atributos</i>? Allunya’t i apropa’t: el límit canvia?</li></ol></div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="q"><i>?</i><span>Al diàleg <b>Ctrl+L ▸ WMS/WMTS</b>, el botó <b>Cambiar…</b> de l’SRC només mostra els que ofereix el servidor. Quins hi ha?</span></div>
+   <pre class="code py" data-t="On viu el SRC d’un WMS"># Consola de Python (Ctrl+Alt+P)
+lyr = iface.activeLayer()    # la capa WMS
+print(lyr.crs().authid())    # EPSG:25831
+print(lyr.source())          # ...crs=EPSG:25831&...url=...</pre>
+   <p class="tiny">El SRC d’un WMS viu a la cadena de connexió de la capa, no en un fitxer.</p>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li>Si la wifi va saturada: només l’ortofoto, i les comarques per projector.</li>
+   <li>Respostes: no hi ha taula (és una imatge). El límit canvia amb el zoom: el servidor té la capa a diverses escales (generalització, tema d’escales).</li>
+   <li>El Python és opcional: ensenyar-lo per projector si no hi ha temps.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara vosaltres. Primer, fixeu l’SRC del projecte a 25831: ETRS89, UTM fus 31 nord. Després connecteu-vos a l’ortofoto de l’ICGC des del Navegador, i a les divisions administratives des de l’Administrador de fonts de dades. Són les dues maneres de connectar-se.</p>
+   <p>Quan ho tingueu, dues proves: intenteu obrir la taula d’atributs de les comarques, i feu zoom a un límit. Què passa?</p>
+   <p class="dir">Esperar respostes. Després, si hi ha temps, ensenyar el Python per projector.</p>
+   <p>No hi ha taula perquè és una imatge. I el límit canvia de forma perquè el servidor té el mapa dibuixat a diverses escales. Si escrivim això a la consola de Python, veiem que l’SRC d’un WMS és dins de la cadena de connexió: crs igual a EPSG 25831.</p>
+  </div>
+ </aside>
+</section>
+<section class="slide" data-block="1">
+ <div class="kick"><b>Dues estructures</b> Les dues que trobareu a tot arreu</div>
+ <h2>Shapefile: un grup de fitxers · GeoPackage: una base de dades</h2>
+ <div class="cols">
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+   <h3>municipis.shp <span class="tiny">· ESRI, anys 90 · clica per «esborrar» un fitxer</span></h3>
+   <div class="files" id="shpFiles">
+    <button class="fi" data-e="shp"><span class="nm">.shp</span><span>geometries</span><span class="st">hi és</span></button>
+    <button class="fi" data-e="shx"><span class="nm">.shx</span><span>índex geometria ↔ registre</span><span class="st">hi és</span></button>
+    <button class="fi" data-e="dbf"><span class="nm">.dbf</span><span>taula d’atributs (dBase)</span><span class="st">hi és</span></button>
+    <button class="fi" data-e="prj"><span class="nm">.prj</span><span><b>SRC</b> en text (WKT)</span><span class="st">hi és</span></button>
+    <button class="fi" data-e="cpg"><span class="nm">.cpg</span><span>codificació (UTF-8)</span><span class="st">hi és</span></button>
+   </div>
+   <div class="verdict" id="shpMsg"></div>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+   <h3>divisions.gpkg <span class="tiny">· OGC, 2014 · és SQLite per dins</span></h3>
+   <div class="cols" style="gap:14px;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)">
+    <div class="tbl" id="gpkgT">
+     <button class="tb sys" data-t="0">gpkg_spatial_ref_sys</button>
+     <button class="tb sys" data-t="1">gpkg_geometry_columns</button>
+     <button class="tb sys" data-t="2">gpkg_contents</button>
+     <button class="tb" data-t="3">municipis_5000</button>
+     <button class="tb" data-t="4">comarques_1000000</button>
+     <button class="tb" data-t="5">caps_municipi</button>
+     <button class="tb sys" data-t="6">layer_styles</button>
+    </div>
+    <div id="gpkgD" style="font-size:16px"></div>
+   </div>
+   <p class="tiny">Noms de capa d’exemple: obre el fitxer de l’ICGC per veure els reals.</p>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Shapefile: .shp, .shx i .dbf imprescindibles; .prj molt recomanable; .cpg per als accents. Camps de 10 caràcters, un tipus de geometria, 2 GB, <b>un sol SRC</b>.</li>
+   <li>GeoPackage: estàndard OGC (2014), un fitxer SQLite, moltes capes (vector i ràster), estils. Format per defecte de QGIS des de la 3.0.</li>
+   <li>Clau per avui: al GPKG <b>cada capa té el seu srs_id</b>; poden conviure capes en SRC diferents dins del mateix fitxer.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Aquestes són les dues estructures que trobareu a tot arreu. El Shapefile és dels anys noranta i encara és el més estès. Però no és un fitxer: és un grup de fitxers que han d’anar junts.</p>
+   <p class="dir">Clicar .prj: «s’obre, però no sap on és».</p>
+   <p>Si perdem el .prj, la capa s’obre, però QGIS no sap què volen dir els números. Si perdem el .shx o el .dbf, directament no s’obre o perdem els atributs. Si perdem el .cpg, els accents surten malament.</p>
+   <p>El GeoPackage és un estàndard obert de l’OGC. És un sol fitxer, i per dins és una base de dades SQLite amb taules. Hi ha unes taules de sistema que comencen per gpkg_, i una d’elles, gpkg_spatial_ref_sys, és on viu l’SRC.</p>
+   <p class="dir">Clicar gpkg_spatial_ref_sys i després gpkg_geometry_columns.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="1">
+ <div class="kick"><b class="p">A QGIS</b> 5 min</div>
+ <h2>Descarrega i carrega les dues versions</h2>
+ <div class="cols">
+  <div class="card qg"><h3>Shapefile</h3><ol>
+   <li>Descomprimeix el zip <b>SHP</b> de l’ICGC a <span class="mono tiny">C:\practica_qgis\shp</span> (o agafa’l de la carpeta compartida).</li>
+   <li>Explorador amb extensions visibles: quants fitxers es diuen igual que el de <b>municipis 1:5.000</b>?</li>
+   <li><span class="path">Ctrl+Mayús+V</span> o arrossega el .shp al mapa. Obre la taula (F6): quants registres?</li></ol></div>
+  <div class="card qg"><h3>GeoPackage, de dues maneres</h3><ol>
+   <li>Descomprimeix el zip <b>GPKG</b> a <span class="mono tiny">…\gpkg</span>. Quants fitxers hi ha ara?</li>
+   <li><b>A</b> · Navegador ▸ <span class="path">GeoPackage ▸ Nueva conexión…</span> → desplega’l i arrossega els municipis 1:5.000.</li>
+   <li><b>B</b> · <span class="path">Ctrl+L ▸ Vectorial</span> → tria el .gpkg → marca els municipis <b>1:1.000.000</b>.</li>
+   <li>Vora vermella (1:5.000) i blava (1:1.000.000). Zoom al Cap de Creus: on se separen?</li></ol></div>
+ </div>
+ <div class="q"><i>?</i><span>Resultat esperat: <b>947 municipis</b>. Tots dos formats donen les mateixes dades. El que canvia és com es guarden… i on es guarda l’SRC.</span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 5 min</h4><ul>
+   <li>Compte amb treballar des de dins del zip: sempre descomprimir.</li>
+   <li>Manera A: la connexió queda guardada al Navegador. Manera B: finestra per triar capes (també arrossegant el .gpkg).</li>
+   <li>Comparació d’escales = generalització: 1:1.000.000 per a un A4 de Catalunya, 1:5.000 per a un plànol municipal.</li>
+   <li>Si va lent: fer només la manera A i ensenyar la B per projector.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara descarregueu la mateixa dada en els dos formats. A l’esquerra, el Shapefile: mireu quants fitxers el formen i carregueu els municipis a escala 1:5.000. Obriu la taula: ara sí, tenim dades.</p>
+   <p>A la dreta, el GeoPackage. Mireu que és un sol fitxer i que a dins hi ha moltes capes. El carregarem de dues maneres: amb una connexió al Navegador, que queda guardada, i amb Ctrl+L, que us deixa triar les capes.</p>
+   <p>Poseu la versió 1:5.000 en vermell i la 1:1.000.000 en blau, i feu zoom a la costa. Les línies se separen: és la generalització que vam veure a escales.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 2 ================= -->
+<section class="slide" data-block="2">
+ <div class="kick"><b>On viu el SRC · 1</b> El .prj és text</div>
+ <h2>Obre el .prj amb el Bloc de notes: hi ha tot el tema 2</h2>
+ <div class="cols c64">
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="wkt" id="wkt"></div>
+   <p class="tiny">Clica cada part. Aquest és el text que escriu QGIS per a ETRS89 / UTM 31N (format WKT d’ESRI).</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="card" id="wktInfo" style="min-height:230px"></div>
+   <div class="q"><i>!</i><span>Al .prj <b>no hi ha cap codi EPSG</b>. QGIS compara el text amb la seva base de dades per endevinar que és el 25831. Si no el reconeix, surt un SRC «personalitzat» (USER:100000).</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Recórrer les parts: datum i el·lipsoide (2.1) → projecció i paràmetres (2.2 i 2.4) → unitats.</li>
+   <li>Repte ràpid: «on diu que és el fus 31?» → enlloc amb un número 31! Ho diu el meridià central, 3°.</li>
+   <li>El GPKG guarda el WKT <b>i</b> el codi (EPSG, 25831). El .prj només el text.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Obriu el .prj dels municipis amb el Bloc de notes. És una sola línia de text, i és tot el tema 2 comprimit.</p>
+   <p class="dir">Clicar GEOGCS i SPHEROID.</p>
+   <p>Primer el sistema geodèsic: datum ETRS 1989 i el·lipsoide GRS 1980, amb el semieix major i l’aplanament. És el que vam veure a geodèsia.</p>
+   <p class="dir">Clicar PROJECTION i els paràmetres.</p>
+   <p>Després la projecció: Transversa de Mercator, meridià central 3 graus, factor d’escala 0,9996, fals est de 500 quilòmetres. Això és la UTM. Pregunta: on diu que és el fus 31? Enlloc hi posa 31. Ho diu el meridià central: 3 graus est és el centre del fus 31.</p>
+   <p>I una cosa important: aquí no hi ha cap codi EPSG. QGIS endevina el codi comparant el text. El GeoPackage, en canvi, guarda el text i el codi.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>On viu el SRC · 2</b> Dins del GeoPackage</div>
+ <h2>El GeoPackage guarda l’SRC en una taula, i cada capa hi apunta</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <table class="mt"><caption>gpkg_spatial_ref_sys</caption><tr><th>srs_id</th><th>organization</th><th>org_coordsys_id</th><th>definition</th></tr>
+    <tr><td class="hot">25831</td><td>EPSG</td><td>25831</td><td>PROJCS["ETRS89 / UTM zone 31N",…</td></tr>
+    <tr><td>4326</td><td>EPSG</td><td>4326</td><td>GEOGCS["WGS 84",…</td></tr>
+    <tr><td>-1</td><td>NONE</td><td>-1</td><td>undefined (cartesià)</td></tr>
+    <tr><td>0</td><td>NONE</td><td>0</td><td>undefined (geogràfic)</td></tr></table>
+   <table class="mt"><caption>gpkg_geometry_columns</caption><tr><th>table_name</th><th>column</th><th>geometry_type</th><th>srs_id</th></tr>
+    <tr><td>municipis_5000</td><td>geom</td><td>MULTIPOLYGON</td><td class="hot">25831</td></tr>
+    <tr><td>caps_municipi</td><td>geom</td><td>POINT</td><td class="hot">25831</td></tr></table>
+   <p style="font-size:17px">I a més, <b>cada geometria</b> porta l’srs_id al seu encapçalament binari. En un mateix .gpkg hi poden conviure capes en SRC diferents.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <pre class="code py" data-t="Llegir l’SRC d’un GeoPackage amb Python"># Consola de QGIS o qualsevol Python
+import sqlite3
+con = sqlite3.connect(r'C:/practica_qgis/gpkg/divisions.gpkg')
+sql = 'SELECT table_name, srs_id FROM gpkg_geometry_columns'
+for fila in con.execute(sql):
+    print(fila)       # ('municipis_5000', 25831) ...
+sql = 'SELECT * FROM gpkg_spatial_ref_sys'
+for fila in con.execute(sql):
+    print(fila[:4])   # nom, srs_id, 'EPSG', codi</pre>
+   <div class="card" style="font-size:16px"><b>.prj</b> → només text WKT, sense codi. <b>.gpkg</b> → codi EPSG + WKT, i una referència per capa. Per això el GPKG s’equivoca menys.</div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Tres nivells: taula de sistemes (gpkg_spatial_ref_sys) → cada capa hi apunta (gpkg_geometry_columns.srs_id) → cada geometria repeteix l’srs_id al blob.</li>
+   <li>Les files −1 i 0 són obligatòries a l’estàndard: «no definit».</li>
+   <li>Ajustar el nom del fitxer al real del zip de l’ICGC.</li>
+   <li>Alternativa sense Python: DB Manager de QGIS (Base de datos ▸ Administrador de BBDD) i obrir la taula.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Al GeoPackage, l’SRC és dins d’una taula: gpkg_spatial_ref_sys. Hi ha el codi, l’organització que el defineix, EPSG, i el mateix text WKT que hem vist al .prj.</p>
+   <p>Cada capa diu quin SRC fa servir amb l’srs_id de la taula gpkg_geometry_columns. I, a més, cada geometria porta el codi al seu encapçalament. Això vol dir que en un mateix fitxer hi poden conviure capes en sistemes diferents, cosa impossible amb un Shapefile.</p>
+   <p>Ho podem llegir amb Python en quatre línies, perquè un GeoPackage és un SQLite normal. Si no voleu Python, el DB Manager de QGIS també ho mostra.</p>
+  </div>
+ </aside>
+</section>
+<section class="slide" data-block="2">
+ <div class="kick"><b class="p">A QGIS</b> 3 min</div>
+ <h2>Comprova l’SRC de cada capa… i trenca’n un</h2>
+ <div class="cols">
+  <div class="card qg"><h3>Fes-ho</h3><ol>
+   <li>Clic dret a cada capa ▸ <span class="path">Propiedades ▸ Información</span>: quin SRC té? D’on l’ha tret?</li>
+   <li>Copia el .shp, .shx i .dbf dels municipis a una altra carpeta, <b>sense el .prj</b>, i carrega’ls.</li>
+   <li>Quin SRC li posa QGIS? On cau la capa? (Depèn de <span class="path">Configuración ▸ Opciones ▸ SRC y transformaciones</span>.)</li>
+   <li>Arregla-ho: <span class="path">Propiedades ▸ Fuente ▸ SRC asignado</span> → 25831. Ara has <b>assignat</b> un SRC.</li></ol></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <pre class="code py" data-t="Llista l’SRC de totes les capes del projecte"># Consola de Python de QGIS (Ctrl+Alt+P)
+for lyr in QgsProject.instance().mapLayers().values():
+    print(lyr.name(), lyr.crs().authid())
+print('Projecte:', QgsProject.instance().crs().authid())
+
+# El text del .prj (canvia la ruta)
+print(open(r'C:/practica_qgis/shp/municipis.prj').read())</pre>
+   <div class="q"><i>?</i><span>Si una capa diu <b>«SRC desconegut»</b>, els números hi són igual. Què li falta?</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Sense .prj, QGIS 3.x fa el que diu la configuració: deixar-la sense SRC, fer servir el del projecte o preguntar.</li>
+   <li>Si li posa el del projecte (25831) «encerta» de casualitat. Si fos ED50 o un altre fus, cauria malament i no ho veuríeu.</li>
+   <li>Transició: assignar és posar l’etiqueta; ara veurem la diferència amb reprojectar.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Comproveu l’SRC de cada capa a Propietats, Informació. Després feu l’experiment: copieu el Shapefile sense el .prj i carregueu-lo.</p>
+   <p>Què passa? Els números de les coordenades són exactament els mateixos, però QGIS no sap què volen dir. Segons com tingueu configurat el programa, la deixarà sense SRC, li posarà el del projecte o us preguntarà.</p>
+   <p>Per arreglar-ho, a Propietats, Font, li assigneu l’SRC. Fixeu-vos en el verb: assignar. No hem canviat cap número: només hem posat l’etiqueta que diu què són. Aquesta és la clau del bloc següent.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 3 ================= -->
+<section class="slide" data-block="3">
+ <div class="kick"><b>On canvia</b> Quatre llocs dins de QGIS</div>
+ <h2>Del fitxer a la pantalla: on intervé cada SRC</h2>
+ <div class="pipe" id="pipe">
+  <button class="card pp on" data-p="0"><span class="n">1 · CAPA</span><h3>SRC de la capa</h3><p>Què volen dir els números del fitxer (.prj o srs_id)</p></button>
+  <button class="card pp" data-p="1"><span class="n">2 · TRANSFORMACIÓ</span><h3>Canvi de datum</h3><p>Fórmula o <b>malla</b> entre ED50, ETRS89, WGS84…</p></button>
+  <button class="card pp" data-p="2"><span class="n">3 · PROJECTE</span><h3>SRC del projecte</h3><p>Com es dibuixa a la pantalla i en què mesures</p></button>
+  <button class="card pp" data-p="3"><span class="n">4 · SORTIDA</span><h3>SRC d’exportació</h3><p>Quins números s’escriuen al fitxer nou</p></button>
+ </div>
+ <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+  <div class="card" id="pipeTxt" style="font-size:18px;min-height:190px"></div>
+  <pre class="code py" id="pipeCode" data-t="Python"></pre>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Reprojecció «al vol»: QGIS transforma 1 → 3 per dibuixar, però <b>el fitxer no canvia</b>.</li>
+   <li>Només hi ha dues maneres de canviar els números d’un fitxer: exportar (4) o l’eina Reproyectar capa.</li>
+   <li>La transformació (2) només apareix si els datums són diferents (ED50 ↔ ETRS89). ETRS89 ↔ WGS84: QGIS hi posa una transformació nul·la (diferència de pocs decímetres).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Aquest esquema és el que heu de recordar. Quan obriu una capa hi ha quatre llocs on intervé un SRC.</p>
+   <p>Un: l’SRC de la capa, que és el que diu què volen dir els números del fitxer. Dos: si el datum de la capa és diferent del del projecte, cal una transformació, i aquí apareixen les malles. Tres: l’SRC del projecte, que decideix com es dibuixa i en què mesureu. Quatre: quan exporteu, l’SRC de sortida decideix quins números s’escriuen al fitxer nou.</p>
+   <p class="dir">Clicar cada caixa i ensenyar el menú.</p>
+   <p>QGIS fa el pas de l’1 al 3 sol, cada vegada que dibuixa: és la reprojecció al vol. Però al vol vol dir que el fitxer no canvia. Si voleu números nous, heu d’exportar.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b>Assignar ≠ reprojectar</b> L’error més car</div>
+ <h2>Canviar l’etiqueta o canviar els números</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <div class="seg" id="asg" style="display:grid;grid-template-columns:1fr;gap:8px">
+    <button data-a="0" class="on">✓ Correcte: números UTM 31 amb SRC 25831</button>
+    <button data-a="1">Assigno 25830 (fus 30) per error</button>
+    <button data-a="2">Assigno 23031 (ED50) per error</button>
+    <button data-a="3">Reprojecto a 4258 (ETRS89 geogràfiques)</button>
+   </div>
+   <dl class="rd card" id="asgRd" style="padding:14px 16px"></dl>
+   <div class="verdict" id="asgMsg"></div>
+  </div>
+  <div class="card" style="padding:8px;display:flex;flex-direction:column;gap:4px">
+   <svg id="asgSvg" viewBox="0 0 640 490" style="width:100%;height:auto"></svg>
+   <div class="legend"><span style="--c:var(--mute)">Península (referència)</span><span style="--c:var(--sea)">on hauria de ser Catalunya</span><span style="--c:var(--coral)">on la dibuixa QGIS</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li><b>Assignar</b> (Propiedades ▸ Fuente / setCrs) = canviar l’etiqueta. Els números no canvien; la capa es mou.</li>
+   <li><b>Reprojectar</b> (Exportar o Reproyectar capa) = calcular números nous. La capa no es mou.</li>
+   <li>Fus 30: els mateixos números es posen 6° a l’oest (meridià central 3° O). Enllaç 2.4.</li>
+   <li>ED50: ≈ 225 m cap al SO. A escala de Catalunya no es veu, però en un plànol de 1:5.000 són 4,5 cm.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Aquí és on més s’equivoca tothom, també els professionals. Tenim la nostra capa, amb els números en UTM 31 i l’etiqueta correcta.</p>
+   <p class="dir">Clicar «Assigno 25830».</p>
+   <p>Si li assigno per error el fus 30, els números no canvien, però ara QGIS creu que es mesuren des del meridià 3 graus oest. Resultat: Catalunya se’n va cap a l’interior de la península. Recordeu el tema de la UTM: cada fus té el seu origen.</p>
+   <p class="dir">Clicar «Assigno 23031».</p>
+   <p>Si li assigno ED50, el mateix fus però l’altre datum, la capa es mou uns 225 metres. A tot Catalunya no es veu, però en un plànol municipal és un carrer sencer.</p>
+   <p class="dir">Clicar «Reprojecto a 4258».</p>
+   <p>En canvi, si reprojecto a coordenades geogràfiques, els números canvien del tot, ara són graus, però la capa es queda exactament al mateix lloc. Això és reprojectar.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b>Les malles</b> ED50 → ETRS89</div>
+ <h2>Canviar de datum: quan QGIS et pregunta quina transformació</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <p style="font-size:16px">Capa antiga en <b>ED50 / UTM 31N</b> (EPSG:23031) sobre una ortofoto en <b>ETRS89</b>:</p>
+   <div class="seg" id="grd" style="display:grid;grid-template-columns:1fr;gap:8px">
+    <button data-g="0">Cap transformació (només li canvio l’etiqueta)</button>
+    <button data-g="1">Transformació genèrica de paràmetres (Europa)</button>
+    <button data-g="2" class="on">Malla de l’ICGC <span class="mono">100800401</span> / EPSG:5166</button>
+   </div>
+   <div class="card" style="display:flex;flex-direction:column;gap:6px;padding:12px 18px"><div class="ro big" id="grdErr" style="border:0;padding:0;background:none"></div><div class="errbar"><i id="grdBar"></i></div><p class="tiny" id="grdTxt" style="font-size:13px"></p></div>
+   <div class="card" style="font-size:15px;padding:12px 16px">Una <b>malla</b> (rejilla, <i>grid</i> NTv2: <span class="mono">.gsb</span> o <span class="mono">.tif</span>) és una taula amb el desplaçament mesurat a cada node. QGIS interpola el valor del teu punt. Catalunya: <span class="mono">es_cat_icgc_100800401</span> · Espanya: <span class="mono">es_ign_SPED2ETV2</span>.</div>
+  </div>
+  <div class="card" style="padding:8px;justify-self:center"><svg id="grdSvg" viewBox="0 0 560 520" style="height:450px;width:auto;display:block"></svg></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 4 min</h4><ul>
+   <li>Valors calculats amb PROJ per a la Facultat: ED50 − ETRS89 ≈ +94 m X, +204 m Y (≈ 225 m).</li>
+   <li>Paràmetres genèrics: ≈ 4 m d’error. Malla ICGC o transformació oficial EPSG:5166: ≈ 5 cm.</li>
+   <li>A QGIS: en barrejar datums surt <i>Seleccionar transformación de datum</i>. Si la malla no hi és, QGIS ofereix descarregar-la (CDN de PROJ). Es fixa a <span class="path">Proyecto ▸ Propiedades ▸ Transformaciones</span>.</li>
+   <li>Enllaç 3.1: la malla és com la xarxa de vèrtexs, punts mesurats en els dos sistemes.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara el cas que us trobareu quan treballeu amb cartografia antiga: dades en ED50, el sistema oficial fins al 2015, sobre una ortofoto en ETRS89.</p>
+   <p class="dir">Clicar «Cap transformació».</p>
+   <p>Si només canvio l’etiqueta, l’error és d’uns 225 metres. Inacceptable.</p>
+   <p class="dir">Clicar «Paràmetres genèrics».</p>
+   <p>Si faig servir una transformació amb uns quants paràmetres per a tot Europa, baixo a uns 4 metres. Per a un mapa a escala petita, potser serveix; per a un plànol, no.</p>
+   <p class="dir">Clicar «Malla de l’ICGC».</p>
+   <p>Amb la malla de l’ICGC, uns 5 centímetres. Què és una malla? Una taula: en cada node d’una quadrícula, algú ha mesurat quant es desplaça el punt d’un sistema a l’altre. És exactament el que vam veure a topografia: punts coneguts mesurats en els dos sistemes. QGIS interpola entre els nodes. Quan barregeu datums, QGIS us preguntarà quina transformació voleu; trieu la de la malla, i si no la teniu, us la deixa descarregar.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b>Malla vertical</b> Enllaç amb 3.1 Topografia</div>
+ <h2>També hi ha malles per a les alçades: el geoide</h2>
+ <div class="cols c46">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="g2"><div><label for="gH">h el·lipsoidal (GNSS), m</label><input type="number" id="gH" value="512.30" step="0.01"></div><div><label for="gN">N ondulació del geoide, m</label><input type="number" id="gN" value="49.80" step="0.01"></div></div>
+   <div class="ro big" id="gOut"></div>
+   <div class="card" style="font-size:17px">La N no és una constant: surt d’una <b>malla de geoide</b> (a Espanya, <span class="mono">EGM08-REDNAP</span> de l’IGN; a Catalunya, el model de l’ICGC). És el mateix concepte que la malla ED50 → ETRS89, però en vertical.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <svg id="geoSvg" viewBox="0 0 560 300" style="width:100%;height:240px"></svg>
+   <pre class="code py" data-t="Alçada el·lipsoidal → altitud amb una malla">import pyproj   # fora de QGIS: pip install pyproj
+pyproj.network.set_network_enabled(True)  # baixa malles
+t = pyproj.Transformer.from_crs(
+    'EPSG:4937',          # ETRS89 3D: lon, lat, h
+    'EPSG:25831+5782',    # UTM 31N + altitud Alacant
+    always_xy=True)
+print(t.transform(2.1669, 41.3846, 100.0))
+# Sense la malla del geoide, PROJ avisa i torna H = h</pre>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Repàs exprés de H = h − N (3.1). A Catalunya N ≈ 49–52 m.</li>
+   <li>Si la malla no està instal·lada, pyproj/QGIS no apliquen la correcció (o avisen). Mateixa idea que abans.</li>
+   <li>QGIS 3.40 ja permet SRC verticals al projecte. Opcional: no cal entrar-hi.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Recordeu de topografia: el GNSS us dona l’alçada sobre l’el·lipsoide, h, i nosaltres volem l’altitud sobre el nivell del mar, H. La diferència és l’ondulació del geoide, N.</p>
+   <p>Doncs aquesta N també surt d’una malla: una quadrícula amb el valor de N a cada node. A Espanya, la de l’IGN; a Catalunya, la de l’ICGC. Les malles serveixen per a les coordenades horitzontals i per a les alçades. Si algun dia una altitud us surt 50 metres desplaçada, ja sabeu què ha passat: no s’ha aplicat el geoide.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b class="p">A QGIS</b> 5 min</div>
+ <h2>Crea el teu GeoPackage: assigna, reprojecta i compara</h2>
+ <div class="cols">
+  <div class="card qg"><h3>Fes-ho</h3><ol>
+   <li><span class="path">Seleccionar objetos por expresión…</span> sobre els municipis: <span class="mono tiny">"NOMCOMAR" = 'Barcelonès'</span> (la teva comarca).</li>
+   <li>Clic dret ▸ <span class="path">Exportar ▸ Guardar objetos como…</span> GeoPackage <span class="mono tiny">la_meva_comarca.gpkg</span>, capa <b>municipis</b>, SRC <b>25831</b>, només seleccionats.</li>
+   <li>Repeteix-ho amb el <b>mateix fitxer</b>, capa <b>municipis_4258</b> i SRC <b>EPSG:4258</b>. Tria <i>Sobrescribir capa</i>, no l’arxiu.</li>
+   <li>Identifica el mateix municipi a les dues capes: mateix lloc, números diferents?</li></ol></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <pre class="code py" data-t="Assignar i reprojectar amb Python"># ASSIGNAR: canvia l’etiqueta, no els números
+lyr = iface.activeLayer()
+lyr.setCrs(QgsCoordinateReferenceSystem('EPSG:25831'))
+
+# REPROJECTAR: números nous en una capa nova
+gpkg = 'C:/practica_qgis/projecte/la_meva_comarca.gpkg'
+processing.run('native:reprojectlayer', {
+    'INPUT': lyr, 'TARGET_CRS': 'EPSG:4258',
+    'OUTPUT': f'ogr:dbname={gpkg} table=municipis_4258'})</pre>
+   <div class="q"><i>?</i><span>Ara el teu .gpkg té dues capes en <b>dos SRC diferents</b>. Amb el Python del bloc 2 ho pots veure a gpkg_geometry_columns.</span></div>
+  </div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 5 min</h4><ul>
+   <li>Si l’expressió no selecciona res: F6 i mirar el nom exacte del camp i de la comarca.</li>
+   <li>Error típic: <i>Sobrescribir archivo</i> esborra la primera capa.</li>
+   <li>Resultat: un fitxer, dues capes, srs_id 25831 i 4258. Amb Shapefile serien dues carpetes de 5 fitxers.</li>
+   <li>La resta de la pràctica (comarca + caps de municipi, WFS) queda com a treball autònom: guió complet al Campus.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Ara ho apliquem. Seleccioneu els municipis de la vostra comarca i exporteu-los a un GeoPackage nou, en 25831. Després torneu a exportar la mateixa selecció al mateix fitxer, però amb una altra capa i amb l’SRC 4258, coordenades geogràfiques.</p>
+   <p>Compte amb un detall: quan QGIS us digui que el fitxer ja existeix, trieu «Sobrescribir capa», no «Sobrescribir archivo», o perdreu la primera capa.</p>
+   <p>Quan ho tingueu, identifiqueu el mateix municipi a les dues capes: és al mateix lloc, però els números són diferents. Això és reprojectar. I teniu un sol fitxer amb dues capes en dos sistemes diferents.</p>
+  </div>
+ </aside>
+</section>
+<!-- ================= BLOC 4 ================= -->
+<section class="slide" data-block="4">
+ <div class="kick"><b>Tres nords</b> Enllaç amb 2.4 UTM i 3.1</div>
+ <h2>Quin nord marca la fletxa del teu mapa?</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1fr) auto">
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <div class="seg" id="nCity"><button data-c="0">Vielha</button><button data-c="1">Lleida</button><button data-c="2">Tortosa</button><button data-c="3" class="on">Barcelona</button><button data-c="4">Girona</button><button data-c="5">Cap de Creus</button></div>
+   <p class="tiny">O clica qualsevol punt del mapa (només dins del fus 31).</p>
+   <div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:center">
+    <svg id="nRose" viewBox="0 0 200 200" style="width:170px;height:170px"></svg>
+    <dl class="rd" id="nRd"></dl>
+   </div>
+   <div class="card" style="font-size:16px"><b style="color:var(--ink)">NG</b> geogràfic (cap al pol) · <b style="color:var(--sea)">NQ</b> de la quadrícula UTM (eix Y) · <b style="color:var(--coral)">NM</b> magnètic (brúixola). La convergència <b>γ ≈ (λ − 3°)·sin φ</b> és 0 només al meridià central.</div>
+  </div>
+  <div class="card" style="padding:6px;justify-self:center"><svg id="nMap" viewBox="0 0 560 520" style="height:470px;width:auto;display:block;cursor:crosshair"></svg></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>Convergència calculada amb la fórmula exacta de la UTM: Barcelona −0,55°, Lleida −1,58°, Cap de Creus +0,22°.</li>
+   <li>Declinació magnètica: valor orientatiu (≈ +1° E a Barcelona el 2026, creix uns 0,1° l’any). Per a un valor bo: model WMM de la NOAA o mapa de l’IGN.</li>
+   <li>QGIS, disseny d’impressió: element <b>Flecha de norte</b> ▸ Alineación: <i>Norte de cuadrícula</i> o <i>Norte verdadero</i>, i «Desplazamiento» per sumar-hi la declinació.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Mireu el mapa: les línies de la quadrícula UTM són perfectament verticals, però els meridians, les línies que van al pol, s’inclinen. Només coincideixen al meridià central del fus, el de 3 graus est, que passa a prop de Girona i del Cap de Creus.</p>
+   <p class="dir">Clicar Lleida i després Cap de Creus.</p>
+   <p>A Lleida, el nord de la quadrícula i el nord geogràfic es separen més d’un grau i mig. Al Cap de Creus, gairebé res. Aquest angle és la convergència de meridians, i depèn de la distància al meridià central i de la latitud.</p>
+   <p>I encara hi ha un tercer nord, el magnètic, el de la brúixola, que a Catalunya ara és una mica a l’est del geogràfic i canvia cada any.</p>
+   <p>On ho veureu a QGIS? Quan poseu la fletxa de nord en un mapa per imprimir: podeu triar nord de quadrícula o nord geogràfic. En un mapa de Lleida, la diferència es veu.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="4">
+ <div class="kick"><b>Fusos i àrees</b> Enllaç amb 2.2 Projeccions</div>
+ <h2>La mateixa Catalunya, sis superfícies diferents</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1fr) auto">
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <table class="t ar" id="arT" style="font-size:15px"></table>
+   <p class="tiny">Contorn de Catalunya (Natural Earth 1:10 M), àrees calculades amb PROJ.</p>
+   <pre class="code py" data-t="Àrea plana o àrea sobre l’el·lipsoide"># $area: el·lipsoide · area(@geometry): pla
+ctx = QgsProject.instance().transformContext()
+da = QgsDistanceArea()
+da.setSourceCrs(lyr.crs(), ctx)
+da.setEllipsoid('GRS80')
+for f in lyr.getFeatures():
+    print(round(da.measureArea(f.geometry())/1e6, 2))</pre>
+  </div>
+  <div class="card" style="padding:8px;justify-self:center"><svg id="zSvg" viewBox="0 0 600 500" style="height:440px;width:auto;display:block"></svg></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 3 min</h4><ul>
+   <li>UTM 31: −0,03 % (k₀ = 0,9996 a prop del meridià central). UTM 30: +0,3 %: Catalunya és fora del seu fus. Web Mercator: +80 % (2.2!). LAEA Europa (3035): equivalent, exacta.</li>
+   <li>EPSG:4326: «3,46 graus quadrats» no té sentit com a àrea.</li>
+   <li>Catalunya és tota al fus 31 (l’extrem oest és a 0,16° E). Les dades estatals de l’IGN, en canvi, solen venir en 25830.</li>
+   </ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Última connexió amb projeccions. He calculat la superfície de Catalunya amb el mateix contorn en sis sistemes. Sobre l’el·lipsoide, la de referència, uns 31.960 quilòmetres quadrats.</p>
+   <p class="dir">Clicar les files.</p>
+   <p>En UTM 31, gairebé el mateix: el factor d’escala 0,9996 ens fa perdre un 0,03 %. En UTM 30, un 0,3 % de més, perquè Catalunya és fora del seu fus. En Web Mercator, la de Google Maps, un 80 % de més. I en la projecció equivalent d’Europa, la LAEA, exacta, perquè està feta per conservar les àrees.</p>
+   <p>Per això a QGIS hi ha dues maneres de calcular l’àrea: $area, sobre l’el·lipsoide, i area de la geometria, al pla de l’SRC de la capa. Si la vostra capa és en Web Mercator, la segona us enganya.</p>
+  </div>
+ </aside>
+</section>
+
+<!-- ================= BLOC 5 ================= -->
+<section class="slide" data-block="5">
+ <div class="kick"><b>Diagnòstic</b> Què ha passat aquí?</div>
+ <h2>Sis símptomes, sis causes</h2>
+ <div class="g3" style="flex:1;align-content:start">
+  <div class="card rev"><b>1 · La meva capa surt al golf de Guinea, a prop de 0° N</b><span class="h">clica per veure la causa</span><div class="a">Números en graus (2,17 · 41,38) amb l’etiqueta 25831: QGIS ho llegeix com a 2 m i 41 m des de l’origen del fus 31. <b>SRC mal assignat.</b></div></div>
+  <div class="card rev"><b>2 · Tot encaixa, però desplaçat uns 200 m cap al NE</b><span class="h">clica</span><div class="a">Dades ED50 tractades com a ETRS89, sense transformació. Assigna 23031 i deixa que QGIS apliqui la <b>malla</b>.</div></div>
+  <div class="card rev"><b>3 · Catalunya apareix a la Meseta</b><span class="h">clica</span><div class="a">Números del fus 31 amb l’etiqueta del <b>fus 30</b> (25830). Cada fus té el seu meridià central.</div></div>
+  <div class="card rev"><b>4 · Les àrees surten un 80 % més grans</b><span class="h">clica</span><div class="a">Has fet <span class="mono">area(@geometry)</span> en <b>Web Mercator</b>. Reprojecta a 25831 o usa <span class="mono">$area</span>.</div></div>
+  <div class="card rev"><b>5 · La capa diu «SRC desconegut»</b><span class="h">clica</span><div class="a">Shapefile sense <b>.prj</b>. Assigna l’SRC correcte (pregunta a qui t’ha passat la dada!).</div></div>
+  <div class="card rev"><b>6 · La fletxa de nord no és paral·lela a la quadrícula</b><span class="h">clica</span><div class="a">No és cap error: és la <b>convergència de meridians</b>. A l’oest de Catalunya, més d’1,5°.</div></div>
+ </div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Preguntar primer, després clicar. Si hi ha poc temps: 1, 2 i 3.</li>
+   <li>El cas 1 és el més freqüent amb CSV de GPS o d’Excel.</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Per acabar, un diagnòstic. Us llegeixo un símptoma i em dieu la causa. Ja teniu tota la informació per resoldre’ls.</p>
+   <p class="dir">Llegir cada targeta, esperar una resposta i clicar.</p>
+   <p>Fixeu-vos que, de sis, cinc són problemes d’SRC i un no és cap problema. La majoria dels errors en SIG no són de càlcul: són d’etiqueta.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="5">
+ <div class="kick"><b>Síntesi</b> Per endur-se’n</div>
+ <h2>Tres idees i un bitllet de sortida</h2>
+ <div class="g3">
+  <div class="card"><h3><span class="hl">1</span> · L’SRC és una etiqueta</h3><p style="font-size:17px">WMS: a la petició. SHP: al <b>.prj</b>, només text. GPKG: a <b>gpkg_spatial_ref_sys</b>, amb codi i per capa.</p></div>
+  <div class="card"><h3><span class="hl">2</span> · Assignar ≠ reprojectar</h3><p style="font-size:17px">Assignar canvia l’etiqueta i mou la capa. Reprojectar canvia els números i la deixa al lloc. Al vol no toca el fitxer.</p></div>
+  <div class="card"><h3><span class="hl">3</span> · Canviar de datum vol una malla</h3><p style="font-size:17px">ED50 → ETRS89: de 225 m a 5 cm segons la transformació. I h → H, la malla del geoide.</p></div>
+ </div>
+ <div class="q" style="font-size:20px"><i>?</i><span><b>Bitllet de sortida</b> (2 min): et passen <span class="mono">parceles.shp</span> sense .prj i amb X ≈ 430.437, Y ≈ 4.581.992 a la Facultat, que en ETRS89 és a 430.343 · 4.581.788. Quin SRC li assignes i com la passes a 25831?</span></div>
+ <div class="card" style="display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap"><span style="font-size:16px"><b>Lliurament:</b> captura amb l’ortofoto i el teu .gpkg (2 capes, 2 SRC) + captura de gpkg_geometry_columns. Guió complet de la pràctica al Campus.</span><button id="dlPy">Copia tot el Python</button></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Resposta del bitllet: la diferència és ≈ +94 m en X i +204 m en Y respecte d’ETRS89 → és <b>ED50 / UTM 31N (EPSG:23031)</b>. Assignar 23031 i exportar a 25831 amb la malla de l’ICGC.</li>
+   <li>El botó copia tots els fragments de codi de la sessió (també hi ha el fitxer practica_qgis_src.py).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>Tres idees. L’SRC és una etiqueta que diu què volen dir els números, i viu en llocs diferents segons el format. Assignar i reprojectar són coses diferents. I canviar de datum necessita una transformació, i la bona és una malla.</p>
+   <p>Bitllet de sortida: us passen unes parcel·les sense .prj. La Facultat hi surt a 430.437, 4.581.992, però sabeu que en ETRS89 és a 430.343, 4.581.788. Quin SRC li assigneu i com la passeu a 25831? Dos minuts, en un paper.</p>
+   <p class="dir">Resposta: ≈ 225 m cap al nord-est és la marca de l’ED50. Assignar 23031 i exportar a 25831 amb la malla de l’ICGC.</p>
+  </div>
+ </aside>
+</section>
+
+<div class="sf"><span>Cartografia i Geoinformació · UB · Dades: ICGC (CC BY 4.0)</span><span id="sfn"></span></div>
+</div></div>
+
+<div id="bar"></div>
+<div id="hud"><button id="bPrev" aria-label="Anterior">◀</button><span id="cnt"></span><button id="bNext" aria-label="Següent">▶</button><button id="bPres">Presentador (P)</button><button id="bFull">Pantalla completa</button><button id="bHelp">?</button></div>
+<div id="toast"></div>
+
+<div id="help"><div class="card"><h3 style="margin-bottom:12px">Dreceres</h3><table>
+ <tr><td>→ Espai AvPàg</td><td>Següent (funciona amb el comandament)</td></tr>
+ <tr><td>← RePàg</td><td>Anterior</td></tr>
+ <tr><td>Inici / Fi</td><td>Primera / última</td></tr>
+ <tr><td>P</td><td>Obrir la finestra del presentador (sincronitzada)</td></tr>
+ <tr><td>S</td><td>Vista presentador en aquesta mateixa finestra</td></tr>
+ <tr><td>F</td><td>Pantalla completa</td></tr>
+ <tr><td>T</td><td>Tema clar / fosc (clar per a projectors amb molta llum)</td></tr>
+ <tr><td>?</td><td>Aquesta ajuda</td></tr></table>
+ <p style="font-size:14px;color:var(--mute);margin-top:12px">Per a la tauleta o el portàtil: obre aquest mateix fitxer amb <span class="mono">#presenter</span> al final de l’adreça i tindràs el guió navegable per separat (es sincronitza si és al mateix navegador).</p>
+ <div class="row" style="margin-top:12px"><button id="hClose">Tanca</button></div></div></div>
+
+<div id="pv">
+ <div id="pvTop"><span class="ct" id="pvCt">1/1</span><span class="ti" id="pvTi"></span><span class="bk" id="pvBk"></span>
+  <span class="tm" id="pvTm">00:00</span><button id="pvTg">Inicia</button><button id="pvRs">↺</button><span class="ck" id="pvCk"></span>
+  <button id="pvPrev">◀</button><button id="pvNext">▶</button><button id="pvFm">A−</button><button id="pvFp">A+</button><button id="pvTh">Tema</button><button id="pvX">Surt (S)</button></div>
+ <div id="pvL"><span class="lbl">Ara</span><div class="mini" id="pvCur"></div><span class="lbl">Següent</span><div class="mini nx" id="pvNx"></div></div>
+ <div id="pvN"></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const slides=$$('#stage .slide'),N=slides.length;
+const isPresWin=location.hash==='#presenter';
+const opener=(()=>{try{return window.opener&&!window.opener.closed?window.opener:null}catch(e){return null}})();
+let cur=0,popup=null,bc=null;
+try{bc=new BroadcastChannel('qgis33-deck')}catch(e){}
+const RAD=Math.PI/180;
+const nf2=(v,d)=>v.toLocaleString('ca-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BL=['','Veure o tenir','On viu el SRC','On canvia','Nords i fusos','Diagnòstic'];
+const MIN=['','10 min','9 min','14 min','6 min','4 min'];
+
+/* escalat */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+/* rastrejador de blocs */
+const trk=document.createElement('div');trk.className='trk';
+trk.innerHTML=BL.slice(1).map((n,i)=>`<button data-go-block="${i+1}">${i+1} ${n}</button>`).join('');
+$('#stage').appendChild(trk);
+function updTrk(){const b=+(slides[cur].dataset.block||0);trk.style.display=b===0?'none':'flex';
+ [...trk.children].forEach((x,i)=>{x.classList.toggle('on',i+1===b);x.classList.toggle('dn',i+1<b)})}
+function goBlock(b){const k=slides.findIndex(s=>+s.dataset.block===b);if(k>=0)show(k)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go-block]');if(t&&!t.closest('.mini'))goBlock(+t.dataset.goBlock)});
+
+/* navegació i sincronia */
+let timerOn=false,t0=0,acc=0;
+function send(i){const m={deck:'qgis33',t:'go',i};
+ try{if(popup&&!popup.closed)popup.postMessage(m,'*')}catch(e){}
+ try{if(opener)opener.postMessage(m,'*')}catch(e){}
+ try{bc&&bc.postMessage(m)}catch(e){}}
+function show(i,remote){
+ i=Math.max(0,Math.min(N-1,i|0));cur=i;
+ slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+ $('#bar').style.width=((i+1)/N*100)+'%';updTrk();$('#cnt').textContent=`${i+1} / ${N}`;$('#sfn').textContent=`Pràctica QGIS · ${i+1}/${N}`;
+ if(!isPresWin){try{history.replaceState(null,'','#s'+(i+1))}catch(e){}}
+ if(document.body.classList.contains('pres'))renderPV();
+ if(!remote)send(i);
+ if(!timerOn&&i>0&&document.body.classList.contains('pres'))startTimer();
+}
+const next=()=>show(cur+1),prev=()=>show(cur-1);
+function onMsg(d){if(!d||d.deck!=='qgis33')return;if(d.t==='go'&&d.i!==cur)show(d.i,true);if(d.t==='hello')send(cur)}
+addEventListener('message',e=>onMsg(e.data));
+if(bc)bc.onmessage=e=>onMsg(e.data);
+
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2800)}
+const help=()=>$('#help').classList.toggle('on');
+
+/* tema */
+function toggleTheme(){const h=document.documentElement;const l=!h.classList.contains('light');h.classList.toggle('light',l);try{localStorage.setItem('qgis33theme',l?'light':'dark')}catch(e){}drawAll()}
+try{if(localStorage.getItem('qgis33theme')==='light')document.documentElement.classList.add('light')}catch(e){}
+
+/* presentador */
+function openPresenter(){
+ let w=null;
+ try{w=window.open(location.href.split('#')[0]+'#presenter','qgis33pres','width=1280,height=800')}catch(e){}
+ if(w){popup=w;toast('Finestra del presentador oberta. Arrossega-la a la pantalla del portàtil.');setTimeout(()=>send(cur),800)}
+ else{togglePV();toast('Aquest entorn no permet finestres noves: vista presentador aquí (S per sortir).')}
+}
+function togglePV(){document.body.classList.toggle('pres');if(document.body.classList.contains('pres'))renderPV()}
+function scaleMini(box){const ms=box.querySelector('.ms');if(ms)ms.style.transform=`scale(${box.clientWidth/1280})`}
+function mini(box,i){box.innerHTML='';if(i>=N){box.innerHTML='<div style="display:grid;place-items:center;height:100%;color:var(--mute);font:600 18px Inter,system-ui,sans-serif">Final de la presentació</div>';return}
+ const c=slides[i].cloneNode(true);c.classList.add('on');c.querySelectorAll('.notes').forEach(n=>n.remove());c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+ const ms=document.createElement('div');ms.className='ms';ms.appendChild(c);box.appendChild(ms);scaleMini(box)}
+function renderPV(){
+ $('#pvCt').textContent=`${cur+1}/${N}`;
+ $('#pvTi').textContent=slides[cur].querySelector('h1,h2').textContent;
+ const b=+(slides[cur].dataset.block||0);$('#pvBk').textContent=b?`Bloc ${b} · ${BL[b]} · ${MIN[b]}`:'Inici';
+ mini($('#pvCur'),cur);mini($('#pvNx'),cur+1);
+ const n=slides[cur].querySelector('.notes');$('#pvN').innerHTML=n?n.innerHTML:'';$('#pvN').scrollTop=0;
+}
+if(window.ResizeObserver){const roM=new ResizeObserver(es=>es.forEach(e=>scaleMini(e.target)));roM.observe($('#pvCur'));roM.observe($('#pvNx'))}
+function startTimer(){if(timerOn)return;timerOn=true;t0=Date.now();$('#pvTg').textContent='Pausa'}
+function pauseTimer(){if(!timerOn)return;acc+=Date.now()-t0;timerOn=false;$('#pvTg').textContent='Continua'}
+setInterval(()=>{const ms=acc+(timerOn?Date.now()-t0:0),s=Math.floor(ms/1000);
+ $('#pvTm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ const d=new Date();$('#pvCk').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')},500);
+let nf=21;try{nf=+localStorage.getItem('qgis33nf')||21}catch(e){}
+function setNf(v){nf=Math.max(14,Math.min(40,v));document.documentElement.style.setProperty('--nf',nf+'px');try{localStorage.setItem('qgis33nf',nf)}catch(e){}}
+setNf(nf);
+
+/* tecles i botons */
+addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea'))return;
+ const k=e.key;
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='Home')show(0);else if(k==='End')show(N-1);
+ else if(k==='p'||k==='P'){if(!isPresWin)openPresenter()}
+ else if(k==='s'||k==='S'){if(!isPresWin)togglePV()}
+ else if(k==='f'||k==='F')full();
+ else if(k==='t'||k==='T')toggleTheme();
+ else if(k==='?'||k==='h'||k==='H')help();
+ else if(k==='Escape')$('#help').classList.remove('on');
+});
+function full(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#bPrev').onclick=prev;$('#bNext').onclick=next;$('#bPres').onclick=openPresenter;$('#bFull').onclick=full;$('#bHelp').onclick=help;$('#hClose').onclick=help;
+$('#pvPrev').onclick=prev;$('#pvNext').onclick=next;$('#pvX').onclick=()=>{if(isPresWin){try{window.close()}catch(e){}}else togglePV()};
+$('#pvTg').onclick=()=>timerOn?pauseTimer():startTimer();$('#pvRs').onclick=()=>{acc=0;t0=Date.now();if(!timerOn)$('#pvTg').textContent='Inicia'};
+$('#pvFm').onclick=()=>setNf(nf-2);$('#pvFp').onclick=()=>setNf(nf+2);$('#pvTh').onclick=toggleTheme;
+let hudT;addEventListener('mousemove',()=>{$('#hud').classList.add('show');clearTimeout(hudT);hudT=setTimeout(()=>$('#hud').classList.remove('show'),2500)});
+
+
+/* ===================== PRÀCTICA QGIS: interactius ===================== */
+const D={"ib":[[-9.49,38.71],[-9.35,39.2],[-9.41,39.38],[-9.24,39.42],[-9.09,39.58],[-8.87,40.12],[-8.91,40.2],[-8.66,41.0],[-8.88,41.74],[-8.9,42.1],[-8.78,42.22],[-8.87,42.26],[-8.81,42.38],[-8.94,42.47],[-8.83,42.49],[-8.78,42.62],[-8.83,42.65],[-9.03,42.54],[-9.07,42.6],[-8.98,42.78],[-9.11,42.77],[-9.17,42.93],[-9.27,42.89],[-9.28,43.05],[-9.17,43.19],[-9.05,43.2],[-8.84,43.34],[-8.69,43.29],[-8.35,43.38],[-8.31,43.57],[-7.91,43.77],[-7.83,43.72],[-7.69,43.79],[-7.62,43.72],[-7.49,43.72],[-7.16,43.56],[-6.07,43.57],[-5.84,43.66],[-5.67,43.56],[-4.48,43.39],[-3.58,43.52],[-3.12,43.35],[-2.77,43.45],[-2.12,43.29],[-1.81,43.4],[-1.63,43.25],[-1.4,43.24],[-1.46,43.04],[-1.38,43.03],[-1.35,43.09],[-1.29,43.11],[-1.29,43.06],[-1.15,43.01],[-0.76,42.95],[-0.57,42.79],[-0.32,42.84],[-0.04,42.69],[0.17,42.73],[0.28,42.67],[0.35,42.72],[0.62,42.69],[0.66,42.84],[0.72,42.85],[1.09,42.77],[1.15,42.71],[1.34,42.71],[1.46,42.43],[1.71,42.5],[1.9,42.44],[1.97,42.49],[1.99,42.35],[2.28,42.43],[2.51,42.33],[3.02,42.47],[3.32,42.32],[3.26,42.24],[3.12,42.22],[3.23,41.95],[2.93,41.71],[2.29,41.46],[2.06,41.27],[1.02,41.05],[0.74,40.84],[0.86,40.69],[0.68,40.57],[0.55,40.58],[-0.32,39.51],[-0.16,39.0],[0.23,38.74],[-0.51,38.33],[-0.5,38.21],[-0.62,38.16],[-0.65,37.99],[-0.76,37.86],[-0.71,37.62],[-0.93,37.56],[-1.09,37.58],[-1.11,37.53],[-1.33,37.56],[-1.63,37.38],[-1.81,37.21],[-1.9,36.94],[-2.15,36.73],[-2.36,36.84],[-2.56,36.82],[-2.72,36.68],[-2.93,36.75],[-3.42,36.7],[-3.84,36.75],[-4.41,36.72],[-4.66,36.51],[-4.9,36.51],[-5.18,36.41],[-5.34,36.14],[-5.42,36.17],[-5.44,36.06],[-5.61,36.01],[-5.91,36.18],[-6.04,36.19],[-6.31,36.53],[-6.23,36.57],[-6.39,36.64],[-6.44,36.73],[-6.39,36.81],[-6.47,36.93],[-6.91,37.17],[-7.49,37.18],[-7.9,36.97],[-8.18,37.09],[-8.58,37.12],[-9.0,37.02],[-8.8,37.49],[-8.8,37.88],[-8.89,37.95],[-8.78,38.19],[-8.79,38.36],[-8.96,38.49],[-9.23,38.42],[-9.18,38.55],[-9.26,38.68],[-9.49,38.71]],"cat":[[1.539,41.187],[1.218,41.105],[1.173,41.059],[1.098,41.071],[0.99,41.04],[0.714,40.815],[0.695,40.786],[0.75,40.766],[0.767,40.771],[0.75,40.786],[0.781,40.779],[0.842,40.732],[0.874,40.728],[0.872,40.707],[0.848,40.675],[0.756,40.642],[0.677,40.565],[0.616,40.553],[0.592,40.582],[0.663,40.575],[0.733,40.634],[0.682,40.634],[0.58,40.604],[0.524,40.526],[0.456,40.549],[0.418,40.591],[0.293,40.632],[0.276,40.654],[0.288,40.684],[0.219,40.731],[0.173,40.731],[0.167,40.743],[0.227,40.772],[0.271,40.821],[0.25,40.889],[0.29,40.982],[0.274,41.019],[0.228,41.043],[0.209,41.12],[0.293,41.158],[0.313,41.207],[0.36,41.233],[0.352,41.279],[0.374,41.339],[0.327,41.37],[0.324,41.39],[0.349,41.433],[0.351,41.478],[0.397,41.494],[0.441,41.546],[0.424,41.593],[0.351,41.607],[0.329,41.677],[0.406,41.753],[0.465,41.767],[0.501,41.812],[0.594,41.868],[0.593,41.914],[0.566,41.939],[0.652,42.002],[0.703,42.12],[0.705,42.178],[0.743,42.271],[0.746,42.391],[0.701,42.484],[0.73,42.501],[0.769,42.606],[0.716,42.626],[0.663,42.696],[0.66,42.73],[0.633,42.745],[0.651,42.763],[0.64,42.775],[0.656,42.838],[0.707,42.847],[0.813,42.832],[0.921,42.784],[0.95,42.796],[1.089,42.771],[1.151,42.707],[1.343,42.709],[1.338,42.694],[1.361,42.687],[1.429,42.595],[1.406,42.529],[1.429,42.531],[1.45,42.504],[1.408,42.487],[1.448,42.435],[1.517,42.43],[1.544,42.45],[1.64,42.466],[1.654,42.497],[1.707,42.503],[1.927,42.437],[1.964,42.367],[1.996,42.349],[2.052,42.352],[2.137,42.416],[2.277,42.429],[2.423,42.384],[2.446,42.352],[2.515,42.326],[2.548,42.352],[2.662,42.339],[2.64,42.373],[2.708,42.413],[2.789,42.412],[2.851,42.448],[2.934,42.47],[3.023,42.467],[3.086,42.427],[3.181,42.431],[3.17,42.397],[3.187,42.35],[3.318,42.323],[3.263,42.24],[3.21,42.24],[3.17,42.26],[3.119,42.218],[3.122,42.14],[3.214,42.068],[3.196,42.033],[3.208,41.99],[3.236,41.966],[3.232,41.946],[3.15,41.845],[3.117,41.848],[3.079,41.827],[3.069,41.799],[2.933,41.712],[2.84,41.695],[2.778,41.646],[2.449,41.535],[2.297,41.465],[2.163,41.327],[2.06,41.275],[1.539,41.187]],"cat30":[[-4.461,41.187],[-4.782,41.105],[-4.827,41.059],[-4.902,41.071],[-5.01,41.04],[-5.286,40.815],[-5.305,40.786],[-5.25,40.766],[-5.233,40.771],[-5.25,40.786],[-5.219,40.779],[-5.158,40.732],[-5.126,40.728],[-5.128,40.707],[-5.152,40.675],[-5.244,40.642],[-5.323,40.565],[-5.384,40.553],[-5.408,40.582],[-5.337,40.575],[-5.267,40.634],[-5.318,40.634],[-5.42,40.604],[-5.476,40.526],[-5.544,40.549],[-5.582,40.591],[-5.707,40.632],[-5.724,40.654],[-5.712,40.684],[-5.781,40.731],[-5.827,40.731],[-5.833,40.743],[-5.773,40.772],[-5.729,40.821],[-5.75,40.889],[-5.71,40.982],[-5.726,41.019],[-5.772,41.043],[-5.791,41.12],[-5.707,41.158],[-5.687,41.207],[-5.64,41.233],[-5.648,41.279],[-5.626,41.339],[-5.673,41.37],[-5.676,41.39],[-5.651,41.433],[-5.649,41.478],[-5.603,41.494],[-5.559,41.546],[-5.576,41.593],[-5.649,41.607],[-5.671,41.677],[-5.594,41.753],[-5.535,41.767],[-5.499,41.812],[-5.406,41.868],[-5.407,41.914],[-5.434,41.939],[-5.348,42.002],[-5.297,42.12],[-5.295,42.178],[-5.257,42.271],[-5.254,42.391],[-5.299,42.484],[-5.27,42.501],[-5.231,42.606],[-5.284,42.626],[-5.337,42.696],[-5.34,42.73],[-5.367,42.745],[-5.349,42.763],[-5.36,42.775],[-5.344,42.838],[-5.293,42.847],[-5.187,42.832],[-5.079,42.784],[-5.05,42.796],[-4.911,42.771],[-4.849,42.707],[-4.657,42.709],[-4.662,42.694],[-4.639,42.687],[-4.571,42.595],[-4.594,42.529],[-4.571,42.531],[-4.55,42.504],[-4.592,42.487],[-4.552,42.435],[-4.483,42.43],[-4.456,42.45],[-4.36,42.466],[-4.346,42.497],[-4.293,42.503],[-4.073,42.437],[-4.036,42.367],[-4.004,42.349],[-3.948,42.352],[-3.863,42.416],[-3.723,42.429],[-3.577,42.384],[-3.554,42.352],[-3.485,42.326],[-3.452,42.352],[-3.338,42.339],[-3.36,42.373],[-3.292,42.413],[-3.211,42.412],[-3.149,42.448],[-3.066,42.47],[-2.977,42.467],[-2.914,42.427],[-2.819,42.431],[-2.83,42.397],[-2.813,42.35],[-2.682,42.323],[-2.737,42.24],[-2.79,42.24],[-2.83,42.26],[-2.881,42.218],[-2.878,42.14],[-2.786,42.068],[-2.804,42.033],[-2.792,41.99],[-2.764,41.966],[-2.768,41.946],[-2.85,41.845],[-2.883,41.848],[-2.921,41.827],[-2.931,41.799],[-3.067,41.712],[-3.16,41.695],[-3.222,41.646],[-3.551,41.535],[-3.703,41.465],[-3.837,41.327],[-3.94,41.275],[-4.461,41.187]],"areas":{"geod":31957.55792205788,"25831":31947.041006174673,"25830":32046.434661757656,"3857":57546.98525304691,"3035":31957.519030901094,"4326":3.4618785436240027},"bb":{"25831":[430044,4581488,430644,4582088],"3857":[240823,5068832,241614,5069641],"4326":[41.38187,2.16335,41.38733,2.17045]},"mer":{"0":[[245403,4476477],[246917,4520887],[248444,4565299],[249984,4609714],[251535,4654131],[253099,4698550],[255070,4754077]],"0.5":[[287840,4475156],[289102,4519563],[290374,4563973],[291656,4608385],[292949,4652800],[294252,4697217],[295894,4752742]],"1":[[330275,4474075],[331284,4518480],[332302,4562888],[333327,4607298],[334361,4651711],[335403,4696127],[336717,4751650]],"1.5":[[372708,4473235],[373465,4517638],[374228,4562044],[374997,4606453],[375772,4650864],[376553,4695279],[377538,4750801]],"2":[[415140,4472635],[415644,4517037],[416153,4561441],[416665,4605849],[417182,4650260],[417703,4694674],[418359,4750195]],"2.5":[[457570,4472275],[457822,4516676],[458077,4561080],[458333,4605487],[458591,4649897],[458851,4694310],[459180,4749831]],"3":[[500000,4472155],[500000,4516556],[500000,4560959],[500000,4605366],[500000,4649776],[500000,4694189],[500000,4749710]],"3.5":[[542430,4472275],[542178,4516676],[541923,4561080],[541667,4605487],[541409,4649897],[541149,4694310],[540820,4749831]]},"par":{"40.5":[[245780,4487579],[288155,4486257],[330527,4485176],[372897,4484335],[415265,4483735],[457633,4483375],[500000,4483255],[542367,4483375]],"41":[[247679,4543093],[289737,4541768],[331792,4540684],[373846,4539841],[415898,4539239],[457949,4538877],[500000,4538757],[542051,4538877]],"41.5":[[249598,4598610],[291335,4597282],[333070,4596195],[374804,4595350],[416537,4594747],[458269,4594385],[500000,4594264],[541731,4594385]],"42":[[251535,4654131],[292949,4652800],[334361,4651711],[375772,4650864],[417182,4650260],[458591,4649897],[500000,4649776],[541409,4649897]],"42.5":[[253492,4709655],[294579,4708322],[335665,4707231],[376750,4706383],[417833,4705778],[458917,4705414],[500000,4705293],[541083,4705414]]},"catutm":[[377494,4560594],[350347,4551908],[346474,4546877],[340178,4548368],[331087,4545110],[307218,4520758],[305499,4517558],[310110,4515169],[311568,4515737],[310168,4517436],[312711,4516648],[317753,4511261],[320436,4510730],[320270,4508420],[318149,4504946],[310282,4501464],[303353,4493082],[298137,4491919],[296239,4495154],[302203,4494175],[308255,4500571],[303989,4500736],[295265,4497576],[290250,4489105],[284590,4491826],[281535,4496540],[271075,4501446],[269722,4503951],[270793,4507197],[265175,4512565],[261270,4512730],[260843,4514110],[266000,4517116],[269879,4522513],[268283,4530029],[271990,4540348],[270812,4544434],[266995,4547253],[265677,4555790],[272883,4559858],[274745,4565205],[278776,4567964],[278261,4573134],[280276,4579709],[276473,4583291],[276283,4585525],[278464,4590245],[278836,4595164],[282753,4596900],[286578,4602549],[285298,4607785],[279303,4609557],[277632,4617408],[284330,4625600],[289254,4627061],[292419,4631971],[300287,4637870],[300405,4642998],[298230,4645856],[305513,4652653],[310133,4665689],[310499,4672128],[313907,4682292],[314503,4695599],[311084,4706113],[313503,4707869],[316986,4719431],[312731,4721781],[308610,4729728],[308402,4733477],[306308,4735190],[307778,4737216],[306908,4738495],[308467,4745536],[312613,4746329],[321244,4744437],[329959,4738965],[332375,4740213],[343664,4737191],[348614,4729904],[364269,4729795],[363882,4728223],[365736,4727329],[371136,4717080],[369124,4709770],[370979,4709982],[372647,4706909],[369129,4705052],[372336,4699203],[377979,4698531],[380306,4700807],[388154,4702462],[389396,4705785],[393764,4706412],[411784,4698843],[414674,4691071],[417279,4688980],[421897,4689334],[428992,4696351],[440560,4697621],[452463,4692540],[454337,4689004],[460023,4686049],[462781,4688986],[472173,4687473],[470384,4691236],[475981,4695662],[482605,4695545],[487732,4699571],[494550,4701989],[501891,4701634],[507087,4697211],[514886,4697701],[514006,4693825],[515431,4688601],[526179,4685687],[521702,4676441],[517337,4676415],[514036,4678622],[509807,4674024],[510122,4665382],[517745,4657386],[516215,4653472],[517217,4648689],[519530,4645975],[519246,4643810],[512466,4632617],[509699,4632859],[506530,4630529],[505737,4627471],[494426,4617854],[486701,4615887],[481554,4610451],[454076,4598321],[441271,4590653],[429977,4575357],[421299,4569667],[377494,4560594]]};
+const f1=v=>v.toFixed(1);
+const nfm=(v,d=0)=>nf2(v,d);
+
+/* --- Python: ressaltat, copiar, descarregar --- */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(src){return src.split('\n').map(line=>{
+  let out='',re=/(#.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|\b(import|from|for|in|print|def|return|as|with|if|else|True|False|None|round|open)\b|\b(QgsProject|QgsCoordinateReferenceSystem|QgsDistanceArea|QgsCoordinateTransform|QgsPointXY|iface|processing|sqlite3|Transformer|pyproj)\b/g,last=0,m;
+  while((m=re.exec(line))){out+=esc(line.slice(last,m.index));
+   out+=m[1]?`<span class="c">${esc(m[1])}</span>`:m[2]?`<span class="s">${esc(m[2])}</span>`:m[3]?`<span class="k">${m[3]}</span>`:`<span class="f">${m[4]}</span>`;last=re.lastIndex}
+  return out+esc(line.slice(last))}).join('\n')}
+const PYSRC=new Map();
+function setCode(pre,src){PYSRC.set(pre,src);pre.innerHTML=hl(src)+'<span class="lg">Python</span><button class="cp">Copia</button>'}
+$$('pre.py').forEach(p=>setCode(p,p.textContent.replace(/^\n+|\s+$/g,'')));
+document.addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b||b.closest('.mini'))return;const src=PYSRC.get(b.closest('pre'))||'';
+ const ok=()=>{b.textContent='Copiat ✓';setTimeout(()=>b.textContent='Copia',1500)};
+ try{navigator.clipboard.writeText(src).then(ok,()=>fallbackCopy(src,ok))}catch(err){fallbackCopy(src,ok)}});
+function fallbackCopy(t,ok){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){toast('No s’ha pogut copiar')}ta.remove()}
+function allPy(){let s='# Pràctica QGIS · La mateixa dada, tres camins (WMS, SHP, GPKG)\n# Cartografia i Geoinformació · UB · fragments de codi de la sessió\n# Executa’ls a la consola de Python de QGIS (Ctrl+Alt+P) i canvia les rutes.\n';
+ $$('pre.py').forEach((p,i)=>{s+=`\n\n# ${'='.repeat(70)}\n# ${i+1}. ${p.dataset.t||'Fragment'}\n# ${'='.repeat(70)}\n`+PYSRC.get(p)});return s}
+$('#dlPy').onclick=()=>{const src=allPy(),ok=()=>toast('Tot el Python copiat: enganxa’l a l’editor de la consola de QGIS');try{navigator.clipboard.writeText(src).then(ok,()=>fallbackCopy(src,ok))}catch(e){fallbackCopy(src,ok)}};
+
+/* --- utilitats de mapa --- */
+function utmBox(W,H,pad,minX,maxX,minY,maxY){const s=Math.min((W-2*pad)/(maxX-minX),(H-2*pad)/(maxY-minY));
+ const ox=(W-(maxX-minX)*s)/2,oy=(H-(maxY-minY)*s)/2;return{s,p:(x,y)=>[ox+(x-minX)*s,oy+(maxY-y)*s],inv:(px,py)=>[minX+(px-ox)/s,maxY-(py-oy)/s]}}
+const poly=(pts,P)=>'M'+pts.map(q=>{const r=P(q[0],q[1]);return f1(r[0])+' '+f1(r[1])}).join(' L')+'Z';
+const line=(pts,P)=>'M'+pts.map(q=>{const r=P(q[0],q[1]);return f1(r[0])+' '+f1(r[1])}).join(' L');
+const IB=(()=>{const k=55,c=Math.cos(40*RAD);return(lon,lat)=>[40+(lon+9.8)*k*c,26+(44.1-lat)*k]})();
+
+/* UTM 31N inversa (GRS80, Snyder) */
+function utmInv(x,y){const a=6378137,f=1/298.257222101,e2=f*(2-f),ep2=e2/(1-e2),k0=.9996,l0=3*RAD;
+ const M=y/k0,mu=M/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256)),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+ const p1=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+ const C1=ep2*Math.cos(p1)**2,T1=Math.tan(p1)**2,sn=Math.sin(p1),N1=a/Math.sqrt(1-e2*sn*sn),R1=a*(1-e2)/Math.pow(1-e2*sn*sn,1.5),Dd=(x-500000)/(N1*k0);
+ const lat=p1-(N1*Math.tan(p1)/R1)*(Dd*Dd/2-(5+3*T1+10*C1-4*C1*C1-9*ep2)*Dd**4/24+(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*Dd**6/720);
+ const lon=l0+(Dd-(1+2*T1+C1)*Dd**3/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*Dd**5/120)/Math.cos(p1);
+ return[lon/RAD,lat/RAD]}
+
+/* --- portada --- */
+function drawHero(){const B=utmBox(520,520,30,255000,540000,4480000,4765000),P=B.p;let g='';
+ for(let x=300000;x<=500000;x+=50000){const a=P(x,4480000),b=P(x,4765000);g+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="var(--sea)" stroke-width="1" opacity=".35"/>`}
+ for(let y=4500000;y<=4750000;y+=50000){const a=P(255000,y),b=P(540000,y);g+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="var(--sea)" stroke-width="1" opacity=".35"/>`}
+ g+=`<path d="${poly(D.catutm,P)}" fill="var(--coral2)" stroke="var(--coral)" stroke-width="2.5"/>`;
+ Object.entries(D.mer).forEach(([lon,pts])=>{g+=`<path d="${line(pts,P)}" fill="none" stroke="var(--earth)" stroke-width="${lon==='3'?2.5:1.4}" stroke-dasharray="${lon==='3'?'0':'5 5'}"/>`;
+  const t=P(...pts[pts.length-1]);if(+lon%1===0)g+=`<text x="${f1(t[0])}" y="${f1(t[1]-6)}" text-anchor="middle" font-size="13" font-family="JetBrains Mono, monospace" fill="var(--earth)">${lon}°</text>`});
+ const f=P(430344,4581788);g+=`<circle cx="${f1(f[0])}" cy="${f1(f[1])}" r="7" fill="var(--coral)" stroke="var(--bg)" stroke-width="2"/><circle cx="${f1(f[0])}" cy="${f1(f[1])}" r="7" fill="var(--coral)" class="pulse"/>
+  <text x="${f1(f[0]-12)}" y="${f1(f[1]+24)}" text-anchor="end" font-size="13" font-family="JetBrains Mono, monospace" font-weight="600" fill="var(--ink)">430.343 · 4.581.788</text>
+  <text x="30" y="505" font-size="13" fill="var(--mute)">quadrícula UTM 50 km (cian) · meridians (ocre) · EPSG:25831</text>`;
+ $('#hero').innerHTML=g}
+
+/* --- WMS GetMap --- */
+let wmsC='25831';
+function drawWms(){const bb=D.bb[wmsC];
+ const base='https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms';
+ const q=`SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ortofoto_color_vigent&STYLES=&CRS=EPSG:${wmsC}&BBOX=${bb.join(',')}&WIDTH=512&HEIGHT=512&FORMAT=image/jpeg`;
+ $('#wmsUrl').innerHTML=`${base}?SERVICE=WMS&amp;VERSION=1.3.0&amp;REQUEST=GetMap&amp;LAYERS=<i>ortofoto_color_vigent</i>&amp;CRS=<b>EPSG:${wmsC}</b>&amp;BBOX=<b>${bb.join(',')}</b>&amp;WIDTH=512&amp;HEIGHT=512&amp;FORMAT=image/jpeg`;
+ const M={'25831':['Metres UTM del fus 31: X de 430.044 a 430.644. Els mateixos números que tindrà el teu Shapefile.',0],
+  '3857':['Metres de Web Mercator: la mateixa finestra, números molt diferents. A 41° de latitud, 1 m de 3857 són uns 0,75 m reals.',0],
+  '4326':['Graus, i compte: en WMS 1.3.0 l’ordre és <b>latitud, longitud</b> (41,38 · 2,16). Error clàssic: posar-ho al revés i rebre una imatge del mar.',1]}[wmsC];
+ $('#wmsMsg').innerHTML=M[0];$('#wmsMsg').classList.toggle('bad',!!M[1]);
+ $$('#wmsCrs button').forEach(b=>b.classList.toggle('on',b.dataset.c===wmsC));
+ const img=$('#wmsImg');img.onload=()=>{img.style.display='block';$('#wmsOff').style.display='none'};img.onerror=()=>{img.style.display='none';$('#wmsOff').style.display='block'};img.src=base+'?'+q}
+$('#wmsCrs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wmsC=b.dataset.c;drawWms()}});
+
+/* --- anatomia SHP / GPKG --- */
+const shpOff=new Set();
+function drawShp(){$$('#shpFiles .fi').forEach(b=>{const o=shpOff.has(b.dataset.e);b.classList.toggle('off',o);b.querySelector('.st').textContent=o?'esborrat':'hi és'});
+ let m,bad=true;
+ if(shpOff.has('shp'))m='✗ No hi ha geometries: QGIS no el pot obrir.';
+ else if(shpOff.has('shx'))m='✗ Sense l’índex, QGIS dona error i no l’obre (GDAL el pot regenerar, però no compteu amb això).';
+ else if(shpOff.has('dbf'))m='✗ Sense la taula: no s’obre, o s’obre sense cap atribut.';
+ else if(shpOff.has('prj'))m='⚠ S’obre, però <b>no sap on és</b>: SRC desconegut. Els números hi són, l’etiqueta no.';
+ else if(shpOff.has('cpg'))m='⚠ S’obre, però els accents poden sortir malament: «LÂ’Hospitalet».';
+ else{m='✓ Tot correcte: 5 fitxers amb el mateix nom, a la mateixa carpeta.';bad=false}
+ $('#shpMsg').innerHTML=m;$('#shpMsg').classList.toggle('bad',bad)}
+$('#shpFiles').addEventListener('click',e=>{const b=e.target.closest('.fi');if(!b)return;const k=b.dataset.e;shpOff.has(k)?shpOff.delete(k):shpOff.add(k);drawShp()});
+const GT=[['Taula de sistemes de referència','Un registre per SRC: codi, organització (EPSG) i definició WKT. <b>Aquí viu l’SRC.</b>'],
+ ['Quina columna és geometria','Per a cada capa: nom de la columna, tipus de geometria i <b>srs_id</b>, que apunta a la taula anterior.'],
+ ['Índex del fitxer','Llista de capes i taules, amb l’extensió (bounding box) i l’srs_id de cadascuna.'],
+ ['Capa de polígons','Municipis a escala 1:5.000. Cada fila: atributs + geometria (amb l’srs_id a l’encapçalament).'],
+ ['Capa de polígons','Comarques a 1:1.000.000: la mateixa dada, generalitzada, al mateix fitxer.'],
+ ['Capa de punts','Polígons i punts al mateix fitxer: amb Shapefile, impossible.'],
+ ['Estils de QGIS','QGIS hi pot desar la simbologia, i fins i tot el projecte sencer.']];
+function drawGpkg(i){$$('#gpkgT .tb').forEach(b=>b.classList.toggle('on',+b.dataset.t===i));$('#gpkgD').innerHTML=`<b>${GT[i][0]}</b><p style="margin-top:6px;color:var(--mute)">${GT[i][1]}</p>`}
+$('#gpkgT').addEventListener('click',e=>{const b=e.target.closest('.tb');if(b)drawGpkg(+b.dataset.t)});
+
+/* --- WKT anotat --- */
+const WK=[['PROJCS["ETRS_1989_UTM_Zone_31N",','projcs'],['GEOGCS["GCS_ETRS_1989",','geogcs'],['DATUM["D_ETRS_1989",','datum'],['SPHEROID["GRS_1980",6378137.0,298.257222101]]','sph'],[',',null],['PRIMEM["Greenwich",0.0]','prim'],[',',null],['UNIT["Degree",0.0174532925199433]]','udeg'],[',',null],['PROJECTION["Transverse_Mercator"]','proj'],[',',null],['PARAMETER["False_Easting",500000.0]','fe'],[',',null],['PARAMETER["False_Northing",0.0]','fn'],[',',null],['PARAMETER["Central_Meridian",3.0]','cm'],[',',null],['PARAMETER["Scale_Factor",0.9996]','k0'],[',',null],['PARAMETER["Latitude_Of_Origin",0.0]','lat0'],[',',null],['UNIT["Meter",1.0]]','um']];
+const WI={projcs:['Sistema projectat','Coordenades planes (X, Y) en metres. Nom: ETRS89 / UTM fus 31 Nord. El codi EPSG no hi surt.','2.4 UTM'],
+ geogcs:['Sistema geogràfic de base','Abans de projectar: latitud i longitud sobre un datum.','2.1 Geodèsia'],
+ datum:['Datum ETRS89','El sistema oficial a Europa i a Espanya (RD 1071/2007). Lligat a la placa eurasiàtica. Si aquí digués ED50, tot es mouria uns 225 m.','2.1 Geodèsia'],
+ sph:['El·lipsoide GRS80','a = 6.378.137 m i 1/f = 298,257222101. ED50 feia servir el de Hayford (Internacional 1924).','2.1 Geodèsia'],
+ prim:['Meridià origen','Greenwich, longitud 0.','2.1 Geodèsia'],udeg:['Unitat angular','Graus (en radiants: π/180).','2.1 Geodèsia'],
+ proj:['Projecció transversa de Mercator','Cilindre transvers, conforme: conserva els angles. És la «T» i la «M» de UTM.','2.2 Projeccions'],
+ fe:['Fals est: 500.000 m','El meridià central val X = 500 km, perquè no hi hagi X negatives dins del fus.','2.4 UTM'],
+ fn:['Fals nord: 0 m','Hemisferi nord: Y es compta des de l’equador. Al sud valdria 10.000 km.','2.4 UTM'],
+ cm:['Meridià central: 3° E','Això és el que diu que és el <b>fus 31</b> (de 0° a 6° E). Si hi posés −3, seria el fus 30.','2.4 UTM'],
+ k0:['Factor d’escala k₀ = 0,9996','Cilindre secant: al meridià central les distàncies s’escurcen 40 cm per km.','2.4 UTM'],
+ lat0:['Latitud d’origen: 0°','L’origen de les Y és a l’equador.','2.4 UTM'],um:['Unitat lineal: metre','Les X i les Y del fitxer són metres.','2.4 UTM']};
+function drawWkt(k){$('#wkt').innerHTML=WK.map(([t,key])=>key?`<span data-w="${key}" class="${key===k?'on':''} ${['geogcs','datum','sph','prim','udeg'].includes(key)?'w1':'w2'}">${esc(t)}</span>`:esc(t)).join('');
+ const I=WI[k];$('#wktInfo').innerHTML=`<span class="link">${I[2]}</span><h3 style="margin:10px 0 8px">${I[0]}</h3><p style="font-size:18px">${I[1]}</p>`}
+let wktK='datum';$('#wkt').addEventListener('click',e=>{const s=e.target.closest('[data-w]');if(s){wktK=s.dataset.w;drawWkt(wktK)}});
+
+/* --- quatre llocs (pipeline) --- */
+const PP=[['<b>SRC de la capa</b>: el que diu el .prj o l’srs_id. Si està malament, la capa cau on no toca.<br><span class="path">Propiedades ▸ Fuente ▸ SRC asignado</span><br><span class="tiny">Canvia el fitxer? No: només l’etiqueta (assignar).</span>',
+ "lyr = iface.activeLayer()\nprint(lyr.crs().authid())        # EPSG:25831\n# Assignar (no toca els números):\nlyr.setCrs(QgsCoordinateReferenceSystem('EPSG:25831'))"],
+ ['<b>Transformació de datum</b>: només si els datums són diferents (ED50 ↔ ETRS89). Pot ser una fórmula o una malla.<br><span class="path">Proyecto ▸ Propiedades ▸ Transformaciones</span><br><span class="tiny">QGIS la tria o et pregunta. Si falta la malla, ofereix descarregar-la.</span>',
+ "ct = QgsCoordinateTransform(\n    QgsCoordinateReferenceSystem('EPSG:23031'),\n    QgsCoordinateReferenceSystem('EPSG:25831'),\n    QgsProject.instance())\nprint(ct.transform(QgsPointXY(430437.7, 4581991.9)))"],
+ ['<b>SRC del projecte</b>: com es dibuixa tot plegat (reprojecció al vol) i en quines unitats mesures.<br><span class="path">Proyecto ▸ Propiedades ▸ SRC</span> o el botó <span class="path">EPSG:25831</span> a baix a la dreta.<br><span class="tiny">Canvia el fitxer? No.</span>',
+ "proj = QgsProject.instance()\nproj.setCrs(QgsCoordinateReferenceSystem('EPSG:25831'))\nprint(proj.crs().description(), proj.ellipsoid())"],
+ ['<b>SRC de sortida</b>: en exportar, els números es recalculen i s’escriuen al fitxer nou.<br><span class="path">Exportar ▸ Guardar objetos como… ▸ SRC</span> o <span class="path">Procesos ▸ Reproyectar capa</span><br><span class="tiny">Canvia el fitxer? Sí: és l’única manera.</span>',
+ "processing.run('native:reprojectlayer', {\n    'INPUT': iface.activeLayer(),\n    'TARGET_CRS': 'EPSG:4258',\n    'OUTPUT': 'C:/practica_qgis/projecte/sortida.gpkg'})"]];
+let ppI=0;function drawPipe(){$$('#pipe .pp').forEach(b=>b.classList.toggle('on',+b.dataset.p===ppI));$('#pipeTxt').innerHTML=PP[ppI][0];const pre=$('#pipeCode');pre.dataset.t='Quatre llocs: '+['capa','transformació','projecte','sortida'][ppI];setCode(pre,PP[ppI][1])}
+$('#pipe').addEventListener('click',e=>{const b=e.target.closest('.pp');if(b){ppI=+b.dataset.p;drawPipe()}});
+
+/* --- assignar vs reprojectar --- */
+let asA=0;
+function drawAsg(){const s=$('#asgSvg');let g='';
+ [-12,-6,0,6].forEach(l=>{const a=IB(l,44.1),b=IB(l,35.6);if(a[0]>0&&a[0]<640)g+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="var(--sea)" stroke-dasharray="4 6" opacity=".5"/><text x="${f1(a[0]+4)}" y="${f1(a[1]+14)}" font-size="12" fill="var(--sea)">${l}°</text>`});
+ g+=`<path d="${poly(D.ib,IB)}" fill="var(--panel)" stroke="var(--mute)" stroke-width="1.5"/>`;
+ g+=`<path d="${poly(D.cat,IB)}" fill="var(--sea2)" stroke="var(--sea)" stroke-width="2"/>`;
+ const fac=IB(2.1669,41.3846);
+ if(asA===1){g+=`<path d="${poly(D.cat30,IB)}" fill="var(--coral2)" stroke="var(--coral)" stroke-width="2.5"/>`;const q=IB(-3.8331,41.3846);
+  g+=`<path d="M${f1(fac[0])} ${f1(fac[1])} L${f1(q[0]+8)} ${f1(q[1])}" stroke="var(--coral)" stroke-width="2" stroke-dasharray="6 5"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="6" fill="var(--coral)"/><text x="${f1(q[0])}" y="${f1(q[1]+60)}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--coral)">−6° de longitud</text>`}
+ else g+=`<path d="${poly(D.cat,IB)}" fill="none" stroke="var(--coral)" stroke-width="2.5" stroke-dasharray="${asA===3?'0':'0'}"/>`;
+ g+=`<circle cx="${f1(fac[0])}" cy="${f1(fac[1])}" r="5" fill="var(--ink)"/>`;
+ if(asA===2){/* lupa */const cx=470,cy=360,r=80;g+=`<line x1="${f1(fac[0])}" y1="${f1(fac[1])}" x2="${cx-50}" y2="${cy-60}" stroke="var(--mute)" stroke-dasharray="3 4"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bg2)" stroke="var(--mute)" stroke-width="2"/>`;
+  const k=.28,ax=cx+30,ay=cy-20;g+=`<circle cx="${ax}" cy="${ay}" r="7" fill="var(--sea)"/><circle cx="${f1(ax-94*k)}" cy="${f1(ay+204*k)}" r="7" fill="var(--coral)"/><line x1="${ax}" y1="${ay}" x2="${f1(ax-94*k)}" y2="${f1(ay+204*k)}" stroke="var(--coral)" stroke-width="2"/>
+  <text x="${cx}" y="${cy+r+18}" text-anchor="middle" font-size="13" fill="var(--mute)">zoom a la Facultat: ≈ 225 m cap al SO</text>`}
+ s.innerHTML=g;
+ const R=[['430.343,6','4.581.787,5','EPSG:25831','41,3846° N · 2,1669° E','✓ Etiqueta i números d’acord: la capa és on toca.',0],
+  ['430.343,6','4.581.787,5','EPSG:25830','41,3846° N · 3,8331° O','✗ Mateixos números, altre fus: es mesuren des del meridià 3° O. Catalunya cau a la Meseta.',1],
+  ['430.343,6','4.581.787,5','EPSG:23031','41,3827° N · 2,1658° E','✗ Mateixos números, altre datum (ED50): la capa es mou ≈ 225 m. A escala de Catalunya no es veu; en un plànol, sí.',1],
+  ['2,1669','41,3846','EPSG:4258','41,3846° N · 2,1669° E','✓ Números nous (ara graus), mateix lloc. Això és reprojectar: Exportar o Reproyectar capa.',0]][asA];
+ $('#asgRd').innerHTML=`<dt>X al fitxer</dt><dd>${R[0]}</dd><dt>Y al fitxer</dt><dd>${R[1]}</dd><dt>SRC de la capa</dt><dd class="${R[5]?'warn':'hl'}">${R[2]}</dd><dt>On la dibuixa</dt><dd>${R[3]}</dd>`;
+ $('#asgMsg').innerHTML=R[4];$('#asgMsg').classList.toggle('bad',!!R[5]);
+ $$('#asg button').forEach(b=>b.classList.toggle('on',+b.dataset.a===asA))}
+$('#asg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){asA=+b.dataset.a;drawAsg()}});
+
+/* --- malles ED50 → ETRS89 --- */
+let grG=2;
+function drawGrid(){const s=$('#grdSvg'),k=1.55,O=[150,430];let g='';
+ const P=(dx,dy)=>[O[0]+dx*k,O[1]-dy*k];
+ for(let i=-1;i<=6;i++)for(let j=-1;j<=6;j++){const n=P(-60+i*55,-60+j*55);if(n[0]<10||n[0]>550||n[1]<10||n[1]>510)continue;
+  const vx=94.1+(i-2)*0.9+(j%2)*0.6,vy=204.3-(j-2)*0.8;const L=.11;
+  g+=`<circle cx="${f1(n[0])}" cy="${f1(n[1])}" r="2.5" fill="var(--sea)" opacity=".6"/><line x1="${f1(n[0])}" y1="${f1(n[1])}" x2="${f1(n[0]-vx*L*k)}" y2="${f1(n[1]+vy*L*k)}" stroke="var(--sea)" stroke-width="1.5" opacity=".55"/>`}
+ g+=`<text x="20" y="28" font-size="13" fill="var(--sea)">nodes de la malla: desplaçament mesurat ED50 → ETRS89</text>`;
+ const T=P(0,0),E=P(94.1,204.3);
+ const pos=[[94.1,204.3],[3.5,2.6],[0.04,0.03]][grG];const Q=P(...pos);
+ g+=`<circle cx="${f1(E[0])}" cy="${f1(E[1])}" r="8" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="3 3"/><text x="${f1(E[0]+14)}" y="${f1(E[1]-4)}" font-size="14" fill="var(--mute)">números ED50</text><text x="${f1(E[0]+14)}" y="${f1(E[1]+14)}" font-size="13" font-family="JetBrains Mono, monospace" fill="var(--mute)">430.437,7 · 4.581.991,9</text>`;
+ g+=`<line x1="${f1(T[0])}" y1="${f1(T[1])}" x2="${f1(Q[0])}" y2="${f1(Q[1])}" stroke="var(--coral)" stroke-width="3"/>`;
+ g+=`<rect x="${f1(T[0]-9)}" y="${f1(T[1]-9)}" width="18" height="18" fill="none" stroke="var(--ink)" stroke-width="2.5"/><text x="${f1(T[0]+16)}" y="${f1(T[1]+24)}" font-size="14" font-weight="600" fill="var(--ink)">Facultat real (ETRS89)</text>`;
+ g+=`<circle cx="${f1(Q[0])}" cy="${f1(Q[1])}" r="7" fill="var(--coral)"/><circle cx="${f1(Q[0])}" cy="${f1(Q[1])}" r="7" fill="var(--coral)" class="pulse"/>`;
+ const sb=P(150,-35),sb2=P(250,-35);g+=`<line x1="${f1(sb[0])}" y1="${f1(sb[1])}" x2="${f1(sb2[0])}" y2="${f1(sb2[1])}" stroke="var(--ink)" stroke-width="3"/><text x="${f1((sb[0]+sb2[0])/2)}" y="${f1(sb[1]-8)}" text-anchor="middle" font-size="13" fill="var(--ink)">100 m</text>`;
+ s.innerHTML=g;
+ const err=[224.9,4.3,0.05][grG];$('#grdErr').innerHTML=`error ≈ <span class="${grG===2?'hl':'warn'}">${err>=1?nf2(err,err>10?0:1)+' m':nf2(err*100,0)+' cm'}</span>`;
+ $('#grdBar').style.width=Math.max(3,Math.log10(err/0.01)/Math.log10(300/0.01)*100)+'%';
+ $('#grdTxt').innerHTML=['Has canviat l’etiqueta sense transformar: dos datums barrejats.','Uns quants paràmetres per a tot Europa: no capten les deformacions locals de la xarxa ED50.','La malla de l’ICGC (o la transformació oficial EPSG:5166) recull les deformacions punt a punt. Escala logarítmica a la barra.'][grG];
+ $$('#grd button').forEach(b=>b.classList.toggle('on',+b.dataset.g===grG))}
+$('#grd').addEventListener('click',e=>{const b=e.target.closest('button');if(b){grG=+b.dataset.g;drawGrid()}});
+
+/* --- geoide --- */
+function drawGeo(){const h=parseFloat($('#gH').value),n=parseFloat($('#gN').value);
+ $('#gOut').innerHTML=isNaN(h)||isNaN(n)?'Introdueix h i N':`H = ${nf2(h,2)} − ${nf2(n,2)} = <span class="hl">${nf2(h-n,2)} m</span><small>altitud sobre el nivell mitjà del mar (Alacant)</small>`;
+ $('#geoSvg').innerHTML=`<path d="M10 70 C 120 30, 200 90, 280 55 S 430 15, 550 45" fill="none" stroke="var(--earth)" stroke-width="4"/><text x="16" y="58" font-size="15" font-weight="600" fill="var(--earth)">terreny</text>
+  <path d="M10 175 C 150 155, 300 190, 550 165" fill="none" stroke="var(--sea)" stroke-width="3"/><text x="16" y="168" font-size="15" font-weight="600" fill="var(--sea)">geoide (malla de N)</text>
+  ${[60,140,220,300,460,540].map(x=>`<circle cx="${x}" cy="${f1(175-(x/550)*12+Math.sin(x/70)*6)}" r="3.5" fill="var(--sea)"/>`).join('')}
+  <path d="M10 255 Q 280 232 550 255" fill="none" stroke="var(--mute)" stroke-width="3" stroke-dasharray="8 6"/><text x="16" y="280" font-size="15" font-weight="600" fill="var(--mute)">el·lipsoide GRS80</text>
+  <circle cx="380" cy="38" r="7" fill="var(--coral)"/><text x="392" y="30" font-size="15" font-weight="700" fill="var(--ink)">P</text>
+  <line x1="380" y1="45" x2="380" y2="166" stroke="var(--sea)" stroke-width="3"/><text x="370" y="112" text-anchor="end" font-size="20" font-weight="700" font-style="italic" fill="var(--sea)">H</text>
+  <line x1="420" y1="45" x2="420" y2="243" stroke="var(--coral)" stroke-width="3"/><text x="430" y="150" font-size="20" font-weight="700" font-style="italic" fill="var(--coral)">h</text>
+  <line x1="380" y1="166" x2="380" y2="243" stroke="var(--ink)" stroke-width="3"/><text x="370" y="212" text-anchor="end" font-size="20" font-weight="700" font-style="italic" fill="var(--ink)">N</text>
+  <text x="550" y="295" text-anchor="end" font-size="12" fill="var(--mute)">esquema, escala vertical exagerada</text>`}
+['gH','gN'].forEach(id=>$('#'+id).addEventListener('input',drawGeo));
+
+/* --- tres nords --- */
+const CITY=[['Vielha',0.795,42.701,319401,4729970],['Lleida',0.62,41.617,301710,4609990],['Tortosa',0.521,40.812,290911,4520845],['Barcelona',2.1669,41.3846,430344,4581788],['Girona',2.821,41.979,485171,4647460],['Cap de Creus',3.322,42.319,526534,4685246]];
+let nPt={x:430344,y:4581788,name:'Barcelona'};
+const NB=utmBox(560,520,24,255000,540000,4480000,4765000);
+function drawNorth(){const P=NB.p;let g='';
+ for(let x=300000;x<=500000;x+=50000){const a=P(x,4480000),b=P(x,4765000);g+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="var(--sea)" opacity=".4"/>`}
+ for(let y=4500000;y<=4750000;y+=50000){const a=P(255000,y),b=P(540000,y);g+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="var(--sea)" opacity=".4"/>`}
+ g+=`<path d="${poly(D.catutm,P)}" fill="var(--panel)" stroke="var(--mute)" stroke-width="2"/>`;
+ Object.entries(D.mer).forEach(([lon,pts])=>{g+=`<path d="${line(pts,P)}" fill="none" stroke="var(--earth)" stroke-width="${lon==='3'?3:1.4}" stroke-dasharray="${lon==='3'?'0':'5 5'}"/>`;
+  const t=P(...pts[pts.length-1]);if(+lon%1===0)g+=`<text x="${f1(t[0])}" y="${f1(t[1]+16)}" text-anchor="middle" font-size="13" font-family="JetBrains Mono, monospace" fill="var(--earth)">${lon}°${lon==='3'?' MC':''}</text>`});
+ Object.entries(D.par).forEach(([lat,pts])=>{g+=`<path d="${line(pts,P)}" fill="none" stroke="var(--earth)" stroke-width="1" opacity=".5"/>`});
+ CITY.forEach(c=>{const q=P(c[3],c[4]),e=c[3]>500000;g+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="4" fill="var(--ink)"/><text x="${f1(q[0]+(e?-7:7))}" y="${f1(q[1]-6)}" text-anchor="${e?'end':'start'}" font-size="13" fill="var(--ink)">${c[0]}</text>`});
+ const q=P(nPt.x,nPt.y);g+=`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="9" fill="var(--coral)" stroke="var(--bg)" stroke-width="2"/><circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="9" fill="var(--coral)" class="pulse"/>`;
+ g+=`<text x="24" y="512" font-size="12" fill="var(--mute)">quadrícula UTM 50 km (cian, vertical) · meridians cada 0,5° (ocre) · MC = meridià central</text>`;
+ $('#nMap').innerHTML=g;
+ const[lon,lat]=utmInv(nPt.x,nPt.y),gam=Math.atan(Math.tan((lon-3)*RAD)*Math.sin(lat*RAD))/RAD,dec=1.0+0.35*(lon-2.17);
+ const ex=10,ang=(a)=>{const r=(a*ex)*RAD;return[100+78*Math.sin(r),100-78*Math.cos(r)]};
+ const arr=(a,col,lab,w,lx,ly,an)=>{const e=ang(a);return`<line x1="100" y1="100" x2="${f1(e[0])}" y2="${f1(e[1])}" stroke="${col}" stroke-width="${w}"/><circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="4" fill="${col}"/><text x="${f1(e[0]+lx)}" y="${f1(e[1]+ly)}" text-anchor="${an}" font-size="13" font-weight="700" fill="${col}">${lab}</text>`};
+ $('#nRose').innerHTML=`<circle cx="100" cy="100" r="84" fill="none" stroke="var(--line)"/>${arr(0,'var(--sea)','NQ',3,-8,4,'end')}${arr(-gam,'var(--ink)','NG',3,-2,-8,'middle')}${arr(-gam+dec,'var(--coral)','NM',2.5,8,6,'start')}<circle cx="100" cy="100" r="4" fill="var(--ink)"/><text x="100" y="196" text-anchor="middle" font-size="11" fill="var(--mute)">angles exagerats ×10</text>`;
+ $('#nRd').innerHTML=`<dt>Punt</dt><dd>${nPt.name}</dd><dt>φ · λ</dt><dd style="font-size:15px">${nf2(lat,3)}° · ${nf2(lon,3)}°</dd><dt>Convergència γ</dt><dd class="hl">${gam>=0?'+':'−'}${nf2(Math.abs(gam),2)}°</dd><dt>Declinació δ</dt><dd class="warn">≈ +${nf2(dec,1)}° E</dd>`;
+ $$('#nCity button').forEach(b=>b.classList.toggle('on',CITY[+b.dataset.c][0]===nPt.name))}
+$('#nCity').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=CITY[+b.dataset.c];nPt={x:c[3],y:c[4],name:c[0]};drawNorth()});
+$('#nMap').addEventListener('click',e=>{const s=$('#nMap'),r=s.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*560,py=(e.clientY-r.top)/r.height*520;const[x,y]=NB.inv(px,py);nPt={x,y,name:`X ${nf2(x/1000,1)} km · Y ${nf2(y/1000,1)} km`};drawNorth()});
+
+/* --- fusos i àrees --- */
+const AR=[['geod','el·lipsoide','referència'],['25831','UTM 31N','conforme, al seu fus'],['25830','UTM 30N','conforme, fora de fus'],['3035','LAEA Europa','equivalent'],['3857','Web Mercator','conforme (web)'],['4326','lat/lon','sense projectar']];
+let arI=4;
+function drawAreas(){const ref=D.areas.geod;
+ $('#arT').innerHTML='<tr><th>SRC</th><th style="text-align:right">superfície</th><th style="text-align:right">dif.</th></tr>'+AR.map(([c,n,t],i)=>{const v=D.areas[c];
+  const val=c==='4326'?nf2(v,2)+' graus²':nf2(v,0)+' km²',d=c==='4326'?'sense sentit':c==='geod'?'—':((v/ref-1)*100>=0?'+':'−')+nf2(Math.abs((v/ref-1)*100),2)+' %';
+  return`<tr data-i="${i}" class="${i===arI?'on':''}"><td style="font-size:15px;padding:4px 10px"><span class="mono">${c==='geod'?'GRS80':'EPSG:'+c}</span> <span class="tiny">${n} · ${t}</span></td><td class="n" style="padding:4px 10px">${val}</td><td class="n ${Math.abs(v/ref-1)>0.002||c==='4326'?'warn':''}">${d}</td></tr>`}).join('');
+ let g='';[-12,-6,0,6].forEach((l,i)=>{const a=IB(l,44.1),b=IB(l,35.6);g+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="var(--sea)" stroke-width="2" stroke-dasharray="6 5"/>`;
+  const m=IB(l-3,44.05);if(l>-12)g+=`<rect x="${f1(m[0]-38)}" y="${f1(m[1]-2)}" width="76" height="24" rx="12" fill="var(--sea2)"/><text x="${f1(m[0])}" y="${f1(m[1]+15)}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--sea)">fus ${[29,30,31][i-1]}</text>`;
+  const mc=IB(l-3,44.1),mc2=IB(l-3,35.6);if(l>-12)g+=`<line x1="${f1(mc[0])}" y1="${f1(mc[1])}" x2="${f1(mc2[0])}" y2="${f1(mc2[1])}" stroke="var(--sea)" opacity=".35"/>`});
+ g+=`<path d="${poly(D.ib,IB)}" fill="var(--panel)" stroke="var(--mute)" stroke-width="1.5"/><path d="${poly(D.cat,IB)}" fill="var(--coral2)" stroke="var(--coral)" stroke-width="2.5"/>`;
+ const A=AR[arI],v=D.areas[A[0]];
+ g+=`<text x="20" y="470" font-size="16" font-weight="600" fill="var(--ink)">${A[0]==='geod'?'Sobre l’el·lipsoide':'EPSG:'+A[0]}: ${A[0]==='4326'?nf2(v,2)+' «graus²»':nf2(v,0)+' km²'}</text><text x="20" y="490" font-size="13" fill="var(--mute)">línies discontínues: límits de fus · fines: meridians centrals</text>`;
+ $('#zSvg').innerHTML=g}
+$('#arT').addEventListener('click',e=>{const r=e.target.closest('tr[data-i]');if(r){arI=+r.dataset.i;drawAreas()}});
+
+/* --- revelar --- */
+$$('.rev').forEach(r=>r.addEventListener('click',()=>r.classList.toggle('shown')));
+
+function drawAll(){drawHero();drawWms();drawShp();drawGpkg(0);drawWkt(wktK);drawPipe();drawAsg();drawGrid();drawGeo();drawNorth();drawAreas();if(document.body.classList.contains('pres'))renderPV()}
+drawAll();
+
+/* inici */
+const m0=location.hash.match(/^#s(\d+)$/);
+if(isPresWin){document.body.classList.add('pres');$('#pvX').textContent='Tanca';show(0,true);if(opener)try{opener.postMessage({deck:'qgis33',t:'hello'},'*')}catch(e){};try{bc&&bc.postMessage({deck:'qgis33',t:'hello'})}catch(e){}}
+else show(m0?(+m0[1]-1):0,true);
+if(!isPresWin)setTimeout(()=>toast('P: finestra del presentador · F: pantalla completa · ?: ajuda'),600);
+}
+
+</script>
+</body>
+</html>
