@@ -807,7 +807,7 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
   <div class="q" style="max-width:820px;font-size:21px"><i>?</i><span>Si ja tenim satèl·lits, per què encara es fan servir instruments del segle XX?</span></div>
  </div>
  <aside class="notes"><div class="x"><h4>Xuleta · 30 s</h4><ul><li>Pregunta guia: la resposta és la precisió (i que el GNSS no funciona a tot arreu: túnels, interiors, sota arbres).</li></ul></div>
-  <div class="g"><h4>Guió</h4><p>Tercer bloc: els instruments. Farem un repàs molt ràpid de la història i ens aturarem en els dos que encara veureu a qualsevol obra: el nivell i l’estació total. La pregunta guia: si ja tenim satèl·lits, per què encara els fem servir? Guardeu la resposta per al final del bloc.</p></div></aside>
+  <div class="g"><h4>Guió</h4><p>Tercer bloc: els instruments. Farem un repàs molt ràpid de la història, veurem què mesura cadascun dels tres instruments clàssics (nivell, teodolit i estació total) i ens aturarem en els dos que encara veureu a qualsevol obra: el nivell i l’estació total, que porta el teodolit a dins. La pregunta guia: si ja tenim satèl·lits, per què encara els fem servir? Guardeu la resposta per al final del bloc.</p></div></aside>
 </section>
 
 <section class="slide" data-block="3">
@@ -815,7 +815,7 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
  <h2>Tres segles mesurant angles, distàncies i alçades</h2>
  <div class="tl">
   <div class="ev old"><span class="yr">segle XVIII</span><h3>Mapa de Cassini</h3><p>Primer mapa general d’un país (França) recolzat en una triangulació geodèsica. Quatre generacions d’una família.</p><span class="pr">angles + cadenes</span></div>
-  <div class="ev old"><span class="yr">segle XX</span><h3>Teodolit i nivell</h3><p>Lectures òptiques d’angles i de mires graduades. Distàncies amb cinta o per estadimetria.</p><span class="pr">cm – mm</span></div>
+  <div class="ev old"><span class="yr">segle XX</span><h3>Nivell i teodolit</h3><p>Nivell: desnivells amb mires graduades. Teodolit: angles. Distàncies amb cinta o per estadimetria.</p><span class="pr">cm – mm</span></div>
   <div class="ev"><span class="yr">anys 1970–80</span><h3>Estació total</h3><p>Teodolit + distanciòmetre electrònic. Calcula i guarda X, Y, Z de cada punt.</p><span class="pr">mm</span></div>
   <div class="ev"><span class="yr">anys 1990–2000</span><h3>GNSS RTK</h3><p>Posició per satèl·lit corregida en temps real des d’estacions de referència.</p><span class="pr">cm</span></div>
   <div class="ev key"><span class="yr">2008 →</span><h3>LiDAR i drons</h3><p>Milions de punts: models del terreny de tot el país (PNOA-LiDAR) o d’un talús (dron).</p><span class="pr">cm – dm</span></div>
@@ -840,7 +840,65 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
 </section>
 
 <section class="slide" data-block="3">
- <div class="kick"><b class="p">Participa</b> Anivellament geomètric · 4 minuts</div>
+ <div class="kick"><b>Bloc 3</b> Els instruments clàssics</div>
+ <h2>Tres instruments del segle XX: què mesura cadascun?</h2>
+ <div class="g3" style="align-items:stretch">
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+   <span class="chip">1 · alçades</span>
+   <svg viewBox="0 0 240 120" style="width:100%;height:110px" aria-label="Nivell">
+    <line x1="120" y1="58" x2="96" y2="116" stroke="var(--ink)" stroke-width="3"/><line x1="120" y1="58" x2="144" y2="116" stroke="var(--ink)" stroke-width="3"/><line x1="120" y1="58" x2="120" y2="116" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="92" y="38" width="56" height="20" rx="5" fill="var(--sea)"/><circle cx="148" cy="48" r="6" fill="var(--sea)"/>
+    <line x1="20" y1="48" x2="220" y2="48" stroke="var(--coral)" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="22" y="28" font-size="13" fill="var(--coral)">visual horitzontal</text>
+   </svg>
+   <h3>Nivell</h3>
+   <p style="font-size:17px">Només mira en <b>horitzontal</b>. Amb les lectures a les mires dona el <b>desnivell</b> entre dos punts.</p>
+   <span class="mono" style="font-size:14px;color:var(--mute)">→ anivellament geomètric · làmina següent</span>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+   <span class="chip">2 · angles</span>
+   <svg viewBox="0 0 240 120" style="width:100%;height:110px" aria-label="Teodolit">
+    <line x1="120" y1="64" x2="96" y2="116" stroke="var(--ink)" stroke-width="3"/><line x1="120" y1="64" x2="144" y2="116" stroke="var(--ink)" stroke-width="3"/><line x1="120" y1="64" x2="120" y2="116" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="100" y="34" width="40" height="30" rx="5" fill="var(--sea)"/><rect x="112" y="20" width="16" height="22" rx="3" fill="var(--ink)" transform="rotate(-20 120 40)"/>
+    <path d="M150 70 A 34 12 0 1 1 90 70" fill="none" stroke="var(--coral)" stroke-width="2"/><text x="160" y="84" font-size="13" fill="var(--coral)">H</text>
+    <path d="M150 40 A 30 30 0 0 0 140 18" fill="none" stroke="var(--coral)" stroke-width="2"/><text x="156" y="28" font-size="13" fill="var(--coral)">V</text>
+   </svg>
+   <h3>Teodolit</h3>
+   <p style="font-size:17px">Mesura <b>angles horitzontals</b> (direcció, azimut) i <b>verticals</b> (elevació). Per si sol, no mesura distàncies.</p>
+   <span class="mono" style="font-size:14px;color:var(--mute)">→ és la base de l’estació total</span>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px;border-color:var(--sea)">
+   <span class="chip c">3 · angles + distàncies</span>
+   <svg viewBox="0 0 240 120" style="width:100%;height:110px" aria-label="Estació total">
+    <line x1="80" y1="64" x2="56" y2="116" stroke="var(--ink)" stroke-width="3"/><line x1="80" y1="64" x2="104" y2="116" stroke="var(--ink)" stroke-width="3"/><line x1="80" y1="64" x2="80" y2="116" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="58" y="32" width="44" height="32" rx="5" fill="var(--sea)"/><rect x="66" y="40" width="14" height="10" fill="var(--bg)"/>
+    <line x1="102" y1="42" x2="206" y2="30" stroke="var(--coral)" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle cx="212" cy="30" r="8" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="212" y1="38" x2="212" y2="116" stroke="var(--ink)" stroke-width="2"/>
+    <text x="200" y="62" text-anchor="end" font-size="13" fill="var(--coral)">làser al prisma</text>
+   </svg>
+   <h3>Estació total</h3>
+   <p style="font-size:17px">Teodolit + <b>distanciòmetre</b> + ordinador. Mesura angles i distància i calcula <b>X, Y, Z</b>.</p>
+   <span class="mono" style="font-size:14px;color:var(--mute)">→ dues làmines més endavant</span>
+  </div>
+ </div>
+ <div class="q" style="font-size:19px"><i>=</i><span><b>Estació total = teodolit + distanciòmetre electrònic.</b> Per això no dediquem una làmina al teodolit: tot el que fa, ho fa també l’estació total.</span></div>
+ <aside class="notes">
+  <div class="x"><h4>Xuleta · 2 min</h4><ul>
+   <li>Tres instruments clàssics, cadascun per a una de les tres mesures: <b>nivell → alçades · teodolit → angles · estació total → angles + distàncies</b>.</li>
+   <li>Teodolit: angles H i V, lectura òptica. No mesura distàncies (abans: cinta o estadimetria).</li>
+   <li>Estació total = teodolit + distanciòmetre + ordinador. Per això el teodolit queda «dins» de l’estació total i no té làmina pròpia.</li>
+   <li>Ordre de les làmines següents: nivell (anivellament) → estació total (i els seus angles).</li></ul></div>
+  <div class="g"><h4>Guió</h4>
+   <p>A la línia del temps hem vist tres instruments del segle XX: el nivell, el teodolit i l’estació total. Abans d’entrar-hi, situem què fa cadascun, perquè cada un correspon a una de les tres mesures de la topografia.</p>
+   <p>El nivell només fa una cosa: mirar en horitzontal. Amb això, i unes mires graduades, mesura desnivells. És l’instrument de les alçades, i el veurem a la làmina següent.</p>
+   <p>El teodolit mesura angles: l’angle horitzontal, que ens dona la direcció, i el vertical, que ens dona l’elevació. Per si sol no mesura distàncies; abans s’hi afegia una cinta o l’estadimetria.</p>
+   <p>I l’estació total és un teodolit al qual s’ha afegit un distanciòmetre electrònic, un làser que mesura la distància fins a un prisma, i un petit ordinador que calcula les coordenades. Per això no dedicarem una làmina al teodolit: tot el que fa el teodolit ho fa també l’estació total, i molt més. Primer el nivell, després l’estació total.</p>
+  </div>
+ </aside>
+</section>
+
+<section class="slide" data-block="3">
+ <div class="kick"><b class="p">Participa</b> Instrument 1 · Nivell · anivellament geomètric · 4 minuts</div>
  <h2>Repte: lectura enrere i lectura endavant</h2>
  <div class="cols c64">
   <div class="card" style="padding:8px"><svg viewBox="0 0 700 380" style="width:100%;height:380px">
@@ -883,11 +941,11 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
 </section>
 
 <section class="slide" data-block="3">
- <div class="kick"><b>Bloc 3</b> Estació total · i els seus angles</div>
+ <div class="kick"><b>Bloc 3</b> Instruments 2 i 3 · Teodolit → estació total</div>
  <h2>L’estació total mesura tres coses i calcula les coordenades</h2>
  <div class="cols c46">
   <div style="display:flex;flex-direction:column;gap:12px">
-   <div class="card"><h3>Mesura</h3><ul class="l" style="font-size:18px"><li>Angle horitzontal (azimut)</li><li>Angle vertical (elevació)</li><li>Distància inclinada (làser al prisma)</li></ul></div>
+   <div class="card"><h3>Mesura</h3><ul class="l" style="font-size:18px"><li>Angle horitzontal (azimut) <span class="chip">teodolit</span></li><li>Angle vertical (elevació) <span class="chip">teodolit</span></li><li>Distància inclinada (làser al prisma) <span class="chip c">distanciòmetre</span></li></ul></div>
    <div class="card"><h3>Calcula</h3><p style="font-size:18px">ΔX, ΔY per radiació i h per trigonometria: <b>els dos càlculs que acabeu de fer</b>, milers de vegades per jornada, amb precisió mil·limètrica.</p></div>
    <p style="font-size:16px;color:var(--mute)">Els angles solen venir en <b>graus centesimals</b> (gon): 400 gon = 360°.</p>
   </div>
@@ -904,11 +962,11 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
  </div>
  <aside class="notes">
   <div class="x"><h4>Xuleta · 4 min <span class="dir">(gon opcional si va lent)</span></h4><ul>
-   <li>Estació total = teodolit + distanciòmetre + ordinador. Fa radiació + trigonometria.</li>
+   <li>Estació total = teodolit + distanciòmetre + ordinador. Els <b>angles</b> els mesura la part de teodolit; la <b>distància</b>, el distanciòmetre. Fa radiació + trigonometria.</li>
    <li>Gon: 100 = 90° · 50 = 45° · 250 = 225° · 360° = 400 gon.</li>
    <li>Resposta a la pregunta del bloc: l’estació total i el nivell són més precisos que el GNSS (mm vs cm) i funcionen on el GNSS no arriba (interiors, túnels, sota arbres, entre edificis alts).</li></ul></div>
   <div class="g"><h4>Guió</h4>
-   <p>L’estació total és l’instrument de referència de qualsevol obra. Mesura tres coses: l’angle horitzontal, l’angle vertical i la distància inclinada fins a un prisma, amb un làser. Amb aquestes tres mesures calcula les coordenades X, Y i Z del punt. És a dir, fa exactament els dos càlculs que heu fet vosaltres fa una estona: radiació en planta i trigonometria en alçada. La diferència és que en fa milers en una jornada i amb precisió mil·limètrica.</p>
+   <p>L’estació total és l’instrument de referència de qualsevol obra. Recordeu: és un teodolit amb un distanciòmetre. Els dos angles els mesura la part de teodolit, i la distància, el distanciòmetre. Per tant, mesura tres coses: l’angle horitzontal, l’angle vertical i la distància inclinada fins a un prisma, amb un làser. Amb aquestes tres mesures calcula les coordenades X, Y i Z del punt. És a dir, fa exactament els dos càlculs que heu fet vosaltres fa una estona: radiació en planta i trigonometria en alçada. La diferència és que en fa milers en una jornada i amb precisió mil·limètrica.</p>
    <p>Un detall pràctic: molts aparells donen els angles en graus centesimals, gon, on el cercle sencer té 400 en lloc de 360. Un repte exprés de memòria: quants graus són 100 gon? <span class="dir">Esperar i clicar.</span> 90, un angle recte. I 50? 45. I 250? 225. I 360 graus quants gon són? 400. Per convertir, multipliqueu per 0,9 o dividiu per 0,9.</p>
    <p>I ara la resposta a la pregunta del bloc: per què seguim fent servir aquests instruments si tenim satèl·lits? Per dues raons. La primera, la precisió: l’estació total i el nivell arriben al mil·límetre i el GNSS es queda en centímetres. I la segona: el GNSS necessita veure el cel, i no funciona dins d’un edifici, en un túnel, sota un bosc dens o entre edificis alts.</p>
   </div>
