@@ -180,6 +180,7 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
 .big3 .card{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .big3 .num{font:700 84px/0.9 'Space Grotesk',system-ui,sans-serif;color:var(--sea)}
 input[type=checkbox]{accent-color:var(--coral);width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+.wms{font-size:12.5px;line-height:1.35;word-break:break-all;color:var(--sea)}
 .chk{font:500 16px Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;cursor:pointer;margin:0}
 </style>
 </head>
@@ -405,24 +406,28 @@ input[type=checkbox]{accent-color:var(--coral);width:18px;height:18px;vertical-a
 <section class="slide" data-block="1">
  <div class="kick"><b>Dades obertes</b> D’on surten les dades d’elevació <span class="opt-tag">opcional</span></div>
  <h2>Avui els MDE es descarreguen gratuïtament</h2>
- <table class="t">
-  <tr><th>Font</th><th>Producte</th><th>Abast</th><th style="text-align:right">Resolució</th></tr>
-  <tr><td><b>ICGC</b></td><td>Model d’elevacions del terreny (LiDAR)</td><td>Catalunya</td><td class="n">2 m i 5 m</td></tr>
-  <tr><td><b>CNIG / IGN</b></td><td>MDT02, MDT05, MDT25 (PNOA-LiDAR)</td><td>Espanya</td><td class="n">2 – 25 m</td></tr>
-  <tr><td><b>Copernicus</b></td><td>Copernicus DEM GLO-30</td><td>Món</td><td class="n">30 m</td></tr>
-  <tr><td><b>NASA</b></td><td>SRTM (missió de l’any 2000)</td><td>Món (60° N – 56° S)</td><td class="n">30 m</td></tr>
+ <table class="t" style="font-size:16px">
+  <tr><th>Font</th><th>Producte</th><th>Abast</th><th style="text-align:right">Resolució</th><th>Per veure-ho a QGIS (WMS)</th></tr>
+  <tr><td><b>ICGC</b></td><td>Model d’elevacions del terreny (LiDAR)</td><td>Catalunya</td><td class="n">2 m i 5 m</td><td class="mono wms">geoserveis.ide.cat/servei/catalunya/inspire-elevacions/wms</td></tr>
+  <tr><td><b>CNIG / IGN</b></td><td>MDT02, MDT05, MDT25 (PNOA-LiDAR)</td><td>Espanya</td><td class="n">2 – 25 m</td><td class="mono wms">servicios.idee.es/wms-inspire/mdt</td></tr>
+  <tr><td><b>Copernicus</b></td><td>Copernicus DEM GLO-30</td><td>Món</td><td class="n">30 m</td><td class="wms">Sense WMS obert: cal compte a dataspace.copernicus.eu</td></tr>
+  <tr><td><b>NASA</b></td><td>SRTM (missió de l’any 2000)</td><td>Món (60° N – 56° S)</td><td class="n">30 m</td><td class="mono wms">ows.terrestris.de/osm/service<br><span style="font-family:Inter,sans-serif">capa «SRTM30 Colored Hillshade» (terrestris)</span></td></tr>
  </table>
+ <p class="cap" style="margin:-8px 0 0;font-size:14px">QGIS: <span class="mono">Capa ▸ Afegeix una capa ▸ Afegeix una capa WMS/WMTS ▸ Nova</span>, enganxeu l’adreça amb <span class="mono">https://</span> al davant, Connecta i trieu la capa.</p>
  <div class="cols" style="flex:none;align-items:stretch">
-  <div class="card"><h3>Escala i resolució</h3><p style="font-size:18px">Un MDE de 30 m serveix per a un mapa regional. Per a un mapa 1:5 000 o per estudiar formes petites (dolines, terrasses) cal un MDT LiDAR d’1–2 m.</p></div>
+  <div class="card"><h3>Escala i resolució</h3><p style="font-size:17px">Un MDE de 30 m serveix per a un mapa regional. Per a un mapa 1:5 000 o per estudiar formes petites (dolines, terrasses) cal un MDT LiDAR d’1–2 m.</p></div>
   <div class="q" style="align-self:center"><i>?</i><span>Voleu estudiar les terrasses de conreu de la vall del Congost. Quin MDE descarregaríeu?</span></div>
  </div>
  <aside class="notes">
   <div class="x"><h4>Xuleta · 2 min · <span class="warn">opcional</span></h4><ul>
    <li>Si va lent: dir només «ICGC per a Catalunya, 2 i 5 m, gratuït» i passar.</li>
-   <li>Pregunta: terrasses de pocs metres → ICGC 2 m (LiDAR). El de 30 m no les veuria.</li></ul></div>
+   <li>Pregunta: terrasses de pocs metres → ICGC 2 m (LiDAR). El de 30 m no les veuria.</li>
+   <li>WMS = només per <b>veure</b> (imatge). Per calcular pendents o corbes cal <b>descarregar</b> el ràster (o WCS).</li>
+   <li>Demo ràpida a QGIS: afegir el WMS de l’ICGC i fer zoom a la Garriga.</li></ul></div>
   <div class="g"><h4>Guió</h4>
    <p>Una bona notícia: avui la majoria de models d’elevacions són dades obertes. Per a Catalunya, l’ICGC en té un de 2 i un de 5 metres fets amb LiDAR. Per a tot l’Estat, el Centre de Descàrregues del CNIG. I per a tot el món, el de Copernicus i el SRTM, de 30 metres.</p>
    <p>La regla és la mateixa que hem vist: la resolució ha d’anar d’acord amb l’escala. Si voleu estudiar les terrasses de conreu de la vall del Congost, que fan pocs metres d’amplada, necessiteu el MDT de 2 metres de l’ICGC. Amb el de 30 metres no les veuríeu.</p>
+   <p>A la darrera columna teniu l’adreça WMS de cadascun per veure’l a QGIS sense descarregar res: Capa, Afegeix una capa, Afegeix una capa WMS/WMTS, Nova, enganxeu l’adreça i connecteu. Compte: un WMS us dona una imatge, no les altituds. Serveix per mirar i comparar; per calcular pendents o corbes de nivell cal descarregar el MDT. El Copernicus no té un WMS obert: cal registrar-se al portal de Copernicus.</p>
   </div>
  </aside>
 </section>
