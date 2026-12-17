@@ -415,7 +415,7 @@ input[type=checkbox]{accent-color:var(--coral);width:18px;height:18px;vertical-a
   <tr><td><b>NASA</b></td><td>SRTM (missió de l’any 2000)</td><td>Món (60° N – 56° S)</td><td class="n">30 m</td><td class="mono wms"><span class="url">https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi</span><br><span style="font-family:Inter,sans-serif">capa «SRTM_Color_Index» (NASA GIBS)</span></td></tr>
  </table>
  <p class="cap" style="margin:-10px 0 0;font-size:14px">QGIS: <span class="mono">Capa ▸ Afegeix una capa ▸ Afegeix una capa WMS/WMTS ▸ Nova</span>, enganxeu l’adreça sencera (un clic la selecciona), Connecta i trieu la capa.</p>
- <p class="cap" style="margin:-4px 0 0;font-size:14px"><b style="color:var(--coral)">Per calcular</b> pendent o orientació cal l’altitud real, no una imatge: complement de QGIS <b>Open ICGC</b> ▸ Descàrregues ▸ <b>MET 5m</b> ▸ per municipi (p. ex. la Garriga) o rectangle → GeoTIFF en EPSG:25831</p>
+ <p class="cap" style="margin:-4px 0 0;font-size:14px"><b style="color:var(--coral)">Per calcular</b> pendent o orientació cal l’altitud real, no una imatge: complement de QGIS <b>Open ICGC</b> ▸ icona de descàrrega ▸ Elevacions ▸ <b>Model d’elevacions del terreny</b> ▸ resolució 5 m, per municipi (p. ex. la Garriga) → GeoTIFF en EPSG:25831</p>
  <div class="cols" style="flex:none;align-items:stretch">
   <div class="card" style="padding:12px 18px"><h3 style="font-size:19px;margin-bottom:4px">Escala i resolució</h3><p style="font-size:15px">Un MDE de 30 m serveix per a un mapa regional. Per a un mapa 1:5 000 o per estudiar formes petites (dolines, terrasses) cal un MDT LiDAR d’1–2 m.</p></div>
   <div class="q" style="align-self:center"><i>?</i><span>Voleu estudiar les terrasses de conreu de la vall del Congost. Quin MDE descarregaríeu?</span></div>
@@ -426,7 +426,7 @@ input[type=checkbox]{accent-color:var(--coral);width:18px;height:18px;vertical-a
    <li>Pregunta: terrasses de pocs metres → ICGC 2 m (LiDAR). El de 30 m no les veuria.</li>
    <li>WMS = només per <b>veure</b> (imatge). Per calcular pendents o corbes cal <b>descarregar</b> el ràster (o WCS).</li>
    <li>Demo ràpida a QGIS: afegir el WMS de l’ICGC i fer zoom a la Garriga.</li>
-   <li>Open ICGC: Connectors ▸ Gestiona i instal·la ▸ cercar «Open ICGC» ▸ Instal·la. Surt una barra d’eines: icona de descàrrega ▸ MET 5m ▸ triar «municipi» i escriure la Garriga (o dibuixar un rectangle) ▸ desa un GeoTIFF que s’afegeix al projecte. Ja és en EPSG:25831, en metres.</li>
+   <li>Open ICGC: Connectors ▸ Gestiona i instal·la ▸ cercar «Open ICGC» ▸ Instal·la. Surt una barra d’eines: icona de descàrrega (fletxa avall) ▸ Elevacions ▸ Model d’elevacions del terreny ▸ al diàleg triar any, resolució <b>5 m</b> i «municipi», i clicar la Garriga al mapa (o dibuixar un rectangle) ▸ desa un GeoTIFF que s’afegeix al projecte. Ja és en EPSG:25831, en metres.</li>
    <li>Després: Ràster ▸ Anàlisi ▸ Pendent / Orientació / Ombrejat sobre aquest GeoTIFF.</li>
    <li>Si no es pot instal·lar el complement: CNIG Centre de Descàrregues ▸ MDT05 ▸ full MTN50 de la zona (en EPSG:25831).</li></ul></div>
   <div class="g"><h4>Guió</h4>
