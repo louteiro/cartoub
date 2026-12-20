@@ -271,6 +271,15 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
 #pxAn{color:var(--coral)}#pxAf{color:var(--sea)}.pxcalc span{font-size:14px;line-height:1.45;display:block}.pxcalc b{color:var(--coral)}
 
 .pxout .ro{padding:6px 12px}
+
+/* presentador: més espai per a les notes */
+#pv{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
+#pvN{position:relative;scrollbar-width:auto;scrollbar-color:var(--sea) var(--panel);padding-bottom:60px}
+#pvN::-webkit-scrollbar{width:12px}#pvN::-webkit-scrollbar-thumb{background:var(--sea);border-radius:6px}
+#pvN ul.vw{font-size:.86em}
+#pvMore{position:fixed;right:28px;bottom:18px;background:var(--coral);color:#fff;font:600 15px Inter,sans-serif;padding:8px 14px;border-radius:99px;display:none;z-index:7;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+body.pres #pvMore.on{display:block}
+body.pres #toast{display:none}
 </style>
 </head>
 <body>
@@ -460,7 +469,23 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
   <p style="font-size:19px"><b class="hl">Ortofoto</b>: foto corregida amb un model d’elevacions perquè tingui <b>escala uniforme</b>, com un mapa. S’hi pot mesurar i superposar en un SIG.</p>
   <div class="card rev" style="padding:12px 16px"><span style="font-size:18px"><b>Pensa-hi.</b> Si es fa amb un MDT (només terreny), on quedaran les teulades dels gratacels?</span><span class="h">Clic per veure la resposta</span><p class="a">Continuaran desplaçades. Cal una <b>ortofoto veritable</b>, feta amb un MDS.</p></div>
  </div>
- <aside class="notes"><div class="x"><h4>Xuleta · 3 min</h4><p style="margin:0">L’<b>ortofoto</b> és la foto corregida: cada píxel recol·locat on toca, amb escala uniforme. És el producte que obren al visor de l’ICGC.</p></div><div class="g"><h4>Què es veu a la pantalla</h4><ul class="gl vw"><li>Dues ciutats de joguina vistes des de dalt. Esquerra: foto normal, les teulades vermelles dels edificis alts surten desplaçades cap a fora de la creu (el nadir). Dreta: ortofoto, cada teulada exactament sobre la seva base.</li><li>A sota, la definició i una pregunta que es desplega.</li></ul></div><div class="g"><h4>Guió · què dir</h4><ul class="gl"><li>"Per fer una ortofoto, l’ordinador sap on era la càmera i quina altitud té el terreny a cada punt (gràcies al model d’elevacions). Amb això desfà el desplaçament de cada píxel."</li><li>"L’ortofoto de l’ICGC són milers de fotos corregides i enganxades. Hi podeu mesurar com en un mapa i posar-la a sota d’altres capes al QGIS."</li><li>Pregunta: si es corregeix amb un MDT (només el terra, sense edificis), els edificis continuen inclinats. "Ho veureu als gratacels de l’ortofoto de Barcelona."</li></ul></div><div class="g"><h4>Transició</h4><p class="dir">"Ja sabem com és una foto per dins. Ara: d’on surten avui aquestes fotos?"</p></div></aside>
+ <aside class="notes"><div class="x"><h4>Xuleta · 3 min</h4><p style="margin:0">L’<b>ortofoto</b> és la foto corregida: cada píxel recol·locat on toca, amb escala uniforme. És el producte que obren al visor de l’ICGC.</p></div><div class="g"><h4>Què es veu a la pantalla</h4><ul class="gl vw"><li>Dues ciutats de joguina vistes des de dalt. Esquerra: foto normal, les teulades vermelles dels edificis alts surten desplaçades cap a fora de la creu (el nadir). Dreta: ortofoto, cada teulada exactament sobre la seva base.</li><li>A sota, la definició i una pregunta que es desplega.</li></ul></div><div class="g"><h4>Guió · què dir</h4><ul class="gl"><li>"Per fer una ortofoto, l’ordinador sap on era la càmera i quina altitud té el terreny a cada punt (gràcies al model d’elevacions). Amb això desfà el desplaçament de cada píxel."</li><li>"L’ortofoto de l’ICGC són milers de fotos corregides i enganxades. Hi podeu mesurar com en un mapa i posar-la a sota d’altres capes al QGIS."</li><li>Pregunta: si es corregeix amb un MDT (només el terra, sense edificis), els edificis continuen inclinats. "Ho veureu als gratacels de l’ortofoto de Barcelona."</li></ul></div><div class="g"><h4>Transició</h4><p class="dir">"L’ortofoto és una imatge. Però els mapes topogràfics són línies: edificis, carreteres, corbes de nivell. Com es dibuixen?"</p></div></aside>
+</section>
+
+<section class="slide" data-block="2">
+ <div class="kick"><b>Bloc 2</b> Geometria de la foto</div>
+ <h2>De les fotos al mapa: la restitució</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch">
+  <div class="steps2">
+   <div><span class="n">1</span><span><b>Orientació interna</b>: conèixer la càmera (focal, punt principal, distorsions de la lent).</span></div>
+   <div><span class="n">2</span><span><b>Orientació relativa</b>: col·locar les dues fotos tal com es van fer → <b class="hl">model 3D</b> del terreny.</span></div>
+   <div><span class="n">3</span><span><b>Orientació absoluta</b>: punts de control o GNSS → el model té <b class="hl">escala i coordenades</b> reals.</span></div>
+   <div><span class="n">4</span><span><b>Restitució</b>: dibuixar sobre el model 3D edificis, carreteres, rius i <b class="hl">corbes de nivell</b> → mapa vectorial.</span></div>
+  </div>
+  <figure class="pf"><div class="fig cv" style="height:400px"><img data-i="i21" alt="Operadora treballant en un restituïdor analític"></div><figcaption><b>Restituïdor analític (anys 70–90)</b><span>L’operador veia el parell en 3D i resseguia les línies. Avui es fa a l’ordinador amb ulleres 3D.</span></figcaption></figure>
+ </div>
+ <div class="ticket"><b>Dos productes</b><span>De les mateixes fotos surten l’<strong>ortofoto</strong> (una imatge amb escala de mapa) i la <strong>restitució</strong> (el mapa de línies).</span></div>
+<aside class="notes"><div class="x"><h4>Xuleta · 3 min</h4><p style="margin:0"><b>Restitució</b> = el procés de passar d’un parell de fotos a un <b>mapa de línies</b> (vectorial). Abans, quatre passos: tres orientacions per reconstruir el terreny en 3D, i després dibuixar-hi a sobre.</p></div><div class="g"><h4>Què es veu a la pantalla</h4><ul class="gl vw"><li>A l’esquerra, els quatre passos numerats.</li><li>A la dreta, una foto d’una operadora en un restituïdor analític: una màquina amb oculars per veure les dues fotos en 3D, una taula on hi ha les fotos i manetes per moure un punt de mesura pel relleu.</li><li>A baix, la idea de tancament: ortofoto i restitució són els dos productes de les mateixes fotos.</li></ul></div><div class="g"><h4>Guió · què dir</h4><ul class="gl"><li>"Restituir vol dir tornar a posar les coses on eren. Es tracta de reconstruir el terreny tal com era en el moment del vol, a partir de dues fotos, i dibuixar-ne el mapa."</li><li><b>1. Orientació interna</b>: "Primer cal conèixer la càmera per dins: la distància focal exacta, on cau el centre de la foto i com deforma la lent. Ve en el certificat de calibratge de la càmera."</li><li><b>2. Orientació relativa</b>: "Després es col·loquen les dues fotos l’una respecte de l’altra tal com estaven quan es van fer. Quan encaixen, apareix el relleu en 3D: és la paral·laxi que hem vist al principi. Però aquest model encara no té ni escala ni coordenades."</li><li><b>3. Orientació absoluta</b>: "Amb uns quants punts de coordenades conegudes (mesurats amb GNSS al camp, com a topografia) el model es posa a la seva escala i al seu lloc real. Ja podem mesurar."</li><li><b>4. Restitució</b>: "Finalment, l’operador es mou pel model 3D i ressegueix amb un punt de mesura les vores dels edificis, les carreteres, els rius i les corbes de nivell. El resultat és el mapa topogràfic en línies."</li><li>Assenyalar la foto: "Així es van fer durant dècades els mapes topogràfics de l’ICGC. Avui les orientacions les calcula l’ordinador sol (amb GNSS i IMU a l’avió), i la restitució es fa a la pantalla amb ulleres 3D."</li><li>Tancar: "De les mateixes fotos, dos productes: l’ortofoto, que és una imatge, i la restitució, que és el mapa de línies."</li></ul></div><div class="g"><h4>Transició</h4><p class="dir">"Ja sabem com es passa d’unes fotos a un mapa. Ara: d’on surten avui aquestes fotos?"</p></div><div class="sg"><h4>Si et pregunten</h4><ul><li>Per què es diu "restituïdor analític"? Perquè als anys 70 l’ordinador va començar a fer els càlculs de les orientacions; abans, els restituïdors eren analògics (tot amb òptica i mecànica).</li><li>La corba de nivell com es dibuixa? L’operador fixa el punt de mesura a una altitud (per exemple 300 m) i el mou pel model mantenint-lo tocant el terreny: el camí que fa és la corba de nivell.</li></ul></div></aside>
 </section>
 
 <!-- ================= BLOC 3 · LES IMATGES AVUI ================= -->
@@ -645,6 +670,7 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
 
 <div id="help"><div class="card"><h3 style="margin-bottom:12px">Dreceres</h3><table>
  <tr><td>→ Espai AvPàg</td><td>Següent (funciona amb el comandament)</td></tr>
+ <tr><td>↓ ↑ (presentador)</td><td>Desplaçar les notes</td></tr>
  <tr><td>← RePàg</td><td>Anterior</td></tr>
  <tr><td>Inici / Fi</td><td>Primera / última</td></tr>
  <tr><td>P</td><td>Obrir la finestra del presentador (sincronitzada)</td></tr>
@@ -660,7 +686,7 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
   <span class="tm" id="pvTm">00:00</span><button id="pvTg">Inicia</button><button id="pvRs">↺</button><span class="ck" id="pvCk"></span>
   <button id="pvPrev">◀</button><button id="pvNext">▶</button><button id="pvFm">A−</button><button id="pvFp">A+</button><button id="pvTh">Tema</button><button id="pvX">Surt (S)</button></div>
  <div id="pvL"><span class="lbl">Ara</span><div class="mini" id="pvCur"></div><span class="lbl">Següent</span><div class="mini nx" id="pvNx"></div></div>
- <div id="pvN"></div>
+ <div id="pvN"></div><div id="pvMore">↓ més notes (fletxa avall)</div>
 </div>
 
 <script>
@@ -677,7 +703,7 @@ try{bc=new BroadcastChannel(DK+'-deck')}catch(e){}
 const RAD=Math.PI/180;
 const nf=(v,d)=>v.toLocaleString('ca-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
 const BL=['','Veure en 3D','Geometria de la foto','Les imatges avui','Pensar amb imatges','Tancament'];
-const MIN=['','≈ 12 min','≈ 26 min','≈ 11 min','≈ 23 min','≈ 5 min'];
+const MIN=['','≈ 12 min','≈ 29 min','≈ 11 min','≈ 23 min','≈ 5 min'];
 
 /* escalat */
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
@@ -738,7 +764,7 @@ function renderPV(){
  $('#pvTi').textContent=slides[cur].querySelector('h1,h2').textContent;
  const b=+(slides[cur].dataset.block||0);$('#pvBk').textContent=b?`Bloc ${b} · ${BL[b]} · ${MIN[b]}`:'Inici';
  mini($('#pvCur'),cur);mini($('#pvNx'),cur+1);
- const n=slides[cur].querySelector('.notes');$('#pvN').innerHTML=n?n.innerHTML:'';$('#pvN').scrollTop=0;
+ const n=slides[cur].querySelector('.notes');$('#pvN').innerHTML=n?n.innerHTML:'';$('#pvN').scrollTop=0;setTimeout(pvMoreUpd,60);
 }
 if(window.ResizeObserver){const roM=new ResizeObserver(es=>es.forEach(e=>scaleMini(e.target)));roM.observe($('#pvCur'));roM.observe($('#pvNx'))}
 function startTimer(){if(timerOn)return;timerOn=true;t0=Date.now();$('#pvTg').textContent='Pausa'}
@@ -754,6 +780,7 @@ setNf(fz);
 addEventListener('keydown',e=>{
  if(e.target.matches('input[type=number],textarea'))return;
  const k=e.key;
+ if(document.body.classList.contains('pres')&&(k==='ArrowDown'||k==='ArrowUp')){e.preventDefault();$('#pvN').scrollBy({top:(k==='ArrowDown'?1:-1)*220,behavior:'smooth'});return}
  if(e.target.matches('input[type=range]')&&k.startsWith('Arrow'))return;
  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();next()}
  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
@@ -824,6 +851,8 @@ function segSel(id,fn){const box=$(id);box.addEventListener('click',e=>{const b=
  window.pxDraw=draw;
 })();
 
+function pvMoreUpd(){const n=$('#pvN');$('#pvMore').classList.toggle('on',n.scrollTop+n.clientHeight<n.scrollHeight-12)}
+$('#pvN').addEventListener('scroll',pvMoreUpd);addEventListener('resize',pvMoreUpd);$('#pvMore').onclick=()=>$('#pvN').scrollBy({top:260,behavior:'smooth'});
 /* inici */
 const m=location.hash.match(/^#s(\d+)$/);
 if(isPresWin){document.body.classList.add('pres');$('#pvX').textContent='Tanca';show(0,true);if(opener)try{opener.postMessage({deck:DK,t:'hello'},'*')}catch(e){};try{bc&&bc.postMessage({deck:DK,t:'hello'})}catch(e){}}
