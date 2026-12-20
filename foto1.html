@@ -257,6 +257,18 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
 .ai{padding:16px 20px}
 .stopc{min-height:240px}.stopc h3{font-size:24px}.stopc p{font-size:19px}
 .steps2>div{flex-wrap:nowrap}
+
+.plab{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px 12px;height:490px}
+#pxSvg{width:100%;height:250px;display:block}
+#pxSvg text{font:600 13px Inter,sans-serif}
+.pxc{display:flex;flex-direction:column;gap:2px}
+.pxr{display:grid;grid-template-columns:230px minmax(0,1fr) 78px;gap:10px;align-items:center}
+.pxr label{margin:0;font-size:14px}.pxr output{font:600 15px 'JetBrains Mono',monospace;text-align:right}
+.pxr input[type=range]{height:26px}
+#pxB{accent-color:var(--earth)}#pxN{accent-color:var(--coral)}#pxF{accent-color:var(--sea)}
+.pxout{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}
+.pxout .ro{font-size:22px;padding:8px 12px}.pxout .ro small{font-size:12.5px}
+#pxAn{color:var(--coral)}#pxAf{color:var(--sea)}.pxcalc span{font-size:15px}
 </style>
 </head>
 <body>
@@ -337,9 +349,17 @@ body.pres #pv{display:grid}body.pres #deck,body.pres #hud,body.pres #bar{display
    </ul>
    <div class="q" style="margin-top:auto"><i>✋</i><span><b>Prova-ho.</b> Posa un dit davant dels ulls i tanca’ls alternativament. Què passa si l’acostes?</span></div>
   </div>
-  <div class="fig" style="height:470px"><img data-i="i10" alt="Dues càmeres separades per una base; l’objecte proper té un angle de paral·laxi gran i el llunyà, petit"></div>
+  <div class="plab">
+   <svg id="pxSvg" viewBox="0 0 640 300" role="img" aria-label="Dues càmeres a dalt separades per la base; a sota, un objecte proper i un de llunyà amb els seus angles de paral·laxi"></svg>
+   <div class="pxc">
+    <div class="pxr"><label for="pxB">Base B (distància entre càmeres)</label><input type="range" id="pxB" min="200" max="2000" step="50" value="1000"><output id="pxBo"></output></div>
+    <div class="pxr"><label for="pxN" style="color:var(--coral)">Distància a l’objecte proper</label><input type="range" id="pxN" min="300" max="2300" step="50" value="1100"><output id="pxNo"></output></div>
+    <div class="pxr"><label for="pxF" style="color:var(--sea)">Distància a l’objecte llunyà</label><input type="range" id="pxF" min="400" max="2400" step="50" value="2300"><output id="pxFo"></output></div>
+   </div>
+   <div class="pxout"><div class="ro"><span id="pxAn"></span><small>angle de paral·laxi · proper</small></div><div class="ro"><span id="pxAf"></span><small>angle de paral·laxi · llunyà</small></div><div class="ro pxcalc"><span id="pxCalc"></span><small>de l’angle a la distància</small></div></div>
+  </div>
  </div>
- <aside class="notes"><div class="x"><h4>Xuleta · 4 min</h4><ul><li>La paral·laxi és el principi físic de la fotogrametria. Sense entendre-la, la resta són fórmules sense sentit.</li><li>Pistes de profunditat d’<b>una sola</b> imatge: ombres, perspectiva, mida d’objectes coneguts. Només la paral·laxi necessita <b>dues</b> imatges.</li></ul><h4 style="margin-top:10px">Pregunta per obrir</h4><ul><li>"Per què dues fotos ens permeten mesurar alçades?" Sovint diuen "l’ordinador ho calcula". Repreguntar: "Sí, però què calcula?"</li></ul></div><div class="g"><h4>Guió</h4><ul class="gl"><li>Començar amb l’experiment del dit: a 20 cm, el dit "salta" molt respecte del fons; amb el braç estirat, salta menys. Aquest salt és la paral·laxi.</li><li>Gràfic: dues càmeres separades una distància que anomenem <b>base (B)</b>. L’objecte proper (vermell) fa un angle gran (49°); el llunyà (blau), un angle petit (23°).</li><li>"Si sé la base i mesuro l’angle, puc calcular a quina distància és l’objecte. És trigonometria de batxillerat."</li><li>En una foto aèria: la base és la distància entre dues preses de l’avió. Els cims (més a prop de la càmera) tenen més paral·laxi que les valls. Mesurant la paral·laxi de cada punt, obtenim la seva altitud.</li><li>Lligam amb el cervell: els nostres ulls estan separats uns 6,5 cm; el cervell fa exactament aquest càlcul.</li></ul></div><div class="g"><h4>Què es veu</h4><ul class="gl vw"><li>Càmera 1 i càmera 2 separades per la base; línies de visió cap a un objecte proper (vermell) i un de llunyà (blau).</li></ul></div></aside>
+ <aside class="notes"><div class="x"><h4>Xuleta · 4 min</h4><ul><li>La paral·laxi és el principi físic de la fotogrametria. Sense entendre-la, la resta són fórmules sense sentit.</li><li>Pistes de profunditat d’<b>una sola</b> imatge: ombres, perspectiva, mida d’objectes coneguts. Només la paral·laxi necessita <b>dues</b> imatges.</li></ul><h4 style="margin-top:10px">Pregunta per obrir</h4><ul><li>"Per què dues fotos ens permeten mesurar alçades?" Sovint diuen "l’ordinador ho calcula". Repreguntar: "Sí, però què calcula?"</li></ul></div><div class="g"><h4>Guió</h4><ul class="gl"><li>Començar amb l’experiment del dit: a 20 cm, el dit "salta" molt respecte del fons; amb el braç estirat, salta menys. Aquest salt és la paral·laxi.</li><li>Laboratori: dues càmeres a dalt, separades una distància que anomenem <b>base (B)</b>; a sota, un objecte proper (vermell) i un de llunyà (blau). Com en una foto aèria: el proper és com un cim i el llunyà, com una vall.</li><li>Moure la barra vermella cap amunt i cap avall: "Com més a prop, més gran l’angle." Després moure la base: "Si separo més les càmeres, tots els angles creixen. Per això els avions fan les fotos ben separades."</li><li>La caixa de la dreta fa el càlcul invers: de l’angle mesurat a la distància, D = B / (2·tan(γ/2)). "Això és el que fa l’ordinador per a cada punt de la foto."</li><li>"Si sé la base i mesuro l’angle, puc calcular a quina distància és l’objecte. És trigonometria de batxillerat."</li><li>En una foto aèria: la base és la distància entre dues preses de l’avió. Els cims (més a prop de la càmera) tenen més paral·laxi que les valls. Mesurant la paral·laxi de cada punt, obtenim la seva altitud.</li><li>Lligam amb el cervell: els nostres ulls estan separats uns 6,5 cm; el cervell fa exactament aquest càlcul.</li></ul></div><div class="g"><h4>Què es veu</h4><ul class="gl vw"><li>Laboratori interactiu: càmera 1 i càmera 2 a dalt, separades per la base; a sota, línies de visió cap a un objecte proper (vermell) i un de llunyà (blau), amb els angles. Tres barres: base, distància al proper i distància al llunyà. A sota, els dos angles i el càlcul de la distància.</li></ul></div></aside>
 </section>
 
 <section class="slide" data-block="1">
@@ -821,7 +841,7 @@ let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add(
 const help=()=>$('#help').classList.toggle('on');
 
 /* tema */
-function toggleTheme(){const h=document.documentElement;const l=!h.classList.contains('light');h.classList.toggle('light',l);try{localStorage.setItem(DK+'theme',l?'light':'dark')}catch(e){}if(document.body.classList.contains('pres'))renderPV()}
+function toggleTheme(){const h=document.documentElement;const l=!h.classList.contains('light');h.classList.toggle('light',l);try{localStorage.setItem(DK+'theme',l?'light':'dark')}catch(e){}try{window.pxDraw&&pxDraw()}catch(e){}if(document.body.classList.contains('pres'))renderPV()}
 try{if(localStorage.getItem(DK+'theme')==='light')document.documentElement.classList.add('light')}catch(e){}
 
 /* presentador */
@@ -879,6 +899,46 @@ let hudT;addEventListener('mousemove',()=>{$('#hud').classList.add('show');clear
 $$('.rev').forEach(r=>r.addEventListener('click',()=>r.classList.toggle('shown')));
 function segSel(id,fn){const box=$(id);box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...box.children].forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset)})}
 
+
+/* laboratori de paral·laxi (diapositiva 5) */
+(function(){
+ const svg=document.getElementById('pxSvg');if(!svg)return;
+ const iB=$('#pxB'),iN=$('#pxN'),iF=$('#pxF');
+ const S=236/2400,CX=320,CY=52;
+ const fm=v=>v.toLocaleString('ca-ES');
+ function arc(x,y,r,a1,a2,col){const p=(a)=>[x+r*Math.cos(a),y+r*Math.sin(a)];const [x1,y1]=p(a1),[x2,y2]=p(a2);return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.5"/>`}
+ function draw(src){
+  let B=+iB.value,N=+iN.value,F=+iF.value;
+  if(N>F-100){if(src===iF){N=F-100;iN.value=N}else{F=N+100;iF.value=F}}
+  const cs=getComputedStyle(document.documentElement),sea=cs.getPropertyValue('--sea').trim(),cor=cs.getPropertyValue('--coral').trim(),ink=cs.getPropertyValue('--ink').trim(),mute=cs.getPropertyValue('--mute').trim(),earth=cs.getPropertyValue('--earth').trim(),line=cs.getPropertyValue('--line').trim();
+  const bx=B*S/2,x1=CX-bx,x2=CX+bx,yN=CY+N*S,yF=CY+F*S;
+  const gN=2*Math.atan(B/2/N),gF=2*Math.atan(B/2/F),deg=r=>r*180/Math.PI;
+  const aL=(y,x)=>Math.atan2(CY-y,x-CX); // angle from object to camera
+  let h='';
+  h+=`<line x1="20" y1="${CY+2400*S+4}" x2="620" y2="${CY+2400*S+4}" stroke="${line}" stroke-dasharray="4 4"/>`;
+  // rays
+  [[yF,sea],[yN,cor]].forEach(([y,c])=>{h+=`<line x1="${x1}" y1="${CY}" x2="${CX}" y2="${y}" stroke="${c}" stroke-width="2.5"/><line x1="${x2}" y1="${CY}" x2="${CX}" y2="${y}" stroke="${c}" stroke-width="2.5"/>`});
+  // angle arcs at objects
+  h+=arc(CX,yN,26,aL(yN,x2),aL(yN,x1),cor).replace('0 0 1','0 0 0');
+  h+=arc(CX,yF,30,aL(yF,x2),aL(yF,x1),sea).replace('0 0 1','0 0 0');
+  // base
+  h+=`<line x1="${x1}" y1="${CY-20}" x2="${x2}" y2="${CY-20}" stroke="${earth}" stroke-width="2"/><polygon points="${x1},${CY-20} ${x1+8},${CY-24} ${x1+8},${CY-16}" fill="${earth}"/><polygon points="${x2},${CY-20} ${x2-8},${CY-24} ${x2-8},${CY-16}" fill="${earth}"/>`;
+  h+=`<text x="${CX}" y="${CY-26}" text-anchor="middle" fill="${earth}">base B = ${fm(B)} m</text>`;
+  // cameras
+  [[x1,'càmera 1',-1],[x2,'càmera 2',1]].forEach(([x,t,s])=>{h+=`<rect x="${x-11}" y="${CY-8}" width="22" height="14" rx="3" fill="${ink}"/><circle cx="${x}" cy="${CY+6}" r="4" fill="${ink}"/><text x="${x+s*18}" y="${CY+4}" text-anchor="${s<0?'end':'start'}" fill="${mute}">${t}</text>`});
+  // objects
+  h+=`<circle cx="${CX}" cy="${yN}" r="7" fill="${cor}"/><text x="${CX+16}" y="${yN+18}" fill="${cor}">proper · ${deg(gN).toFixed(1).replace('.',',')}°</text>`;
+  h+=`<circle cx="${CX}" cy="${yF}" r="7" fill="${sea}"/><text x="${CX+16}" y="${yF+5}" fill="${sea}">llunyà · ${deg(gF).toFixed(1).replace('.',',')}°</text>`;
+  svg.innerHTML=h;
+  $('#pxBo').textContent=fm(B)+' m';$('#pxNo').textContent=fm(N)+' m';$('#pxFo').textContent=fm(F)+' m';
+  $('#pxAn').textContent=deg(gN).toFixed(1).replace('.',',')+'°';$('#pxAf').textContent=deg(gF).toFixed(1).replace('.',',')+'°';
+  const D=B/(2*Math.tan(gN/2));
+  $('#pxCalc').textContent=`D = B / (2·tan(γ/2)) = ${fm(B)} / (2·tan ${(deg(gN)/2).toFixed(1).replace('.',',')}°) = ${fm(Math.round(D))} m`;
+ }
+ [iB,iN,iF].forEach(i=>i.addEventListener('input',()=>draw(i)));
+ draw();
+ window.pxDraw=draw;
+})();
 
 /* inici */
 const m=location.hash.match(/^#s(\d+)$/);
