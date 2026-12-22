@@ -287,6 +287,9 @@ body.pres #toast{display:none}
 .rev.calc{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;margin-top:auto}
 .rev.calc .a{border:0;padding:0;font:500 16px 'JetBrains Mono',monospace;color:var(--ink);display:none;flex-direction:column;gap:4px}
 .rev.calc.shown .a{display:flex}.rev.calc .a b{color:var(--sea)}
+.olab{height:auto;gap:6px}.olab .pxr{grid-template-columns:200px minmax(0,1fr) 40px}
+#oxGo{align-self:flex-start;font:600 14px Inter,system-ui,sans-serif;padding:6px 14px;border-radius:10px;border:1px solid var(--sea);background:transparent;color:var(--sea);cursor:pointer}
+.steps2.ox li{font-size:17px}.steps2.ox b.cor{color:var(--coral)}
 </style>
 </head>
 <body>
@@ -495,27 +498,38 @@ body.pres #toast{display:none}
  <aside class="notes"><div class="x"><h4>Xuleta · 4 min</h4><p style="margin:0">La resposta a l’enigma de Barcelona: <b>les coses altes “cauen” cap a fora del centre de la foto</b>. Passa als edificis i passa a les muntanyes.</p></div><div class="g"><h4>Què es veu a la pantalla</h4><ul class="gl vw"><li>Esquerra: un fotograma dibuixat. La creu vermella marca el centre (el nadir, el punt just a sota de la càmera). El bloc del centre es veu només des de dalt; els de les vores ensenyen les façanes i s’inclinen cap a fora, en la direcció de la línia que els uneix amb el centre.</li><li>Dreta: una càmera a sobre d’un terreny amb una vall a l’esquerra i una muntanya a la dreta. Dos trams de 1 000 m: el del cim surt a la foto com 2,5 cm i el de la vall com 1,5 cm.</li><li>A baix, la franja amb la regla.</li></ul></div><div class="g"><h4>Guió · què dir</h4><ul class="gl"><li><b>La ciutat (1,5 min).</b> "Imagineu que sou la càmera i mireu cap avall. L’edifici que teniu just a sota només us ensenya el terrat. El que teniu més a la vora, el veieu una mica de costat: us ensenya una façana. A la foto, aquesta façana fa que l’edifici sembli que cau cap a fora. Sempre cap a fora del centre, com els radis d’una roda. Per això es diu desplaçament <b>radial</b>."</li><li>"Això és el que passava amb l’Eixample de la diapositiva 2."</li><li><b>La muntanya (1,5 min).</b> "Amb el relleu passa el mateix. El cim és més a prop de la càmera que la vall. Ho vam veure fa un moment: el que és a prop surt més gran. Aquí, 1 000 m al cim fan 2,5 cm a la foto; 1 000 m a la vall, només 1,5. I a més, el cim es desplaça cap a fora."</li><li><b>La regla (1 min).</b> "Com més alt és l’objecte i més lluny del centre, més es desplaça. Com més alt vola l’avió, menys. Per això un satèl·lit gairebé no en té."</li><li><b>Frase clau:</b> "Conseqüència pràctica: sobre una foto aèria no podeu mesurar distàncies amb un regle ni sobreposar-la a un mapa. Primer cal corregir-la. Això és l’ortofoto."</li></ul></div><div class="g"><h4>Transició</h4><p class="dir">"Ara ja podem tornar a Barcelona."</p></div><div class="sg"><h4>Si et pregunten</h4><ul><li>Es pot calcular? Sí: d = r · h / H (d, desplaçament a la foto; r, distància del centre al cim; H, alçada de vol). Els programes de fotogrametria ho fan servir per treure alçades, però a mà, amb una ortofoto i un SIG, no ho fareu: l’ortofoto ja està corregida.</li></ul></div></aside>
 </section>
 <section class="slide" data-block="2">
- <div class="kick"><b class="p">Pensa-hi</b> 2 min en parella · 2 min de càlcul</div>
+ <div class="kick"><b class="p">Pensa-hi</b> 2 min en parella</div>
  <h2>Tornem a Barcelona</h2>
  <div class="cols c64" style="align-items:stretch">
   <div class="fig cv" style="height:470px"><img data-i="i3" alt="Foto aèria de l’Eixample"></div>
   <div style="display:flex;flex-direction:column;gap:10px">
    <div class="card rev qq"><div class="fh"><span class="n">1</span><span>On és el nadir? Com ho sabeu?</span></div><p class="a">Al centre: allà només es veuen teulades, i les façanes “s’obren” cap a fora des d’aquest punt.</p></div>
    <div class="card rev qq"><div class="fh"><span class="n">2</span><span>Quins edificis estan més “inclinats”?</span></div><p class="a">Els més alts i els més allunyats del centre.</p></div>
-   <div class="card rev qq"><div class="fh"><span class="n">3</span><span>Un campanar es desplaça 2,5 mm, a 50 mm del nadir, H = 1 000 m. Alçada?</span></div><p class="a">h = 2,5 × 1 000 / 50 = <b>50 m</b></p></div>
+   <div class="card rev qq"><div class="fh"><span class="n">3</span><span>Si poso aquesta foto sobre el mapa del cadastre, les teulades coincidiran amb les parcel·les?</span></div><p class="a">Al centre gairebé sí. A les vores no: les teulades dels edificis alts cauen cap a fora i queden fora de la seva parcel·la.</p></div>
   </div>
  </div>
- <aside class="notes"><div class="x"><h4>Xuleta · 4 min</h4><p style="margin:0">Resoldre l’enigma de l’inici i tancar les hipòtesis de la pissarra.</p></div><div class="g"><h4>Què es veu a la pantalla</h4><ul class="gl vw"><li>La mateixa foto de l’Eixample i tres preguntes que es despleguen amb un clic.</li></ul></div><div class="g"><h4>Guió · què dir</h4><ul class="gl"><li>Pregunta 1, en parella: on és el nadir? "Al centre: allà només es veuen teulades i les façanes s’obren cap a fora a partir d’aquest punt."</li><li>Pregunta 2: quins edificis estan més inclinats? "Els més alts i els més lluny del centre. La Sagrada Família, tot i ser a prop del centre, és tan alta que també es desplaça molt."</li><li>Pregunta 3 (càlcul): h = 2,5 × 1 000 / 50 = 50 m. "Els mil·límetres es van, i l’alçada surt en metres com H."</li><li>Tornar a la pissarra: "La lent, la perspectiva, l’alçada… Tots teníeu part de raó: és la projecció cònica, més l’alçada dels edificis, més que la foto es va fer des de molt baix."</li></ul></div><div class="g"><h4>Transició</h4><p class="dir">"Però si les fotos tenen aquests problemes, com fem mapes amb elles?"</p></div></aside>
+ <aside class="notes"><div class="x"><h4>Xuleta · 4 min</h4><p style="margin:0">Resoldre l’enigma de l’inici i tancar les hipòtesis de la pissarra.</p></div><div class="g"><h4>Què es veu a la pantalla</h4><ul class="gl vw"><li>La mateixa foto de l’Eixample i tres preguntes que es despleguen amb un clic.</li></ul></div><div class="g"><h4>Guió · què dir</h4><ul class="gl"><li>Pregunta 1, en parella: on és el nadir? "Al centre: allà només es veuen teulades i les façanes s’obren cap a fora a partir d’aquest punt."</li><li>Pregunta 2: quins edificis estan més inclinats? "Els més alts i els més lluny del centre. La Sagrada Família, tot i ser a prop del centre, és tan alta que també es desplaça molt."</li><li>Pregunta 3: superposar al cadastre. "Al centre encaixa. A les vores, les teulades dels edificis alts queden desplaçades cap a fora de la parcel·la. Per tant, aquesta foto no la podem posar en un SIG tal com és."</li><li>Tornar a la pissarra: "La lent, la perspectiva, l’alçada… Tots teníeu part de raó: és la projecció cònica, més l’alçada dels edificis, més que la foto es va fer des de molt baix."</li></ul></div><div class="g"><h4>Transició</h4><p class="dir">"Però si les fotos tenen aquests problemes, com fem mapes amb elles?"</p></div></aside>
 </section>
 <section class="slide" data-block="2">
- <div class="kick"><b>Bloc 2</b> Geometria de la foto</div>
- <h2>La solució: l’ortofoto</h2>
- <div class="fig" style="flex:1"><img data-i="i17" alt="Esquerra: foto vertical amb teulades desplaçades. Dreta: ortofoto amb cada teulada sobre la seva base"></div>
- <div class="cols" style="flex:none;gap:18px">
-  <p style="font-size:19px"><b class="hl">Ortofoto</b>: foto corregida amb un model d’elevacions perquè tingui <b>escala uniforme</b>, com un mapa. S’hi pot mesurar i superposar en un SIG.</p>
-  <div class="card rev" style="padding:12px 16px"><span style="font-size:18px"><b>Pensa-hi.</b> Si es fa amb un MDT (només terreny), on quedaran les teulades dels gratacels?</span><span class="h">Clic per veure la resposta</span><p class="a">Continuaran desplaçades. Cal una <b>ortofoto veritable</b>, feta amb un MDS.</p></div>
+ <div class="kick"><b>Bloc 2</b> Geometria de la foto <b class="p">Prova-ho</b></div>
+ <h2>La solució: l’ortofoto, píxel a píxel amb l’MDE</h2>
+ <div class="cols" style="grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:stretch;gap:18px">
+  <div class="plab olab">
+   <svg id="oxSvg" viewBox="0 0 720 352" role="img" aria-label="Perfil del terreny com a MDE, una càmera a dalt, la foto, i dues ortofotos que s’omplen: una corregida amb l’MDE i una sense"></svg>
+   <div class="pxr"><label for="oxX">Píxel de l’ortofoto que omplo</label><input type="range" id="oxX" min="40" max="680" step="2" value="476"><output id="oxXo"></output></div>
+   <div class="row" style="gap:16px;align-items:center"><button class="btn" id="oxGo" type="button">▶ Omple l’ortofoto</button><span style="font-size:14px;color:var(--mute)"><b style="color:var(--sea)">—</b> raig amb MDE (punt real del terreny) · <b>- - -</b> raig sense MDE (terra pla)</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <ol class="steps2 ox">
+    <li><span>Agafo un píxel <b>buit</b> de l’ortofoto: sé on és al mapa (X, Y).</span></li>
+    <li><span>L’<b class="cor">MDE</b> em dona la seva altitud Z: ara tinc el punt real del terreny.</span></li>
+    <li><span>Uneixo aquest punt amb la <b class="hl">càmera</b>. On el raig talla la foto, agafo el color.</span></li>
+    <li><span>Ho repeteixo per a tots els píxels: <b>escala uniforme</b>, com un mapa.</span></li>
+   </ol>
+   <div class="card rev" style="padding:10px 14px;margin-top:auto"><span style="font-size:17px"><b>Pensa-hi.</b> Si l’MDE és un MDT (només terreny), on queden les teulades dels gratacels?</span><span class="h">Clic per veure la resposta</span><p class="a">Continuen desplaçades: l’MDT no sap que hi ha l’edifici. Cal un <b>MDS</b> (amb edificis): és l’<b>ortofoto veritable</b>.</p></div>
+  </div>
  </div>
- <aside class="notes"><div class="x"><h4>Xuleta · 3 min</h4><p style="margin:0">L’<b>ortofoto</b> és la foto corregida: cada píxel recol·locat on toca, amb escala uniforme. És el producte que obren al visor de l’ICGC.</p></div><div class="g"><h4>Què es veu a la pantalla</h4><ul class="gl vw"><li>Dues ciutats de joguina vistes des de dalt. Esquerra: foto normal, les teulades vermelles dels edificis alts surten desplaçades cap a fora de la creu (el nadir). Dreta: ortofoto, cada teulada exactament sobre la seva base.</li><li>A sota, la definició i una pregunta que es desplega.</li></ul></div><div class="g"><h4>Guió · què dir</h4><ul class="gl"><li>"Per fer una ortofoto, l’ordinador sap on era la càmera i quina altitud té el terreny a cada punt (gràcies al model d’elevacions). Amb això desfà el desplaçament de cada píxel."</li><li>"L’ortofoto de l’ICGC són milers de fotos corregides i enganxades. Hi podeu mesurar com en un mapa i posar-la a sota d’altres capes al QGIS."</li><li>Pregunta: si es corregeix amb un MDT (només el terra, sense edificis), els edificis continuen inclinats. "Ho veureu als gratacels de l’ortofoto de Barcelona."</li></ul></div><div class="g"><h4>Transició</h4><p class="dir">"L’ortofoto és una imatge. Però els mapes topogràfics són línies: edificis, carreteres, corbes de nivell. Com es dibuixen?"</p></div></aside>
+ <aside class="notes"><div class="x"><h4>Xuleta · 4 min</h4><p style="margin:0">L’ortofoto no “estira” la foto: la construeix <b>píxel a píxel</b>. Per a cada lloc del mapa, l’<b>MDE</b> diu a quina altitud és el terreny, i un raig fins a la càmera diu quin color de la foto li toca.</p></div><div class="g"><h4>Què es veu a la pantalla</h4><ul class="gl vw"><li>A l’esquerra, un tall del terreny (en 2D, com un perfil). El terreny està fet de cel·les: és l’MDE, una altitud per cel·la. La franja de colors damunt el terreny és el que hi ha a sobre: camps, un riu blau, un poble gris, bosc, roca i una marca vermella al cim.</li><li>A dalt, la càmera (punt) i la foto (la barra de colors petita). La foto és com el terreny, però deformada.</li><li>La línia vermella vertical puja des del píxel del mapa fins al terreny (Z de l’MDE). La línia blava va d’aquest punt a la càmera i marca a la foto (cercle blau) el color correcte. La línia grisa discontínua és el que passaria sense MDE, suposant el terra pla: marca un altre lloc de la foto (cercle gris).</li><li>A sota, dues ortofotos que s’omplen a mesura que mous la barra: la de dalt amb MDE, la de baix sense.</li><li>A la dreta, els quatre passos i una pregunta que es desplega.</li></ul></div><div class="g"><h4>Guió · què dir</h4><ul class="gl"><li><b>1. Presentar el dibuix (1 min).</b> "Això és un tall del terreny, com un perfil topogràfic. A dalt hi ha la càmera i la foto. El que volem és la barra de sota: una imatge on cada píxel estigui exactament damunt del seu lloc del mapa."</li><li><b>2. Un píxel (1,5 min).</b> Posar la barra al cim (la marca vermella). "Vull omplir aquest píxel de l’ortofoto. Sé on és al mapa, però no sé a quina altura és el terreny. Me la dona l’MDE: pujo fins al terreny (línia vermella). Des d’aquest punt tiro un raig fins a la càmera (blava). On talla la foto, aquest és el color que toca. Aquí, el vermell del cim."</li><li>"I si no tingués MDE? Suposaria que el terreny és pla (línia grisa). El raig talla la foto en un altre lloc i agafaria el color equivocat."</li><li><b>3. Omplir (1 min).</b> Prémer “Omple l’ortofoto”. "L’ordinador fa això milions de vegades, un píxel rere l’altre. Mireu les dues barres: a la de dalt la marca vermella queda sobre el cim, al seu lloc. A la de baix, sense MDE, apareix desplaçada cap a fora i la muntanya surt deformada. És el desplaçament radial que acabem de veure."</li><li><b>Frase clau:</b> "Per fer una ortofoto calen tres coses: la foto, on era la càmera i cap on mirava, i un MDE. L’ortofoto de l’ICGC són milers de fotos fetes així i enganxades."</li><li>Pregunta del requadre: "Si l’MDE només té el terra (MDT), els edificis no hi són: els seus terrats continuen desplaçats. Per això existeix l’ortofoto veritable, feta amb un MDS que inclou edificis i arbres."</li></ul></div><div class="g"><h4>Transició</h4><p class="dir">"L’ortofoto és una imatge. Però els mapes topogràfics són línies: edificis, carreteres, corbes de nivell. Com es dibuixen?"</p></div><div class="sg"><h4>Si et pregunten</h4><ul><li>Com se sap on era la càmera i cap on mirava? L’avió porta GPS i un sensor d’orientació (IMU), i després s’ajusta amb punts de control al terra. És la restitució de la diapositiva següent.</li><li>I d’on surt l’MDE? Sovint de les mateixes fotos (paral·laxi, bloc 1) o d’un vol LiDAR.</li></ul></div></aside>
 </section>
 
 <section class="slide" data-block="2">
@@ -788,7 +802,7 @@ let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add(
 const help=()=>$('#help').classList.toggle('on');
 
 /* tema */
-function toggleTheme(){const h=document.documentElement;const l=!h.classList.contains('light');h.classList.toggle('light',l);try{localStorage.setItem(DK+'theme',l?'light':'dark')}catch(e){}try{window.pxDraw&&pxDraw()}catch(e){}if(document.body.classList.contains('pres'))renderPV()}
+function toggleTheme(){const h=document.documentElement;const l=!h.classList.contains('light');h.classList.toggle('light',l);try{localStorage.setItem(DK+'theme',l?'light':'dark')}catch(e){}try{window.pxDraw&&pxDraw();window.oxDraw&&oxDraw()}catch(e){}if(document.body.classList.contains('pres'))renderPV()}
 try{if(localStorage.getItem(DK+'theme')==='light')document.documentElement.classList.add('light')}catch(e){}
 
 /* presentador */
@@ -895,6 +909,62 @@ function segSel(id,fn){const box=$(id);box.addEventListener('click',e=>{const b=
  [iB,iN,iF].forEach(i=>i.addEventListener('input',()=>draw(i)));
  draw();
  window.pxDraw=draw;
+})();
+
+/* laboratori d'ortorectificació amb MDE (diapositiva 15) */
+(function(){
+ const svg=document.getElementById('oxSvg');if(!svg)return;
+ const iX=document.getElementById('oxX'),bt=document.getElementById('oxGo');
+ const CX=360,CY=28,PY=122,DY=290,X0=40,X1=680,CW=10;
+ const elev=x=>14+100*Math.exp(-Math.pow((x-475)/95,2))+34*Math.exp(-Math.pow((x-120)/55,2));
+ const cellZ=x=>{const c=Math.min(Math.max(Math.floor((x-X0)/CW),0),(X1-X0)/CW-1);return elev(X0+c*CW+CW/2)};
+ const yT=x=>DY-elev(x);
+ const cover=x=>{if(x>=460&&x<=490)return'#e5484d';if(x<150)return'#7cb86a';if(x<185)return'#3b8fd9';if(x<300)return'#d9c45a';if(x<360)return'#9aa0a6';if(x<415)return'#3f7d4a';if(x<540)return'#a5825a';return'#3f7d4a'};
+ const proj=(x,y)=>CX+(x-CX)*(PY-CY)/(y-CY);
+ // foto real: per a cada u de la foto, primer punt del terreny que toca el raig
+ let umin=1e9,umax=-1e9;for(let x=X0;x<=X1;x++){const u=proj(x,yT(x));umin=Math.min(umin,u);umax=Math.max(umax,u)}umin=Math.floor(umin);umax=Math.ceil(umax);const photo={};
+ for(let u=umin;u<=umax;u+=0.5){const dx=u-CX,dy=PY-CY;let hit=null;for(let t=1;t<12;t+=0.004){const x=CX+dx*t,y=CY+dy*t;if(x<X0||x>X1){if(y>DY)break;continue}if(y>=yT(x)){hit=x;break}}photo[u.toFixed(1)]=hit==null?'#333':cover(hit)}
+ const pcol=u=>photo[(Math.round(u*2)/2).toFixed(1)]||'#333';
+ let anim=null;
+ function draw(){
+  const X=+iX.value,cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+  const sea=g('--sea'),cor=g('--coral'),ink=g('--ink'),mute=g('--mute'),line=g('--line'),earth=g('--earth')||'#c9a96e';
+  let h='';
+  // MDE en cel·les
+  let poly=`M${X0} ${DY}`;for(let x=X0;x<X1;x+=CW){const y=DY-cellZ(x+1);poly+=` L${x} ${y.toFixed(1)} L${x+CW} ${y.toFixed(1)}`}poly+=` L${X1} ${DY} Z`;
+  h+=`<path d="${poly}" fill="#d9c98f" fill-opacity=".28" stroke="${earth}" stroke-width="1.2"/>`;
+  for(let x=X0;x<X1;x+=2){const y=DY-cellZ(x+1);h+=`<rect x="${x}" y="${(y-4).toFixed(1)}" width="2.2" height="4" fill="${cover(x+1)}"/>`}
+  h+=`<line x1="${X0-10}" y1="${DY}" x2="${X1+10}" y2="${DY}" stroke="${mute}"/>`;
+  h+=`<text x="${X0}" y="${DY-70}" fill="${mute}" font-size="12">MDE: una altitud per cel·la</text>`;
+  // foto
+  for(let u=umin;u<=umax;u+=0.5)h+=`<rect x="${u}" y="${PY-9}" width="0.6" height="9" fill="${pcol(u)}"/>`;
+  h+=`<rect x="${umin}" y="${PY-9}" width="${umax-umin}" height="9" fill="none" stroke="${ink}" stroke-width=".8"/>`;
+  h+=`<text x="${umin-8}" y="${PY-1}" fill="${ink}" font-size="13" text-anchor="end">foto</text>`;
+  h+=`<circle cx="${CX}" cy="${CY}" r="6" fill="${ink}"/><text x="${CX+12}" y="${CY+4}" fill="${ink}" font-size="13">càmera (posició i orientació conegudes)</text>`;
+  // raigs
+  const yP=yT(X),uP=proj(X,yP),u0=proj(X,DY);
+  h+=`<rect x="${X0+Math.floor((X-X0)/CW)*CW}" y="${yP}" width="${CW}" height="${DY-yP}" fill="${cor}" fill-opacity=".22"/>`;
+  h+=`<line x1="${X}" y1="${DY}" x2="${CX}" y2="${CY}" stroke="${mute}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  h+=`<line x1="${X}" y1="${yP}" x2="${CX}" y2="${CY}" stroke="${sea}" stroke-width="2.4"/>`;
+  h+=`<line x1="${X}" y1="${DY}" x2="${X}" y2="${yP}" stroke="${cor}" stroke-width="2.4"/>`;
+  h+=`<circle cx="${X}" cy="${yP}" r="5" fill="${cor}"/><circle cx="${X}" cy="${DY}" r="4" fill="${ink}"/>`;
+  const zl=(X>CX&&X<600)||X<120?X+8:X-8,an=(X>CX&&X<600)||X<120?'start':'end';
+  h+=`<text x="${zl}" y="${(yP+DY)/2+4}" fill="${cor}" font-size="12.5" text-anchor="${an}">Z de l’MDE</text>`;
+  h+=`<circle cx="${uP}" cy="${PY-4.5}" r="8" fill="none" stroke="${sea}" stroke-width="3"/><text x="${uP}" y="${PY-16}" fill="${sea}" font-size="12" text-anchor="middle">color correcte</text>`;
+  h+=`<circle cx="${u0}" cy="${PY-4.5}" r="8" fill="none" stroke="${mute}" stroke-width="2.5" stroke-dasharray="3 2"/>`+(Math.abs(uP-u0)>40?`<text x="${u0}" y="${PY+16}" fill="${mute}" font-size="12" text-anchor="middle">sense MDE</text>`:'');
+  // ortofotos
+  const yA=DY+16,yB=DY+44;
+  h+=`<text x="${X0}" y="${yA-3}" fill="${sea}" font-size="12.5">ortofoto amb MDE</text><text x="${X0}" y="${yB-3}" fill="${mute}" font-size="12.5">sense MDE (terra pla)</text>`;
+  for(let x=X0;x<X1;x+=2){const f=x<=X;h+=`<rect x="${x}" y="${yA}" width="2.2" height="12" fill="${f?pcol(proj(x+1,yT(x+1))):'none'}"/><rect x="${x}" y="${yB}" width="2.2" height="12" fill="${f?pcol(proj(x+1,DY)):'none'}"/>`}
+  h+=`<rect x="${X0}" y="${yA}" width="${X1-X0}" height="12" fill="none" stroke="${line}"/><rect x="${X0}" y="${yB}" width="${X1-X0}" height="12" fill="none" stroke="${line}"/>`;
+  h+=`<line x1="${X}" y1="${DY}" x2="${X}" y2="${yB+12}" stroke="${ink}" stroke-width="1" stroke-dasharray="2 3"/>`;
+  svg.innerHTML=h;
+  document.getElementById('oxXo').textContent=Math.round((X-X0)/CW+1);
+ }
+ window.oxDraw=draw;
+ iX.addEventListener('input',draw);
+ bt.addEventListener('click',e=>{e.stopPropagation();if(anim){clearInterval(anim);anim=null;bt.textContent='▶ Omple l’ortofoto';return}iX.value=X0;bt.textContent='❚❚ Atura';anim=setInterval(()=>{iX.value=Math.min(+iX.value+4,X1);draw();if(+iX.value>=X1){clearInterval(anim);anim=null;bt.textContent='▶ Omple l’ortofoto'}},30)});
+ draw();
 })();
 
 function pvMoreUpd(){const n=$('#pvN');$('#pvMore').classList.toggle('on',n.scrollTop+n.clientHeight<n.scrollHeight-12)}
