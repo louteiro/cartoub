@@ -1066,7 +1066,7 @@ function segSel(id,fn){const box=$(id);box.addEventListener('click',e=>{const b=
   const h=hgt[y*W+x];
   // ombrejat
   const dx=hAt(x+1,y)-hAt(x-1,y),dy=hAt(x,y+1)-hAt(x,y-1);
-  let sh=0.9+(-dx*0.8-dy*0.6)*70;sh=Math.max(0.35,Math.min(1.25,sh));
+  let sh=0.9+(dx*0.7+dy*0.7)*70;sh=Math.max(0.35,Math.min(1.25,sh));
   // usos: camps (cel·les de Voronoi aproximades), bosc als vessants, roca al cim
   let best=1e9,fc=0.6;for(const f of fields){const d=(x-f[0])**2+(y-f[1])**2;if(d<best){best=d;fc=f[2]}}
   let r=120+fc*110,gg=150+fc*70,b=70+fc*20;
