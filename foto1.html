@@ -299,6 +299,11 @@ body.pres #toast{display:none}
 .divider .dvt span.on{border-color:var(--sea);color:var(--sea);font-weight:600}
 .divider .dvt span.done{opacity:.55}
 .ticket.concl{visibility:hidden;opacity:0;transition:opacity .4s}.ticket.concl.on{visibility:visible;opacity:1}
+.stlab{height:auto;gap:8px}.stlab canvas{width:100%;height:auto;border-radius:10px;background:#fff;display:block}
+.stm{display:flex;gap:8px;flex-wrap:wrap}.stb{font:600 14px Inter,system-ui,sans-serif;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.stb.on{border-color:var(--sea);color:var(--sea);background:var(--sea2)}
+.stlab .pxr{grid-template-columns:240px minmax(0,1fr) 10px}
+b.cor{color:var(--coral)}
 </style>
 </head>
 <body>
@@ -421,20 +426,23 @@ body.pres #toast{display:none}
 <section class="slide" data-block="1">
  <div class="kick"><b>Bloc 1</b> Veure en 3D <b class="p">Prova-ho</b></div>
  <h2>Estereoscòpia: dues fotos, una imatge 3D</h2>
- <div class="cols" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:stretch">
-  <div style="display:flex;flex-direction:column;gap:10px">
-   <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:12px;height:380px">
-    <div class="fig"><img data-i="i11" alt="Parell estereoscòpic d’un relleu"></div>
-    <div class="fig"><img data-i="i12" alt="Anàglif vermell-cian del mateix relleu"></div>
-   </div>
-   <p class="cap">Esquerra: parell estereoscòpic (dues fotos des de dos llocs). Dreta: anàglif (les dues fotos superposades en vermell i cian, per a ulleres 3D).</p>
-   <p style="font-size:19px"><b class="hl">Avui l’ordinador troba el mateix punt a les dues fotos, mesura quant ha saltat i en treu un MDE.</b></p>
+ <div class="cols" style="grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:stretch;gap:18px">
+  <div class="plab stlab">
+   <canvas id="stCv" width="560" height="340" aria-label="Dues fotos d’un mateix relleu preses des de dos punts: un turó amb una creu vermella al cim i un poble amb una creu blava a la vall"></canvas>
+   <div class="stm"><button type="button" class="stb" data-stm="wig">Alterna</button><button type="button" class="stb" data-stm="sup">Superposa</button><button type="button" class="stb" data-stm="par">Una al costat de l’altra</button><button type="button" class="stb" data-stm="ana">Anàglif</button></div>
+   <div class="pxr"><label for="stB">Separació entre les dues preses</label><input type="range" id="stB" min="0" max="36" step="2" value="22"><output id="stBo"></output></div>
   </div>
-  <div style="display:flex;flex-direction:column;gap:14px">
-   <ul class="l"><li>Dues fotos del mateix terreny, preses des de <b>dos punts diferents</b>.</li><li>Cada ull en mira una: el cervell les fusiona i veiem el <b class="hl">relleu en 3D</b>.</li><li>És la paral·laxi del dit, però amb fotos.</li></ul>
+  <div style="display:flex;flex-direction:column;gap:12px">
+   <ul class="l">
+    <li>Dues fotos del mateix terreny, preses des de <b>dos punts diferents</b>.</li>
+    <li>Si les alternem, el <b class="cor">cim</b> (creu vermella) <b>salta</b> i la <b class="hl">vall</b> (creu blava) gairebé no es mou.</li>
+    <li>Aquest salt és la <b>paral·laxi</b>: com més salta, més alt és.</li>
+    <li>El cervell (amb estereoscopi o ulleres) o l’ordinador converteixen el salt en <b>relleu</b> → MDE.</li>
+   </ul>
+   <div class="q" style="margin-top:auto"><i>?</i><span><b>Pensa-hi.</b> Què passa si poses la separació a zero?</span></div>
   </div>
  </div>
-<aside class="notes"><div class="x"><h4>Xuleta · 2 min</h4><p style="margin:0">Dues fotos del mateix terreny preses des de llocs diferents permeten veure i mesurar el relleu.</p></div><div class="g"><h4>Què es veu a la pantalla</h4><ul class="gl vw"><li>A l’esquerra, dues fotos en blanc i negre d’un mateix relleu, una al costat de l’altra (parell estereoscòpic).</li><li>Al costat, l’anàglif: les dues fotos superposades en vermell i cian. Amb ulleres de colors es veu en 3D.</li><li>A la dreta, tres idees.</li></ul></div><div class="g"><h4>Guió · què dir</h4><ul class="gl"><li>"Abans, un tècnic mirava aquestes dues fotos amb un aparell (estereoscopi), cada ull veia una foto i el cervell les ajuntava en 3D. Així es dibuixaven les corbes de nivell a mà."</li><li>"Avui ho fa l’ordinador: busca el mateix punt a les dues fotos, mesura quant ha saltat i en calcula l’altitud. El resultat és un MDE, el model d’elevacions que vam veure al tema 3.2."</li><li>Si no hi ha ulleres, no t’hi entretinguis: "Fixeu-vos que les vores vermelles i blaves són més amples on el terreny és més alt: més a prop, més salt."</li></ul></div><div class="g"><h4>Transició</h4><p class="dir">"I si calen dues fotos de cada punt, com ha de volar l’avió?"</p></div></aside>
+ <aside class="notes"><div class="x"><h4>Xuleta · 3 min</h4><p style="margin:0">No cal veure el 3D per entendre-ho: <b>les dues fotos són diferents, i la diferència és l’alçada.</b> El que és alt salta d’una foto a l’altra; el que és baix, no.</p></div><div class="g"><h4>Què es veu a la pantalla</h4><ul class="gl vw"><li>A l’esquerra, un relleu inventat vist des de dalt: un turó amb bosc i roca, una creu vermella al cim, un camí, un riu i un poble a la vall amb una creu blava.</li><li>Quatre botons: <b>Alterna</b> (les dues fotos canvien ràpid, una i altra vegada), <b>Superposa</b> (les dues alhora, mig transparents), <b>Una al costat de l’altra</b> (el parell clàssic d’estereoscopi) i <b>Anàglif</b> (per si algun dia teniu ulleres vermell-cian).</li><li>Una barra que separa més o menys les dues preses.</li></ul></div><div class="g"><h4>Guió · què dir</h4><ul class="gl"><li><b>1. Alterna (1 min).</b> Comença ja en aquest mode. "Això són dues fotos del mateix lloc, fetes des de dos punts, com els dos ulls o com l’avió que avança. Mireu la creu blava del poble: gairebé no es mou. Ara la creu vermella del cim: salta. Per què? Perquè és més a prop de la càmera. És el dit davant dels ulls."</li><li>Molta gent fins i tot hi veu volum: el turó sembla que surti de la pantalla. Si algú ho diu, aprofita-ho: "Això és el vostre cervell fent fotogrametria."</li><li><b>2. Superposa (30 s).</b> "Si poso les dues fotos una sobre l’altra, la vall queda neta i el cim surt doble. Com més doble, més alt."</li><li><b>3. La barra (30 s).</b> Baixa-la fins a zero: "Si les dues fotos es fan des del mateix lloc, no hi ha salt i no hi ha relleu." Puja-la: "Com més separació, més salt. Per això l’avió separa tant les fotos."</li><li><b>4. Una al costat de l’altra.</b> "Així es miraven abans amb l’estereoscopi: cada ull veu una foto i el cervell les fusiona. Sense aparell costa, no patiu si no us surt." No hi perdis temps.</li><li><b>Frase clau:</b> "Avui ho fa l’ordinador: busca el mateix punt a les dues fotos, mesura quant ha saltat i en calcula l’altitud. El resultat és un MDE, el que vam veure al tema 3.2."</li></ul></div><div class="g"><h4>Transició</h4><p class="dir">"I si calen dues fotos de cada punt, com ha de volar l’avió?"</p></div><div class="sg"><h4>Si et pregunten</h4><ul><li>I la visió lliure sense aparell? Amb el mode “una al costat de l’altra”, mirar a través de la pantalla com si fos lluny, fins que surti una tercera imatge al mig. Una full de paper vertical entre els ulls ajuda. Ho aconsegueix més o menys la meitat de la gent.</li><li>Aquestes fotos són reals? No: és un relleu inventat perquè el salt es vegi clar. Amb fotos aèries reals el principi és exactament el mateix.</li></ul></div></aside>
 </section>
 
 <section class="slide" data-block="1">
@@ -1036,6 +1044,69 @@ function segSel(id,fn){const box=$(id);box.addEventListener('click',e=>{const b=
 (function(){
  function chk(){document.querySelectorAll('.ticket.concl').forEach(t=>{const sl=t.closest('.slide');const r=sl.querySelectorAll('.rev.calc');const all=r.length&&[...r].every(x=>x.classList.contains('shown'));t.classList.toggle('on',all)})}
  document.addEventListener('click',()=>setTimeout(chk,0));document.addEventListener('keyup',()=>setTimeout(chk,0));chk();
+})();
+
+/* laboratori d'estereoscòpia sense ulleres (diapositiva Estereoscòpia) */
+(function(){
+ const cv=document.getElementById('stCv');if(!cv)return;
+ const W=cv.width,H=cv.height,ctx=cv.getContext('2d');
+ const iB=document.getElementById('stB'),btns=[...document.querySelectorAll('[data-stm]')];
+ // relleu sintètic: un turó, una carena i una vall amb riu
+ const hgt=new Float32Array(W*H),tex=new Uint8ClampedArray(W*H*3);
+ const g=(x,y,cx,cy,sx,sy)=>Math.exp(-((x-cx)*(x-cx))/(2*sx*sx)-((y-cy)*(y-cy))/(2*sy*sy));
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const fields=[];for(let i=0;i<70;i++)fields.push([rnd()*W,rnd()*H,0.35+rnd()*0.5]);
+ const houses=[];for(let i=0;i<26;i++)houses.push([60+rnd()*90,250+rnd()*70]);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const h=1.0*g(x,y,330,150,70,62)+0.55*g(x,y,430,90,55,45)+0.25*g(x,y,150,120,60,50)-0.0*0;
+  hgt[y*W+x]=h;
+ }
+ const hAt=(x,y)=>{x=Math.max(0,Math.min(W-1,x|0));y=Math.max(0,Math.min(H-1,y|0));return hgt[y*W+x]};
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const h=hgt[y*W+x];
+  // ombrejat
+  const dx=hAt(x+1,y)-hAt(x-1,y),dy=hAt(x,y+1)-hAt(x,y-1);
+  let sh=0.9+(-dx*0.8-dy*0.6)*70;sh=Math.max(0.35,Math.min(1.25,sh));
+  // usos: camps (cel·les de Voronoi aproximades), bosc als vessants, roca al cim
+  let best=1e9,fc=0.6;for(const f of fields){const d=(x-f[0])**2+(y-f[1])**2;if(d<best){best=d;fc=f[2]}}
+  let r=120+fc*110,gg=150+fc*70,b=70+fc*20;
+  if(h>0.3){r=60;gg=110;b=60}
+  if(h>0.72){r=165;gg=140;b=110}
+  // riu a la vall
+  const ry=300-0.25*x+18*Math.sin(x/40);if(Math.abs(y-ry)<4&&h<0.25){r=60;gg=130;b=210}
+  // camí que puja al cim
+  const cy=150+ (x-330)*0.9;if(x>180&&x<330&&Math.abs(y-(150+(330-x)*0.65))<2.2){r=235;gg=225;b=200}
+  const i=(y*W+x)*3;tex[i]=r*sh;tex[i+1]=gg*sh;tex[i+2]=b*sh;
+ }
+ // cases del poble (vall) i creu al cim
+ const put=(x0,y0,w,h,c)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){if(x<0||y<0||x>=W||y>=H)continue;const i=(y*W+x)*3;tex[i]=c[0];tex[i+1]=c[1];tex[i+2]=c[2]}};
+ for(const [hx,hy] of houses)put(hx|0,hy|0,6,5,[200,70,60]);
+ put(322,138,16,5,[230,40,50]);put(328,132,5,17,[230,40,50]);
+ put(80,262,14,4,[40,90,220]);put(85,257,4,14,[40,90,220]);
+ function view(s){ // s: desplaçament màxim (px) per a h=1; signe = quina foto
+  const out=ctx.createImageData(W,H),o=out.data;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   let xs=x;for(let k=0;k<4;k++)xs=x-s*hAt(xs,y);
+   const xi=Math.max(0,Math.min(W-1,Math.round(xs))),i=(y*W+xi)*3,j=(y*W+x)*4;
+   o[j]=tex[i];o[j+1]=tex[i+1];o[j+2]=tex[i+2];o[j+3]=255;
+  }
+  return out;
+ }
+ let A,B,mode='wig',flip=false,tm=null;
+ const off=[document.createElement('canvas'),document.createElement('canvas')];off.forEach(c=>{c.width=W;c.height=H});
+ function prep(){const s=+iB.value;A=view(-s/2);B=view(s/2);off[0].getContext('2d').putImageData(A,0,0);off[1].getContext('2d').putImageData(B,0,0)}
+ function lbl(t,x){ctx.font='600 15px Inter,sans-serif';const w=ctx.measureText(t).width+14;ctx.fillStyle='rgba(15,23,32,.78)';ctx.fillRect(x,8,w,24);ctx.fillStyle='#fff';ctx.fillText(t,x+7,25)}
+ function draw(){
+  ctx.clearRect(0,0,W,H);
+  if(mode==='wig'){ctx.putImageData(flip?B:A,0,0);lbl(flip?'foto 2':'foto 1',8)}
+  else if(mode==='sup'){ctx.globalAlpha=1;ctx.drawImage(off[0],0,0);ctx.globalAlpha=.5;ctx.drawImage(off[1],0,0);ctx.globalAlpha=1;lbl('foto 1 + foto 2 superposades',8)}
+  else if(mode==='par'){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);const w=W/2-6,h=H*w/W,y=(H-h)/2;ctx.drawImage(off[0],0,y,w,h);ctx.drawImage(off[1],W/2+6,y,w,h);lbl('foto 1',8);lbl('foto 2',W/2+14)}
+  else if(mode==='ana'){const o=ctx.createImageData(W,H),d=o.data;for(let i=0;i<W*H*4;i+=4){d[i]=(A.data[i]*.3+A.data[i+1]*.6+A.data[i+2]*.1);const gB=(B.data[i]*.3+B.data[i+1]*.6+B.data[i+2]*.1);d[i+1]=gB;d[i+2]=gB;d[i+3]=255}ctx.putImageData(o,0,0);lbl('anàglif (ulleres vermell-cian)',8)}
+ }
+ function setMode(m){mode=m;btns.forEach(b=>b.classList.toggle('on',b.dataset.stm===m));clearInterval(tm);tm=null;if(m==='wig')tm=setInterval(()=>{const sl=cv.closest('.slide');if(sl&&!sl.classList.contains('on'))return;flip=!flip;draw()},260);draw()}
+ btns.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();setMode(b.dataset.stm)}));
+ iB.addEventListener('input',()=>{prep();draw();document.getElementById('stBo').textContent=iB.value>0?'':'0'});
+ prep();setMode('wig');
 })();
 
 function pvMoreUpd(){const n=$('#pvN');$('#pvMore').classList.toggle('on',n.scrollTop+n.clientHeight<n.scrollHeight-12)}
